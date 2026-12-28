@@ -9,48 +9,48 @@ unwrapped so the page controls text wrapping.
 
 <!-- prettier-ignore-start -->
 
-# ⚠️ 提交说明 / PR Notice
+# ⚠️ Submission Instructions / PR Notice
 
 English template: `.github/PULL_REQUEST_TEMPLATE/en.md`
 
 > [!IMPORTANT]
 >
-> - 描述可用 AI 辅助。提交前请人工审阅、精炼内容，并**对其准确性与完整性负责**。
-> - PR 正文及后续评论不得直接粘贴未经人工过滤的大段 AI 文本；多次提交可能会被 block。
-> - 不接受基于 AI 批量扫描结果提交的 Issue / PR，提交者将被直接 block。
-> - 请按本模板填写后再提交。
+> - Describes available AI assistance. Please manually review and refine the content before submission, and be **responsible for its accuracy and completeness**.
+> - PR text and subsequent comments must not directly paste large sections of AI text without manual filtering; multiple submissions may be blocked.
+> - Issues/PRs submitted based on AI batch scanning results will not be accepted, and the submitter will be blocked directly.
+> - Please fill in this template before submitting.
 
-## 🔗 关联任务 / Related Issue
+## 🔗 Related Tasks / Related Issue
 
-- 新功能请填写下方 Issue 编号；若还没有对应 Issue，请先自行创建。功能讨论请放在 Issue 中进行。
-- 改动较大或方向性变更，请先在关联 Issue 中与维护者达成一致，再提交 PR。
-- Bug 修复请关联对应 Issue。设计取舍、理解偏差或预期不一致，更适合作为讨论或功能请求。
+- For new functions, please fill in the Issue number below; if there is no corresponding Issue yet, please create it yourself first. Please place functional discussions in Issues.
+- For major changes or directional changes, please reach an agreement with the maintainer in the associated Issue before submitting a PR.
+- For bug fixes, please associate the corresponding Issue. Design trade-offs, misunderstandings, or misalignments of expectations are better suited as discussions or feature requests.
 
 - Closes #
 
-## 🚀 变更类型 / Type of change
+## 🚀 Type of change / Type of change
 
-- [ ] 🐛 Bug 修复 (Bug fix)
-- [ ] ✨ 新功能 (New feature)
-- [ ] ⚡ 性能优化 / 重构 (Refactor)
-- [ ] 📝 文档更新 (Documentation)
+- [ ] 🐛 Bug fix (Bug fix)
+- [ ] ✨ New feature
+- [ ] ⚡ Performance optimization / Refactor
+- [ ] 📝 Documentation update (Documentation)
 
-## 📝 变更描述 / Description
+## 📝 Change Description / Description
 
-(简述做了什么、为什么生效。不得直接粘贴未经人工过滤的大段 AI 文本。如果难以简述，建议先拆分范围，或在 Issue 中与维护者对齐。)
+(Briefly describe what was done and why it took effect. Large sections of AI text that have not been manually filtered must not be directly pasted. If it is difficult to briefly describe, it is recommended to split the scope first, or align it with the maintainer in the Issue.)
 
-## 📸 运行证明 / Proof of Work
+## 📸 Proof of Work / Proof of Work
 
-(请写明如何验证：实际命令或步骤，以及观察结果。仅声明 `go build` 通过或测试通过，不视为有效证明。UI 变更请附截图或录屏；Bug 修复请说明复现过程与修复后结果。)
+(Please indicate how to verify: actual commands or steps, and observation results. Merely stating that `go build` passed or the test passed is not considered a valid proof. For UI changes, please attach screenshots or screen recordings; for bug fixes, please describe the reproduction process and the results after repair.)
 
-## ✅ 提交前检查项 / Checklist
+## ✅ Check items before submission / Checklist
 
-- [ ] **人工确认:** 我已审阅并精炼全文，对其准确性与完整性负责；正文及后续评论均未粘贴未经人工过滤的大段 AI 文本。
-- [ ] **非重复提交:** 我已搜索现有的 [Issues](https://github.com/Calcium-Ion/AstrLink/issues) 与 [PRs](https://github.com/Calcium-Ion/AstrLink/pulls)，确认不是重复提交。
-- [ ] **新功能关联 Issue:** 若此 PR 标记为 `New feature`，我已关联对应 Issue；若尚无 Issue，我已先自行创建。
-- [ ] **事前沟通:** 若改动较大或涉及方向性变更，已在关联 Issue 中与维护者沟通并达成一致。
-- [ ] **范围聚焦:** 本 PR 为一项聚焦改动，未包含无关代码。
-- [ ] **本地验证:** 已按变更路径实际验证，并写明命令与观察结果。仅声明 `go build` 通过或测试通过，不视为有效证明。
-- [ ] **安全合规:** 代码中无敏感凭据，且符合项目代码规范。
+- [ ] **Manual confirmation:** I have reviewed and refined the full text and am responsible for its accuracy and completeness; large sections of AI text that have not been manually filtered are not pasted in the main text and subsequent comments.
+- [ ] **Non-duplicate submission:** I have searched for the existing [Issues](https://github.com/Calcium-Ion/AstrLink/issues) and [PRs](https://github.com/Calcium-Ion/AstrLink/pulls) to confirm that they are not duplicate submissions.
+- [ ] **New function associated with Issue:** If this PR is marked as `New feature`, I have associated the corresponding Issue; if there is no Issue yet, I have created it myself.
+- [ ] **Pre-communication:** If the changes are major or involve directional changes, we have communicated with the maintainer in the associated Issue and reached an agreement.
+- [ ] **Scope Focus:** This PR is a focused change and does not contain extraneous code.
+- [ ] **Local verification:** It has been actually verified according to the changed path, and the commands and observation results have been written. Merely stating that `go build` passed or tested passed is not considered valid certification.
+- [ ] **Security Compliance:** There are no sensitive credentials in the code and it complies with the project code specifications.
 
 <!-- prettier-ignore-end -->

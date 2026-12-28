@@ -2,7 +2,7 @@
 name: acp-delegate
 description: >
   Delegate coding tasks through ACP Link, including requests prefixed with
-  "acpl" (e.g. "acpl 让 Claude 审核改动"). Follow progress, review one-time tool
+  "acpl" (e.g. "acpl lets Claude review changes"). Follow progress, review one-time tool
   requests when authorized, and report the result. Skip delegation through Paseo
   and questions about the ACP protocol itself.
 ---

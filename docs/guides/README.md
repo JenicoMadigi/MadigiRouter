@@ -1,31 +1,31 @@
-# 使用指南
+# User Guide
 
-这里介绍 MAR（Madigi Router - AstrLink）的日常操作、功能行为和常见问题。第一次使用时，先按照[首页的「快速开始」](../../README.md#快速开始)添加 API 提供商、创建访问令牌并连接客户端。
+Here we introduce the daily operations, functional behavior and common problems of MAR (Madigi Router - AstrLink). When using it for the first time, first follow ["Quick Start" on the home page] (../../README.md#Quick Start) to add the API provider, create an access token and connect the client.
 
-## 接入与测试
+## Access and testing
 
-| 指南 | 适合什么时候阅读 |
+| Guide | When to read |
 | --- | --- |
-| [接入 API 与 Coding Plan](pay-as-you-go-providers.md) | 选择账号类型、填写上游地址和密钥、配置模型与协议 |
-| [测试 API 提供商与模型](provider-testing.md) | 确认连接是否可用，批量测试模型，查看回复和耗时 |
-| [通过 WebSocket 使用 Responses](responses-websocket.md) | 为支持 WebSocket 的客户端配置连接，了解续接与并发限制 |
+| [Access API and Coding Plan](pay-as-you-go-providers.md) | Select the account type, fill in the upstream address and key, configure the model and protocol |
+| [Testing API providers and models](provider-testing.md) | Confirm whether the connection is available, test models in batches, view responses and time consumption |
+| [Using Responses with WebSocket](responses-websocket.md) | Configure connections for WebSocket-enabled clients and understand continuation and concurrency limits |
 
-## 路由与费用
+## Routing and fees
 
-| 指南 | 适合什么时候阅读 |
+| Guide | When to read |
 | --- | --- |
-| [让同一会话优先使用同一家 API 提供商](provider-stickiness.md) | 设置会话粘性、查看绑定记录或重新选择提供商 |
-| [理解未计价调用与费用估算](billing-unpriced.md) | 了解部分调用为何没有金额，以及哪些情况会自动补算 |
+| [Allow the same session to use the same API provider first](provider-stickiness.md) | Set session stickiness, view binding records, or reselect a provider |
+| [Understanding unpriced calls and cost estimation] (billing-unpriced.md) | Understand why some calls have no amount, and under what circumstances they will be automatically compensated |
 
-## 隐私检测
+## Privacy Check
 
-| 指南 | 适合什么时候阅读 |
+| Guide | When to read |
 | --- | --- |
-| [隐私检测如何处理思考与续传数据](privacy-reasoning-continuation.md) | 了解哪些协议数据会原样保留，以及普通正文的检测范围 |
+| [How privacy detection handles reflection and resume data](privacy-reasoning-continuation.md) | Understand which protocol data will be retained as is, and the detection range of ordinary text |
 
-## 其他文档
+## Other documents
 
-- [桌面设置](../../apps/desktop/README.md)：网关端口、系统代理、窗口行为、模型安装和诊断。
-- [参与开发](../../CONTRIBUTING.md)：开发环境、构建和测试。
-- [Core 说明](../../core/README.md)：独立网关进程的启动方式和参数。
-- [控制接口定义](../../contracts/control-api.openapi.yaml)：供开发与集成使用的管理接口。
+- [Desktop Settings](../../apps/desktop/README.md): Gateway port, system agent, window behavior, model installation and diagnostics.
+- [Participate in development](../../CONTRIBUTING.md): Development environment, build and test.
+- [Core Description](../../core/README.md): The startup method and parameters of the independent gateway process.
+- [Control interface definition] (../../contracts/control-api.openapi.yaml): Management interface for development and integration.

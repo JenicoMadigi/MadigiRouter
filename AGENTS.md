@@ -14,8 +14,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\publish-github.ps1 -Bump patc
 ```
 
 The script bumps `apps/desktop/package.json`, prepends `docs/CHANGELOG.md`,
-regenerates the `AUTO:*` blocks in `README.md`, `README.en.md` and
-`docs/PRODUCT_SPEC.md` via `node scripts/sync-docs.mjs`, commits, tags
+regenerates the `AUTO:*` blocks in `README.md` and `docs/PRODUCT_SPEC.md`
+via `node scripts/sync-docs.mjs`, commits, tags
 `v<version>`, pushes to GitHub and creates the release. Never edit the contents
 between `AUTO:*:START` / `AUTO:*:END` markers by hand. This fork-specific rule
 overrides the upstream "do not modify README" guidance below for release
@@ -167,7 +167,7 @@ clamps `scrollTop` to 0 — the whole page snaps to the header.
   `focus({ preventScroll: true })` when moving focus; if a scroll operation is
   necessary, restore the affected ancestor's `scrollTop`.
 
-Regression to avoid: switching from a long model list to「入口协议」in the API
+Regression to avoid: switching from a long model list to "entry protocol" in the API
 service editor previously jumped the form back to the top.
 
 ### Protect vertical working space
@@ -222,7 +222,7 @@ not depend on that.
 
 Regression to avoid: enabling request-body capture requires confirmation before
 sending `audit_risk_acknowledged: true`. Using `window.confirm` previously
-showed “已取消开启正文捕获” immediately without displaying a dialog.
+showed “Text capture disabled” immediately without displaying a dialog.
 
 ## Desktop development reload
 

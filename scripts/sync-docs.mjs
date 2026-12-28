@@ -18,7 +18,6 @@ import {
   existsSync,
   readFileSync,
   readdirSync,
-  statSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, extname, join, relative, basename } from "node:path";
@@ -26,7 +25,6 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CHECK = process.argv.includes("--check");
-const REPO_URL = "https://github.com/JenicoMadigi/MadigiRouter";
 
 // Kernel baseline of this MAR release line. Update when rebasing onto a newer
 // AstrLink upstream together with docs/CHANGELOG.md and LICENSING.md.
@@ -42,7 +40,7 @@ function readText(rel) {
 }
 
 // ---------------------------------------------------------------------------
-// Version & release metadata
+// Version and release metadata
 // ---------------------------------------------------------------------------
 
 const pkgPath = join(ROOT, "apps/desktop/package.json");
@@ -104,7 +102,7 @@ function isTestFile(path, ext) {
   const name = basename(path);
   if (ext === ".go") return name.endsWith("_test.go");
   if (ext === ".ts" || ext === ".tsx")
-    return /\.(test|spec)\.(ts|tsx)$/.test(name) || path.includes(`${join("src", "__tests__")}`) || /[\\/]__tests__[\\/]/.test(path);
+    return /\.(test|spec)\.(ts|tsx)$/.test(name) || /[\\/]__tests__[\\/]/.test(path);
   return false;
 }
 
@@ -120,27 +118,21 @@ const stats = {
 function countLines(full) {
   const text = readFileSync(full, "utf8");
   if (text.length === 0) return 0;
-  // Count non-empty trailing newline as not an extra line.
   const lines = text.split("\n");
   return text.endsWith("\n") ? lines.length - 1 : lines.length;
 }
 
 function scan(relDir, handler) {
-  const base = join(ROOT, relDir);
-  walk(base, (full) => {
-    // Skip files under any skipped directory segment (walk already prunes).
-    handler(full, extname(full).toLowerCase());
-  });
+  walk(join(ROOT, relDir), (full) => handler(full, extname(full).toLowerCase()));
 }
 
 for (const rel of ["core", "convo", "contracts", "apps/desktop"]) {
   scan(rel, (full, ext) => {
+    if (ext !== ".go") return;
     const relPath = relative(ROOT, full);
-    if (ext === ".go") {
-      const lines = countLines(full);
-      if (isTestFile(relPath, ext)) stats.tests += lines;
-      else stats.goSource += lines;
-    }
+    const lines = countLines(full);
+    if (isTestFile(relPath, ext)) stats.tests += lines;
+    else stats.goSource += lines;
   });
 }
 
@@ -171,80 +163,47 @@ const nf = new Intl.NumberFormat("en-US");
 const fmt = (n) => nf.format(n);
 
 // ---------------------------------------------------------------------------
-// AUTO blocks
+// AUTO blocks (English only)
 // ---------------------------------------------------------------------------
 
-function overviewBlock(lang) {
-  if (lang === "en") {
-    return [
-      `**Current version: v${version}** · Kernel: ${KERNEL.name} ${KERNEL.version} (${KERNEL.commit}) · Latest release: ${latest.date} · Official platform: Windows 10/11 x64`,
-      "",
-      `[![Version](https://img.shields.io/badge/version-v${version}-2F6BFF.svg)](docs/CHANGELOG.md) [![License](https://img.shields.io/badge/license-Apache--2.0%20%7C%20AGPL--3.0-F08C00.svg)](LICENSING.md) [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-05080F.svg)](#quick-start-official-windows-build)`,
-    ].join("\n");
-  }
+function overviewBlock() {
   return [
-    `**当前版本：v${version}** · 内核：${KERNEL.name} ${KERNEL.version}（${KERNEL.commit}） · 最新发布：${latest.date} · 官方平台：Windows 10/11 x64`,
+    `**Current version: v${version}** · Kernel: ${KERNEL.name} ${KERNEL.version} (${KERNEL.commit}) · Latest release: ${latest.date} · Official platform: Windows 10/11 x64`,
     "",
-    `[![Version](https://img.shields.io/badge/version-v${version}-2F6BFF.svg)](docs/CHANGELOG.md) [![License](https://img.shields.io/badge/license-Apache--2.0%20%7C%20AGPL--3.0-F08C00.svg)](LICENSING.md) [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-05080F.svg)](#快速开始)`,
+    `[![Version](https://img.shields.io/badge/version-v${version}-2F6BFF.svg)](docs/CHANGELOG.md) [![License](https://img.shields.io/badge/license-Apache--2.0%20%7C%20AGPL--3.0-F08C00.svg)](LICENSING.md) [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-05080F.svg)](#quick-start)`,
   ].join("\n");
 }
 
-function statsBlock(lang) {
-  if (lang === "en") {
-    return [
-      "| Metric | Value |",
-      "| --- | ---: |",
-      `| Go source (non-test) | ${fmt(stats.goSource)} lines |`,
-      `| TypeScript / TSX source (non-test) | ${fmt(stats.tsSource)} lines |`,
-      `| Rust model workers | ${fmt(stats.rustWorkers)} lines |`,
-      `| Go internal packages (\`core/internal\`) | ${stats.goInternalPackages} |`,
-      `| Automated test code (Go / TS / TSX) | ${fmt(stats.tests)} lines |`,
-      `| Markdown documents | ${stats.markdownDocs} |`,
-      "",
-      "_Statistics are computed from the current source tree by `scripts/sync-docs.mjs` on every release._",
-    ].join("\n");
-  }
+function statsBlock() {
   return [
-    "| 指标 | 数值 |",
+    "| Metric | Value |",
     "| --- | ---: |",
-    `| Go 源码（非测试） | ${fmt(stats.goSource)} 行 |`,
-    `| TypeScript / TSX 源码（非测试） | ${fmt(stats.tsSource)} 行 |`,
-    `| Rust 模型 Worker | ${fmt(stats.rustWorkers)} 行 |`,
-    `| Go 内部包（\`core/internal\`） | ${stats.goInternalPackages} 个 |`,
-    `| 自动化测试代码（Go / TS / TSX） | ${fmt(stats.tests)} 行 |`,
-    `| Markdown 文档 | ${stats.markdownDocs} 个 |`,
+    `| Go source (non-test) | ${fmt(stats.goSource)} lines |`,
+    `| TypeScript / TSX source (non-test) | ${fmt(stats.tsSource)} lines |`,
+    `| Rust model workers | ${fmt(stats.rustWorkers)} lines |`,
+    `| Go internal packages (\`core/internal\`) | ${stats.goInternalPackages} |`,
+    `| Automated test code (Go / TS / TSX) | ${fmt(stats.tests)} lines |`,
+    `| Markdown documents | ${stats.markdownDocs} |`,
     "",
-    "_统计数据由 `scripts/sync-docs.mjs` 在每次发布时从当前源码树自动计算。_",
+    "_Statistics are computed from the current source tree by `scripts/sync-docs.mjs` on every release._",
   ].join("\n");
 }
 
-function releaseBlock(lang) {
-  if (lang === "en") {
-    return [
-      `**Current release: v${version} (${latest.date})**`,
-      "",
-      "- Version source of truth: `apps/desktop/package.json`",
-      "- Release history: [docs/CHANGELOG.md](docs/CHANGELOG.md)",
-      `- Source tag: \`v${version}\``,
-      "- Release automation: [scripts/publish-github.ps1](scripts/publish-github.ps1) · [scripts/sync-docs.mjs](scripts/sync-docs.mjs) · [docs/RELEASE.md](docs/RELEASE.md)",
-      "- Official downloads: <https://v1.pc.madigi.com/MRA/>",
-    ].join("\n");
-  }
+function releaseBlock() {
   return [
-    `**当前发布：v${version}（${latest.date}）**`,
+    `**Current release: v${version} (${latest.date})**`,
     "",
-    "- 版本号唯一来源：`apps/desktop/package.json`",
-    "- 更新日志：[docs/CHANGELOG.md](docs/CHANGELOG.md)",
-    `- 源码标签：\`v${version}\``,
-    "- 发布自动化：[scripts/publish-github.ps1](scripts/publish-github.ps1) · [scripts/sync-docs.mjs](scripts/sync-docs.mjs) · [发布流程](docs/RELEASE.md)",
-    "- 官方下载：<https://v1.pc.madigi.com/MRA/>",
+    "- Version source of truth: `apps/desktop/package.json`",
+    "- Release history: [docs/CHANGELOG.md](docs/CHANGELOG.md)",
+    `- Source tag: \`v${version}\``,
+    "- Release automation: [scripts/publish-github.ps1](scripts/publish-github.ps1) · [scripts/sync-docs.mjs](scripts/sync-docs.mjs) · [docs/RELEASE.md](docs/RELEASE.md)",
+    "- Official downloads: <https://v1.pc.madigi.com/MRA/>",
   ].join("\n");
 }
 
 const TARGETS = [
-  { file: "README.md", lang: "zh", blocks: ["OVERVIEW", "STATS", "RELEASE"] },
-  { file: "README.en.md", lang: "en", blocks: ["OVERVIEW", "STATS", "RELEASE"] },
-  { file: "docs/PRODUCT_SPEC.md", lang: "zh", blocks: ["OVERVIEW", "STATS"] },
+  { file: "README.md", blocks: ["OVERVIEW", "STATS", "RELEASE"] },
+  { file: "docs/PRODUCT_SPEC.md", blocks: ["OVERVIEW", "STATS"] },
 ];
 
 const GENERATORS = { OVERVIEW: overviewBlock, STATS: statsBlock, RELEASE: releaseBlock };
@@ -262,7 +221,7 @@ for (const target of TARGETS) {
   const before = readFileSync(sourcePath, "utf8").replace(/\r\n/g, "\n");
   let after = before;
   for (const block of target.blocks) {
-    after = replaceBlock(after, block, GENERATORS[block](target.lang), target.file);
+    after = replaceBlock(after, block, GENERATORS[block](), target.file);
   }
   if (after !== before) {
     if (CHECK) {
@@ -283,7 +242,7 @@ if (CHECK) {
     );
   }
   console.log(
-    `sync-docs: OK (v${version}, ${latest.date}) - README.md, README.en.md, docs/PRODUCT_SPEC.md are up to date`,
+    `sync-docs: OK (v${version}, ${latest.date}) - README.md and docs/PRODUCT_SPEC.md are up to date`,
   );
 } else {
   console.log(

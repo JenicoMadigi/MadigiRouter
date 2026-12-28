@@ -1,20 +1,20 @@
-# 参与开发
+# Participate in development
 
 <!-- markdownlint-configure-file { "MD013": { "tables": false } } -->
 
-感谢你参与 MAR（Madigi Router - AstrLink）。问题反馈请附上操作系统、应用版本和复现步骤；日志与请求示例请先脱敏。
+Thank you for participating in MAR (Madigi Router - AstrLink). Please attach the operating system, application version, and reproduction steps when providing problem feedback; please desensitize logs and request examples first.
 
-## 环境要求
+## Environmental requirements
 
-- Go 1.27.5 或更新版本。
-- Bun 1.3.14 或更新版本。
-- Rust stable，至少 1.88，用于构建两个模型 worker。
-- `make`；运行契约校验还需要 Ruby。
+- Go 1.27.5 or newer.
+- Bun 1.3.14 or newer.
+- Rust stable, at least 1.88, for building two model workers.
+- `make`; Ruby is also required to run contract verification.
 
-首次构建需要联网下载语言依赖、ONNX
-Runtime 和平台运行库。模型权重不随构建下载，只有用户在应用中选择后才安装。
+The first build requires an Internet connection to download language dependencies, ONNX
+Runtime and platform runtime libraries. Model weights are not downloaded with the build, they are only installed after the user selects them in the app.
 
-## 从源码运行
+## Run from source
 
 ```sh
 git clone https://github.com/JenicoMadigi/MadigiRouter.git
@@ -22,17 +22,17 @@ cd MadigiRouter
 make dev
 ```
 
-该命令安装前端依赖、构建网关和 worker，然后启动一个隔离的开发实例。它有自己的数据和配置目录，默认端口是 18318，可以和正式版或
+This command installs the front-end dependencies, builds the gateway and workers, and then starts an isolated development instance. It has its own data and configuration directory, the default port is 18318, and can be used with the official version or
 `make start`
-同时运行。客户端配置和 Agent 工具仍写在当前用户的主目录，与其他实例共用。
+run simultaneously. Client configuration and Agent tools are still written in the current user's home directory and are shared with other instances.
 
-在开发实例里写入客户端配置后，客户端就改连开发实例；配置原本连着另一个网关实例时会先确认。两个实例启动时只更新自己写入的配置，不会互相改回。`astrlink`
-命令行连接最后启动的实例。
+After writing the client configuration in the development instance, the client will change the connection to the development instance; when the configuration is originally connected to another gateway instance, it will be confirmed first. When the two instances are started, they only update the configuration written by themselves and will not change each other back. `astrlink`
+The command line connects to the last instance started.
 
-要用原来的数据和端口运行 MAR，执行
-`make start`。它只构建一次前端，不监听文件，改代码后重新执行才会生效。
+To run MAR with the original data and ports, execute
+`make start`. It only builds the front end once and does not monitor files. It will only take effect after changing the code and re-executing it.
 
-Windows 没有 `make` 时，可在安装好上述工具后执行：
+When Windows does not have `make`, you can execute the following after installing the above tools:
 
 ```sh
 cd apps/desktop
@@ -40,20 +40,20 @@ bun install --frozen-lockfile
 bun run desktop:dev
 ```
 
-`bun run desktop:start` 对应 `make start`。
+`bun run desktop:start` corresponds to `make start`.
 
-仅调试前端时，在 `apps/desktop` 下运行
-`bun run dev`。纯浏览器预览没有桌面原生接口，需要模拟数据；完整功能请通过
-`desktop:dev` 使用。
+Running under `apps/desktop` when debugging the front end only
+`bun run dev`. Pure browser preview does not have a native desktop interface and requires simulated data; for full functionality, please go through
+Used by `desktop:dev`.
 
-在 macOS 上，`make dev` 运行 `apps/desktop/.mygo/dev` 中的
-`AstrLink Dev.app`，系统身份为
-`com.astrlink.desktop.dev`，通知权限与正式版分开；`make start` 构建并运行
-`apps/desktop/build/<平台>/AstrLink.app`。开发版在 Go 代码改动后重新构建并重启，前端改动由开发服务器重新加载。
+On macOS, `make dev` runs the
+`AstrLink Dev.app`, the system identity is
+`com.astrlink.desktop.dev`, notification permissions are separated from the official version; `make start` builds and runs
+`apps/desktop/build/<platform>/AstrLink.app`. The development version is rebuilt and restarted after changes to the Go code, and front-end changes are reloaded by the development server.
 
-## 检查改动
+## Check for changes
 
-在仓库根目录运行与改动相关的检查：
+Run changes-related checks in the repository root directory:
 
 ```sh
 make desktop-install
@@ -63,14 +63,14 @@ make core-race convo-race contracts-race
 ```
 
 `make check`
-还会构建 sidecar，并执行两个模型 worker 和桌面 Go 宿主（`make desktop-go-check`）的检查，需要完整的原生构建环境。
+It also builds the sidecar and performs checks on both model workers and the desktop Go host (`make desktop-go-check`), which requires a full native build environment.
 
-测试使用模拟上游和小型合成模型，不需要真实 API
-Key。不要把访问令牌、模型权重、应用数据库或生成的安装包加入提交。
+Test using mock upstream and small synthetic models, no real API required
+Key. Do not include access tokens, model weights, application databases, or generated installation packages in your submission.
 
-## 构建安装包
+## Build installation package
 
-在目标操作系统上执行：
+Execute on the target operating system:
 
 ```sh
 cd apps/desktop
@@ -78,35 +78,35 @@ bun install --frozen-lockfile
 bun run desktop:build
 ```
 
-构建产物位于 `apps/desktop/build/<系统>-<架构>/`，例如
-`build/darwin-arm64/`。应用签名、公证和正式发布需要另行配置。
+The build product is located at `apps/desktop/build/<system>-<architecture>/`, e.g.
+`build/darwin-arm64/`. Application signing, notarization, and official release require additional configuration.
 
-## 发布与 GitHub 自动化
+## Publishing and GitHub Automation
 
-MAR 的版本发布以 [docs/RELEASE.md](docs/RELEASE.md) 为准。每次迭代完成后在仓库根目录执行一条命令，即可自动完成版本升级、CHANGELOG 更新、说明文档同步、提交、打标签、推送源码到 GitHub 并创建 GitHub Release：
+The version release of MAR is subject to [docs/RELEASE.md](docs/RELEASE.md). After each iteration is completed, execute a command in the root directory of the warehouse to automatically complete version upgrade, CHANGELOG update, document synchronization, submission, labeling, push source code to GitHub and create GitHub Release:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\publish-github.ps1 -Bump patch -Notes "本次迭代变更摘要"
+powershell -ExecutionPolicy Bypass -File .\scripts\publish-github.ps1 -Bump patch -Notes "Summary of changes in this iteration"
 ```
 
-- 文档自动同步：`node scripts/sync-docs.mjs`（`--check` 用于校验），自动更新 `README.md`、`README.en.md` 与 `docs/PRODUCT_SPEC.md` 的版本、源码统计与发布信息。
-- 版本号唯一来源：`apps/desktop/package.json`；变更记录：`docs/CHANGELOG.md`。
-- 凭据仅通过 Git Credential Manager 或进程环境变量 `GH_TOKEN` 提供，不写入仓库；详见 [SECURITY.md](SECURITY.md)。
-- 上游保留的三平台打包工作流（macOS / Linux / Windows package）仍可在 Actions 页面手动运行；上游的 Release 自动打包流程限定于上游仓库，不适用于本仓库。MAR 的正式发布统一使用上述发布脚本。
+- Automatic document synchronization: `node scripts/sync-docs.mjs` (`--check` is used for verification), automatically updating the version, source code statistics and release information of `README.md` and `docs/PRODUCT_SPEC.md`.
+- The only source of version number: `apps/desktop/package.json`; change record: `docs/CHANGELOG.md`.
+- Credentials are only provided via Git Credential Manager or the process environment variable `GH_TOKEN`, and are not written to the repository; see [SECURITY.md](SECURITY.md) for details.
+- The three-platform packaging workflow (macOS / Linux / Windows package) retained by the upstream can still be run manually on the Actions page; the upstream Release automatic packaging process is limited to the upstream warehouse and does not apply to this warehouse. The official release of MAR uniformly uses the above release script.
 
-## 代码目录
+## Code directory
 
-| 目录                     | 内容                     |
-| ------------------------ | ------------------------ |
-| `apps/desktop`           | React 界面与 Go 桌面宿主 |
-| `apps/privacy-worker`    | 本地隐私模型推理         |
-| `apps/classifier-worker` | 本地路由分类模型推理     |
-| `core`                   | Go 网关与诊断 MCP 程序   |
-| `convo`                  | 会话与用户轮次识别库     |
-| `contracts`              | 管理接口及协议能力定义   |
-| `docs`                   | 产品文档（PRD、规格、架构、发布流程）与用户指南 |
-| `scripts`                | 文档同步与 GitHub 发布自动化 |
-| `docs/guides`            | 用户指南                 |
+| Table of Contents | Contents |
+|------------------------|------------------------|
+| `apps/desktop` | React interface and Go desktop host |
+| `apps/privacy-worker` | Local privacy model inference |
+| `apps/classifier-worker` | Local routing classification model inference |
+| `core` | Go Gateway and Diagnostic MCP Program |
+| `convo` | Session and user turn identification library |
+| `contracts` | Management interface and protocol capability definition |
+| `docs` | Product documentation (PRD, specifications, architecture, release process) and user guide |
+| `scripts` | Document synchronization and GitHub release automation |
+| `docs/guides` | User Guide |
 
-桌面界面优先复用 `apps/desktop/src/components`
-中的组件。修改持久化配置或接口时，同步检查契约、兼容性与相关测试。提交说明应描述用户可观察到的变化及验证方式。
+Desktop interface priority reuse `apps/desktop/src/components`
+components in . When modifying the persistent configuration or interface, check the contract, compatibility and related tests simultaneously. Commit instructions should describe user-observable changes and how to verify them.

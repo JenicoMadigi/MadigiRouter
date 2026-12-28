@@ -1,194 +1,194 @@
-# MAR 架构设计（Architecture）
+# MAR Architecture Design (Architecture)
 
-| 项目 | 内容 |
+| Project | Content |
 | --- | --- |
-| 文档版本 | 1.1 |
-| 适用产品版本 | MAR 1.0.2（内核 AstrLink 0.3.20 · `e617773`） |
-| 最近更新 | 2026-12-26 |
-| 关联文档 | [PRD](PRD.md) · [产品规格说明书](PRODUCT_SPEC.md) · [发布流程](RELEASE.md) |
+| Document version | 1.1 |
+| Applicable product versions | MAR 1.0.2 (kernel AstrLink 0.3.20 · `e617773`) |
+| Latest update | 2026-12-26 |
+| Related Documents | [PRD](PRD.md) · [Product Specifications](PRODUCT_SPEC.md) · [Release Process](RELEASE.md) |
 
 ---
 
-## 1. 设计原则
+## 1. Design principles
 
-1. **本地优先（Local-first）**：网关只监听回环地址；隐私检测、策略决策、占位符派生与还原、记录与费用估算全部在本机完成，不依赖任何云端检测服务。
-2. **分层与契约驱动**：五层各司其职，层间通过 `contracts/`（OpenAPI 与协议能力 Schema）通信；层可独立测试与替换。
-3. **零静默失败**：隐私链路任何环节不可用时拒绝请求并记录原因，绝不静默放行。
-4. **可逆但不可枚举**：脱敏占位符由设备密钥经 HKDF 派生 HMAC 稳定映射，同一值跨轮/重启一致；上游无法枚举还原。
-5. **界面与执行解耦**：界面只通过桌面宿主 IPC / 受控控制面读写状态；推理流量直接走 Go 网关；界面隐藏到托盘不影响网关运行。
-6. **上游身份中立**：转发到上游的请求不注入 MAR/AstrLink 品牌身份，保留调用方内容与客户端身份策略。
-7. **配置单一来源**：产品版本来自 `apps/desktop/package.json`；品牌资产来自 `assets/branding/` 并经脚本分发；文档版本与统计来自源码自动同步。
+1. **Local-first**: The gateway only listens to the loopback address; privacy detection, policy decision-making, placeholder derivation and restoration, recording and cost estimation are all completed locally, without relying on any cloud detection service.
+2. **Layering and contract-driven**: Each of the five layers performs its own duties, and the layers communicate through `contracts/` (OpenAPI and protocol capability Schema); layers can be tested and replaced independently.
+3. **Zero silent failure**: When any link of the privacy link is unavailable, the request will be rejected and the reason will be recorded, and it will never be allowed silently.
+4. **Reversible but not enumerable**: The desensitized placeholder is stably mapped by HMAC derived from the device key via HKDF, and the same value is consistent across rounds/restarts; the upstream cannot be enumerated and restored.
+5. **Interface and execution decoupling**: The interface only reads and writes status through the desktop host IPC/controlled control plane; inference traffic goes directly to the Go gateway; the interface is hidden in the tray without affecting the gateway operation.
+6. **Upstream Identity Neutral**: Requests forwarded to upstream do not inject the MAR/AstrLink brand identity and retain the caller content and client identity policy.
+7. **Configuring a single source**: product versions come from `apps/desktop/package.json`; brand assets come from `assets/branding/` and are distributed through scripts; document versions and statistics are automatically synchronized from the source code.
 
 ---
 
-## 2. 分层架构
+## 2. Layered architecture
 
-### L1 桌面宿主层 · `apps/desktop`（Go + MyGo 0.9.0）
+### L1 desktop hosting layer · `apps/desktop` (Go + MyGo 0.9.0)
 
-- 管理窗口、托盘、单实例、开机自启与系统凭据（`internal/keystore`、`internal/prefs`、`internal/instance`、`internal/host`、`internal/ui`）。
-- 拉起并守护 `astrlink-core`，按需拉起 Rust worker；向界面提供本地 IPC 桥（`internal/control`、`internal/core`、`internal/devreload` 等）。
-- 托盘图标实时反映网关状态：运行 / 被 CLI 读取 / 已停止。
-- 更新管理（`internal/updates`）、客户端配置（`internal/clientconfig`）、Agent 诊断技能安装（`internal/agents`）。
-- 入口文件：`main.go`、`commands_*.go`（agents / clients / core / plugins / release / window）、`mygo.config.ts`。
+- Management window, tray, single instance, boot auto-start and system credentials (`internal/keystore`, `internal/prefs`, `internal/instance`, `internal/host`, `internal/ui`).
+- Pull up and guard `astrlink-core`, pull up Rust workers on demand; provide local IPC bridges (`internal/control`, `internal/core`, `internal/devreload`, etc.) to the interface.
+- The tray icon reflects the gateway status in real time: running / read by CLI / stopped.
+- Update management (`internal/updates`), client configuration (`internal/clientconfig`), Agent diagnostic skills installation (`internal/agents`).
+- Entry files: `main.go`, `commands_*.go` (agents/clients/core/plugins/release/window), `mygo.config.ts`.
 
-### L2 界面层 · `apps/desktop/src`（React 19.2.8 + TypeScript 7.0.2）
+### L2 interface layer · `apps/desktop/src` (React 19.2.8 + TypeScript 7.0.2)
 
-- 构建链：Rsbuild 2.1.7、Tailwind CSS 4.3、Radix UI、motion 13、Recharts 3.10、Shiki 4.4、i18next 26；在 WebView2 中渲染。
-- 目录：`components/`、`i18n/`、`hooks/`、`toys/`、`styles/`、`lib/`、`native-host/`、`live-crew-art/`、`assets/`。
-- 模块：实时请求（请求轨迹、会话上下文、工具调用）、API 提供商与额度、访问令牌、模型路由与重定向、安全策略与试运行、隐私模型管理、定价与用量图表、插件市场、设置中心。
-- 品牌：`app-branding.ts` 提供 `MAR` / `MAR Dev` 名称与 Logo；主题色板在 `styles/globals.css`；图标与托盘由 `scripts/sync-branding.mjs` 从统一品牌源生成。
+- Build chain: Rsbuild 2.1.7, Tailwind CSS 4.3, Radix UI, motion 13, Recharts 3.10, Shiki 4.4, i18next 26; rendered in WebView2.
+- Catalog: `components/`, `i18n/`, `hooks/`, `toys/`, `styles/`, `lib/`, `native-host/`, `live-crew-art/`, `assets/`.
+- Modules: real-time requests (request traces, session context, tool calls), API providers and quotas, access tokens, model routing and redirection, security policies and trial runs, privacy model management, pricing and usage charts, plug-in market, and settings center.
+- Brand: `app-branding.ts` provides the `MAR` / `MAR Dev` name and logo; the theme color palette is in `styles/globals.css`; the icon and tray are generated by `scripts/sync-branding.mjs` from the unified brand source.
 
-### L3 网关核心层 · `core/internal`（Go，单进程 `astrlink-core`）
+### L3 gateway core layer · `core/internal` (Go, single process `astrlink-core`)
 
-`core/cmd/astrlink-core` 为入口，`core/internal` 包含 52 个包，关键包：
+`core/cmd/astrlink-core` is the entrance, `core/internal` contains 52 packages, the key package:
 
-| 包 | 职责 |
+| Packages | Responsibilities |
 | --- | --- |
-| `ingress` | 四协议入口、访问令牌校验、请求体上限、流式转发与响应还原的编排 |
-| `transport` / `endpoint` / `networkproxy` | 出站传输、端点与代理（环境/系统/直连） |
-| `relaykitbridge` | RelayKit 协议桥（上游协议转换能力） |
-| `privacy` | 规则引擎、策略决策、占位符派生与还原（`RestorePlaceholders` / `CarryRestorer` 所在链路） |
-| `privacymodel` / `privacyworker` | Guard 模型目录、下载/导入/选择与 Rust worker 通信 |
-| `accesstoken` / `secretstore` / `localkey` | 访问令牌、凭据保险箱、本地密钥管理 |
-| `accountauth` / `subscription` / `codingplan` / `providerapi` / `claudeofficial` / `vertexauth` | 上游账号授权、订阅、套餐、API 与 Vertex/Claude 适配 |
-| `autoclassifier` / `automodel` / `autotaxonomy` / `autotext` / `modelmeta` / `planner` | 模型元数据、自动分类与路由规划 |
-| `storage`（含 `sqlite`）/ `pricing` | SQLite 持久化、定价与费用估算 |
-| `controlapi` / `console` | 控制面 API 与本地控制台 |
-| `pluginhost` / `plugin` / `plugininstall` / `pluginbuild` / `plugincli` / `taskplugin` / `pluginstats` | 插件宿主、安装、构建、CLI、任务插件与统计 |
-| `acprelay` / `agentcli` / `claudecli` / `clientcli` / `builtintools` | ACP 中继、客户端识别与内置工具 |
-| `injection` / `imagecompress` / `systemprompt` / `sync` / `jsonedit` / `jsonpatch` | 注入防护、图片压缩、系统提示、同步与 JSON 编辑 |
-| `buildinfo` / `parentwatch` / `servicemodel` / `servicetest` / `testutil` | 构建信息注入、父进程看护、服务模型与测试工具 |
+| `ingress` | Four-protocol entry, access token verification, request body upper limit, streaming forwarding and response restoration orchestration |
+| `transport` / `endpoint` / `networkproxy` | Outbound Transport, Endpoints and Agents (Environment/System/Direct Connect) |
+| `relaykitbridge` | RelayKit protocol bridge (upstream protocol conversion capability) |
+| `privacy` | Rule engine, policy decision-making, placeholder derivation and restoration (`RestorePlaceholders` / `CarryRestorer` link) |
+| `privacymodel` / `privacyworker` | Guard model directory, download/import/select to communicate with Rust workers |
+| `accesstoken` / `secretstore` / `localkey` | Access token, credential safe, local key management |
+| `accountauth` / `subscription` / `codingplan` / `providerapi` / `claudeofficial` / `vertexauth` | Upstream account authorization, subscription, package, API and Vertex/Claude adaptation |
+| `autoclassifier` / `automodel` / `autotaxonomy` / `autotext` / `modelmeta` / `planner` | Model metadata, automatic classification and routing planning |
+| `storage` (including `sqlite`)/`pricing` | SQLite persistence, pricing and cost estimation |
+| `controlapi` / `console` | Control plane API and local console |
+| `pluginhost` / `plugin` / `plugininstall` / `pluginbuild` / `plugincli` / `taskplugin` / `pluginstats` | Plug-in host, installation, build, CLI, task plug-in and statistics |
+| `acprelay` / `agentcli` / `claudecli` / `clientcli` / `builtintools` | ACP relay, client identification and built-in tools |
+| `injection` / `imagecompress` / `systemprompt` / `sync` / `jsonedit` / `jsonpatch` | Injection protection, image compression, system prompts, synchronization and JSON editing |
+| `buildinfo` / `parentwatch` / `servicemodel` / `servicetest` / `testutil` | Build information injection, parent process care, service model and testing tools |
 
-独立运行时：`astrlink-core --data-dir <dir> --control-token-stdin`，控制令牌从 stdin 读取；推理监听默认 `127.0.0.1:8317`。
+When running independently: `astrlink-core --data-dir <dir> --control-token-stdin`, the control token is read from stdin; the inference listener defaults to `127.0.0.1:8317`.
 
-### L4 隐私与本地模型层
+### L4 Privacy and Local Model Layer
 
-#### 4.1 规则通道 · `core/internal/privacy`
+#### 4.1 Rule channel · `core/internal/privacy`
 
-- 正则 + 结构校验（Luhn、IP 段、URL 形态等）识别强模式敏感内容，无需模型。
-- 策略引擎按实体类别、白名单与阈值执行 `allow` / `warn` / `block` / `redact`。
-- 占位符派生：`HMAC(K_hmac, category ‖ value)`，其中 `K_hmac = HKDF(设备审计数据密钥, ...)`；映射由 stand-in ledger 持久化，支持重启后还原。
+- Regular + structure verification (Luhn, IP segment, URL form, etc.) to identify strong pattern-sensitive content without a model.
+- Policy engine executes `allow` / `warn` / `block` / `redact` by entity category, whitelist and threshold.
+- Placeholder derivation: `HMAC(K_hmac, category ‖ value)`, where `K_hmac = HKDF(device audit data key, ...)`; mapping is persisted by stand-in ledger and supports restoration after restart.
 
-#### 4.2 模型通道 · `apps/privacy-worker`（Rust）
+#### 4.2 Model channel · `apps/privacy-worker` (Rust)
 
-- 模块：`main.rs`、`engine.rs`、`decoder.rs`、`sensitive.rs`、`manifest.rs`、`patterns.rs`、`pplx.rs`、`priority.rs`、`span_contract.rs`、`protocol.rs` 等（12 个模块）。
-- 运行时：ONNX Runtime 1.31.0 + DirectML（Windows），macOS 1.23.2 / Core ML。
-- 模型：Guard `v0.1.3`，10 类实体，INT8 约 37.1 MB（`model_int8.onnx` 331 KB + `.onnx_data` 37.12 MB），FP16 静态 1×512 75.46 MB，`tokenizer.json` 1.5 MB。
-- 输出：实体类别、字符跨度、置信度；失败时向上游（网关）报告错误以触发拒绝。
+- Modules: `main.rs`, `engine.rs`, `decoder.rs`, `sensitive.rs`, `manifest.rs`, `patterns.rs`, `pplx.rs`, `priority.rs`, `span_contract.rs`, `protocol.rs`, etc. (12 modules).
+- Runtime: ONNX Runtime 1.31.0 + DirectML (Windows), macOS 1.23.2/Core ML.
+- Model: Guard `v0.1.3`, 10 types of entities, INT8 about 37.1 MB (`model_int8.onnx` 331 KB + `.onnx_data` 37.12 MB), FP16 static 1×512 75.46 MB, `tokenizer.json` 1.5 MB.
+- Output: entity category, character span, confidence; on failure, error reported to upstream (gateway) to trigger rejection.
 
-#### 4.3 路由分类 · `apps/classifier-worker`（Rust）
+#### 4.3 Routing classification · `apps/classifier-worker` (Rust)
 
-9 个模块，用于本地自动模型/路由分类，辅助 `autoclassifier` 等核心包。
+9 modules for local automatic model/route classification, assisting core packages such as `autoclassifier`.
 
-### L5 上游与协议适配层
+### L5 upstream and protocol adaptation layer
 
-`providerapi`、`subscription`、`codingplan`、`accountauth`、`claudeofficial`、`vertexauth`、`transport`、`networkproxy`、`relaykitbridge` 等把四类入口协议翻译为各上游可理解的格式：
+`providerapi`, `subscription`, `codingplan`, `accountauth`, `claudeofficial`, `vertexauth`, `transport`, `networkproxy`, `relaykitbridge`, etc. translate the four types of entrance protocols into a format understandable by each upstream:
 
-- OpenAI 按量付费 API、Coding Plan、Codex / Claude / Grok 订阅、New API 等兼容网关；
-- 出站代理（环境 / 系统 / 直连）、DNS 与 TLS 行为、Responses WebSocket；
-- 上游身份策略：订阅身份默认开启且不得注入 MAR/AstrLink 品牌头。
+- OpenAI pay-as-you-go API, Coding Plan, Codex / Claude / Grok subscription, New API and other compatible gateways;
+- Outbound proxies (Environment/System/Direct), DNS and TLS behavior, Responses WebSocket;
+- Upstream Identity Policy: Subscription Identity is enabled by default and MAR/AstrLink brand headers must not be injected.
 
 ---
 
-## 3. 请求全链路
+## 3. Request full link
 
 ```text
-Agent 客户端
-  │  ① POST /v1/chat/completions（Bearer 访问令牌）
+Agent client
+  │ ① POST /v1/chat/completions (Bearer access token)
   ▼
-MAR 网关 astrlink-core :8317（ingress）
-  │  ② 鉴权 · 模型重定向 · 选择同时支持目标模型与协议的提供商
-  │  ③ 请求正文（仅本机）
+MAR gateway astrlink-core:8317 (ingress)
+  │ ② Authentication · Model redirection · Select a provider that supports both the target model and protocol
+  │ ③ Request text (local machine only)
   ▼
-本地隐私引擎（privacy + privacy-worker）
-  │  ④ 检测：10 类实体 · 字符跨度 · 置信度
-  │  ⑤ 策略：allow / warn / block / redact
-  │     占位符派生：HMAC( K_hmac, category ‖ value )，稳定映射
+Local privacy engine (privacy + privacy-worker)
+  │ ④ Detection: 10 types of entities · Character span · Confidence
+  │ ⑤ Strategy: allow / warn / block / redact
+  │ Placeholder derivation: HMAC( K_hmac, category ‖ value ), stable mapping
   ▼
-transport / relaykitbridge（协议转换 · 代理 · 流式）
-  │  ⑥ 已脱敏请求（上游只看到占位符）→ 上游模型 API
-  │  ⑦ SSE / WebSocket 流式响应（含占位符）
+transport/relaykitbridge (protocol conversion · proxy · streaming)
+  │ ⑥ Masked request (upstream only sees placeholders) → Upstream model API
+  │ ⑦ SSE / WebSocket streaming response (including placeholder)
   ▼
-响应还原（RestorePlaceholders · CarryRestorer）
-  │  ⑧ 本地还原占位符 → Agent 拿到原文
+Responsive Restoration (RestorePlaceholders · CarryRestorer)
+  │ ⑧ Local restore placeholder → Agent gets the original text
   ▼
-SQLite 记录 · 用量 · 费用估算（⑨）
+SQLite record · usage · cost estimate (⑨)
 ```
 
-失败路径：
+Failure path:
 
-- `block`：在 ⑤ 终止，不产生上游请求，记录拦截原因。
-- 模型不可用：在 ④ 终止，返回错误并记录，**不跳过检测**。
-- 上游失败：在 ⑥–⑦ 之间按提供商优先级重试/切换，所有尝试记录为上游尝试。
+- `block`: Terminate in ⑤, no upstream request is generated, and the reason for interception is recorded.
+- Model unavailable: Terminate at ④, return error and log, **Do not skip detection**.
+- Upstream failure: Retry/switch by provider priority between ⑥–⑦, all attempts logged as upstream attempts.
 
 ---
 
-## 4. 数据与状态
+## 4. Data and status
 
-| 状态 | 存储 | 生命周期 |
+| Status | Storage | Lifecycle |
 | --- | --- | --- |
-| 本地密钥 `local.key`、审计数据密钥 | 本机数据目录 | 首次运行生成；不出本机 |
-| 上游凭据 / 订阅授权 | 本机凭据存储 / 系统凭据存储 | 用户创建/授权；可撤销 |
-| 访问令牌、控制令牌 | 本机 SQLite / 进程内存 | 访问令牌可撤销；控制令牌每次启动由宿主注入 |
-| 策略、白名单、路由、提供商配置 | 本机 SQLite / 配置 | 持久化；可导入导出（不含密钥） |
-| 请求记录、上游尝试、用量、费用估算 | 本机 SQLite | 持久化；正文捕获默认关闭 |
-| 占位符映射（stand-in ledger） | 本机持久化 | 重启后仍可匹配历史消息 |
-| Guard 模型权重 | 本机模型目录 | 用户按需下载/导入；可删除（未被策略选用时） |
+| Local key `local.key`, audit data key | Local data directory | Generated for the first run; does not exit the machine |
+| Upstream Credentials/Subscription Authorization | Native Credential Store/System Credential Store | User Creation/Authorization; Revokable |
+| Access token, control token | Native SQLite / process memory | Access token is revocable; control token is injected by the host every time it is started |
+| Policies, whitelists, routing, provider configuration | Native SQLite/Configuration | Persistence; import and export (without keys) |
+| Request logging, upstream attempts, usage, cost estimates | Native SQLite | Persistence; text capture is off by default |
+| Placeholder mapping (stand-in ledger) | Native persistence | Historical messages can still be matched after restarts |
+| Guard model weight | Native model directory | Users can download/import on demand; can be deleted (when not selected by the policy) |
 
 ---
 
-## 5. 隐私工程要点
+## 5. Key points of privacy engineering
 
-### 5.1 为什么用 HMAC + HKDF 而不是随机数或裸哈希
+### 5.1 Why use HMAC + HKDF instead of random numbers or naked hashing
 
-- **随机占位符**：同一邮箱每轮变成不同占位符，破坏上游前缀缓存，模型难以跨轮理解同一实体。
-- **裸哈希**：邮箱、手机号等低熵值可被字典枚举反推，存在重标识风险。
-- **HMAC + HKDF**：同一「类别 + 值」稳定映射，跨轮/重启一致；密钥由设备审计数据密钥派生且不出本机，上游既无法枚举也无法关联不同用户。
+- **Random placeholder**: The same mailbox becomes a different placeholder in each round, destroying the upstream prefix cache and making it difficult for the model to understand the same entity across rounds.
+- **Naked Hash**: Low entropy values ​​such as email addresses and mobile phone numbers can be reversed by dictionary enumeration, and there is a risk of re-identification.
+- **HMAC + HKDF**: The same "category + value" stable mapping, consistent across rounds/restarts; the key is derived from the device audit data key and does not exit the local machine, and the upstream cannot enumerate or associate different users.
 
-### 5.2 流式还原的边界
+### 5.2 Boundaries of streaming restoration
 
-- SSE 分块可能把一个占位符切成两半：`CarryRestorer` 缓存未闭合片段，后续分块到达后拼接再还原。
-- 含 JSON 转义字符（引号、反斜杠等）的值跳过还原，保证报文合法优先于还原完整。
-- 思考签名/加密续传数据不做普通正文替换，走专门保护路径。
+- SSE chunking may cut a placeholder in half: `CarryRestorer` caches unclosed segments, and then splices and restores them after subsequent chunks arrive.
+- Values ​​containing JSON escape characters (quotes, backslashes, etc.) are skipped from restoration, ensuring that the message is legal takes precedence over restoration integrity.
+- Consider signing/encrypted resumable data without ordinary text replacement, and taking a special protection path.
 
 ---
 
-## 6. 品牌与资产流水线
+## 6. Brand and Asset Pipeline
 
 ```text
-统一品牌源（1024 网格 · #F08C00 琥珀橙底座 · 白色 R 单线符号 + 星链四芒星）
-  assets/branding/astrlink-logo.svg（MAR 标识）
-  assets/branding/astrlink-menubar.svg（18pt 模板字形）
+Unified Brand Source (1024 Grid · #F08C00 Amber Orange Base · White R Single Line Symbol + Star Chain Tetragram)
+  assets/branding/astrlink-logo.svg (MAR logo)
+  assets/branding/astrlink-menubar.svg (18pt template glyph)
         │
         ├─► apps/desktop/scripts/sync-branding.mjs
-        │      → 应用图标（.ico/.icns/.png）、托盘三态（color-ready/watched/idle、mac-ready）
-        │      → 界面 Logo、安装器、通知大图标
+        │ → Application icon (.ico/.icns/.png), tray three states (color-ready/watched/idle, mac-ready)
+        │ → Interface Logo, installer, notification large icon
         └─► apps/desktop/scripts/render-mra-site-assets.mjs
-               → 官网 favicon / apple-touch / logo PNG / 托盘展示图
+               → Official website favicon / apple-touch / logo PNG / tray display
 ```
 
-命名规范：显示名 `MAR`（`Madigi Router - AstrLink`），可执行文件 `MAR.exe`，标识符 `com.madigi.mra`，URL 协议 `mar://`；禁止渐变、阴影、发光、3D 与 emoji。技术标识（Go 模块路径、`astrlink-core` 等内部二进制名）保持上游兼容，不影响用户可见品牌。
+Naming convention: display name `MAR` (`Madigi Router - AstrLink`), executable file `MAR.exe`, identifier `com.madigi.mra`, URL protocol `mar://`; gradients, shadows, glows, 3D and emoji are prohibited. Technical identification (Go module path, internal binary name such as `astrlink-core`) remains upstream compatible and does not affect the brand visible to users.
 
 ---
 
-## 7. 扩展点
+## 7. Extension points
 
-| 扩展点 | 机制 | 文档 |
+| Extension points | Mechanism | Documentation |
 | --- | --- | --- |
-| 插件 | 插件宿主 + 插件清单/权限 + `pluginbuild` / `plugininstall` / `plugincli` | [插件 API](plugins/plugin-api.md) |
-| 控制面 | OpenAPI 契约 `contracts/control-api.openapi.yaml` | 契约文件 |
-| 协议能力 | `contracts/protocol-capabilities.schema.json` 描述上游能力，驱动转换 | 契约文件 |
-| Agent 技能 | `agent-bundle/`（ACP 委托、AstrLink Debug、Redaction Placeholders） | 各 `SKILL.md` |
-| 文档与发布 | `scripts/sync-docs.mjs` + `scripts/publish-github.ps1` + `docs/RELEASE.md` | [发布流程](RELEASE.md) |
+| Plug-in | Plug-in host + plug-in list/permissions + `pluginbuild` / `plugininstall` / `plugincli` | [Plug-in API](plugins/plugin-api.md) |
+| Control plane | OpenAPI contract `contracts/control-api.openapi.yaml` | Contract file |
+| Protocol capabilities | `contracts/protocol-capabilities.schema.json` describes upstream capabilities and drives conversion | Contract documents |
+| Agent Skills | `agent-bundle/` (ACP Delegate, AstrLink Debug, Redaction Placeholders) | Each `SKILL.md` |
+| Documentation and Release | `scripts/sync-docs.mjs` + `scripts/publish-github.ps1` + `docs/RELEASE.md` | [Release Process](RELEASE.md) |
 
 ---
 
-## 8. 质量保障
+## 8. Quality Assurance
 
-- **静态检查与格式化**：Go `gofmt` / `go vet`；Rust `cargo fmt` / `clippy -D warnings`；前端 `oxlint` / `prettier`；Markdown `markdownlint` / `prettier`。
-- **测试**：`make check` 汇总 `model-safety-check`、`convo-check`、`core-check`、`contracts-check`、`desktop-check`、`privacy-worker-check`、`classifier-worker-check`、`desktop-go-check`；`*-race` 提供竞态检测。
-- **契约校验**：`contracts/validate.rb` 校验 OpenAPI 与 Schema 示例。
-- **测试隔离**：使用模拟上游与合成小模型，不需要真实 API Key；测试不读写生产数据。
-- **文档门禁**：`node scripts/sync-docs.mjs --check` 确保 README、规格书中的版本与统计与源码一致；发布脚本在推送前强制执行。
+- **Static checking and formatting**: Go `gofmt` / `go vet`; Rust `cargo fmt` / `clippy -D warnings`; Front-end `oxlint` / `prettier`; Markdown `markdownlint` / `prettier`.
+- **Test**: `make check` summarizes `model-safety-check`, `convo-check`, `core-check`, `contracts-check`, `desktop-check`, `privacy-worker-check`, `classifier-worker-check`, `desktop-go-check`; `*-race` provides race detection.
+- **Contract Verification**: `contracts/validate.rb` verifies OpenAPI and Schema examples.
+- **Test Isolation**: Use simulated upstream and synthetic small models, no real API Key is required; testing does not read or write production data.
+- **Document Access Control**: `node scripts/sync-docs.mjs --check` Ensure that the version and statistics in the README and specifications are consistent with the source code; the release script is enforced before push.
 
-<p align="center"><sub>© 2026 Madigi · MAR 架构设计 · 版本 1.1</sub></p>
+<p align="center"><sub>© 2026 Madigi · MAR Architecture Design · Version 1.1</sub></p>

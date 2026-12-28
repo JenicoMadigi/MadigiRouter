@@ -1,52 +1,52 @@
-# 通过 WebSocket 使用 Responses
+# Using Responses via WebSocket
 
-[返回使用指南](README.md)
+[Return to user guide](README.md)
 
-支持 Responses
-WebSocket 的客户端可以与 AstrLink 建立持续连接，在同一连接上逐轮发送请求、接收响应。每轮请求都会经过模型选择、上游凭据处理、隐私检测与还原、用量统计和请求记录；响应中的模型名也会按配置还原为客户端使用的别名。
+Support Responses
+The WebSocket client can establish a persistent connection with AstrLink, sending requests and receiving responses on the same connection one after another. Each round of requests will go through model selection, upstream credential processing, privacy detection and restoration, usage statistics, and request recording; the model name in the response will also be restored to the alias used by the client according to the configuration.
 
-**一条连接同一时间只能生成一个响应，并且固定使用同一家 API 提供商和同一个模型。**
-更换提供商、模型或凭据时，需要新建连接。
+**A connection can only generate one response at a time, and it always uses the same API provider and the same model. **
+When changing providers, models, or credentials, a new connection is required.
 
-## 在提供商中启用
+## Enable in provider
 
-打开 API 提供商的编辑页面，在连接设置中调整 Responses
-WebSocket 开关，并保存表单。提供商列表中的 WebSocket 图标只用于显示能力，不能直接切换设置。
+Open the API provider's edit page and adjust Responses in the connection settings.
+WebSocket switch and save the form. The WebSocket icon in the provider list is only used to show capabilities and does not directly toggle settings.
 
-| 提供商类型 | 未单独设置时的默认值                     |
+| Provider type | Default value if not set separately |
 | ---------- | ---------------------------------------- |
-| Codex 订阅 | 开启，包括已有但尚未保存此项设置的提供商 |
-| 其他提供商 | 关闭                                     |
+| Codex Subscriptions | On, include existing providers that have not saved this setting |
+| Other Providers | Close |
 
-已经明确保存的关闭设置会保留。WebSocket 开关与普通 HTTP 支持相互独立。
+Close settings that have been explicitly saved are retained. The WebSocket switch is independent of normal HTTP support.
 
-提供商还必须同时满足以下条件：已启用，支持流式
-`openai.responses`，且该协议没有配置本地转换。仅开启 WebSocket 开关并不足以让不支持该协议的上游处理请求。
+Providers must also meet both of the following criteria: Enabled, Supports Streaming
+`openai.responses`, and the protocol does not have local translation configured. Simply turning on the WebSocket switch is not enough to allow upstreams that don't support the protocol to handle requests.
 
-## 连接本机网关
+## Connect to local gateway
 
-连接地址为：
+The connection address is:
 
 ```text
-ws://127.0.0.1:<推理端口>/v1/responses
+ws://127.0.0.1:<inference port>/v1/responses
 ```
 
-请将端口替换为 AstrLink 界面显示的实际推理端口。客户端应在握手请求中通过
-`Authorization` 请求头携带本地访问令牌：
+Please replace the port with the actual inference port shown by the AstrLink interface. The client should pass in the handshake request
+The `Authorization` request header carries the local access token:
 
 ```http
-Authorization: Bearer <AstrLink 访问令牌>
+Authorization: Bearer <AstrLink access token>
 ```
 
-此入口允许浏览器来源（`Origin`），仍须通过请求头提供访问令牌，不接受查询参数令牌。
+This entry allows browser origins (`Origin`), which still must provide access tokens via request headers, and do not accept query parameter tokens.
 
-需要使用能够设置请求头的客户端；网页中的原生 WebSocket 接口不适用于这种连接方式。
+You need to use a client that can set request headers; the native WebSocket interface in the web page is not suitable for this connection method.
 
-AstrLink 使用提供商自己的凭据连接上游，并遵循网关的出站代理设置。本地访问令牌和客户端 Cookie 不会转发给上游。
+AstrLink uses the provider's own credentials to connect upstream and respects the gateway's outbound proxy settings. Local access tokens and client cookies are not forwarded to upstream.
 
-## 发送请求与继续会话
+## Send request and continue session
 
-连接成功后，发送一个 JSON 文本消息：
+After a successful connection, send a JSON text message:
 
 ```json
 {
@@ -57,37 +57,37 @@ AstrLink 使用提供商自己的凭据连接上游，并遵循网关的出站�
 }
 ```
 
-响应事件同样以 JSON 文本消息返回。等待本轮完成后，可以在同一连接中发送下一条
-`response.create`，带上新的输入，并通过 `previous_response_id` 引用上一轮响应。
+Response events are also returned as JSON text messages. After waiting for this round to complete, you can send the next one in the same connection
+`response.create`, with new input and referencing the previous round of responses via `previous_response_id`.
 
-客户端还可以发送 `response.cancel` 取消生成。`generate: false`
-预热请求和顺序使用的 `stream_id` 也会转发给上游。
+The client can also send `response.cancel` to cancel the generation. `generate: false`
+Warmup requests and sequentially used `stream_id` are also forwarded to upstream.
 
-### 并发与连接限制
+### Concurrency and connection limits
 
-- 上一轮尚未结束时再发送生成请求，会收到 409 错误事件。
-- 当前不支持一条连接中的并行响应，也不支持在生成过程中插入指令改变本轮输出。
-- 每一轮都会重新检查本地认证和提供商是否仍然可用。撤销访问令牌或关闭提供商的 WebSocket 开关，会阻止下一轮请求。
-- 成功完成一轮后，上游连接会保留，等待后续请求。
+- If you send a generation request before the previous round has ended, you will receive a 409 error event.
+- Parallel responses within a connection are not currently supported, nor are instructions inserted during the generation process to change the output of this round.
+- Each round rechecks whether local certifications and providers are still available. Revoking the access token or turning off the provider's WebSocket switch will prevent the next round of requests.
+- After successfully completing a round, the upstream connection is retained pending subsequent requests.
 
-## 断线、失败与请求记录
+## Disconnection, failure and request records
 
-建立连接时的握手失败会遵循已有的重试和故障转移策略。一旦生成请求已经发给上游，AstrLink 不会自动重发该请求。
+Handshake failures during connection establishment will follow existing retry and failover policies. Once a build request has been sent to the upstream, AstrLink will not automatically resend the request.
 
-连接断开时，会取消上游请求。中断或失败的生成会在请求记录中记为失败。排查问题时，可以在
-**请求记录** 中查看实际提供商、模型和失败原因。
+When the connection is lost, the upstream request is canceled. Interrupted or failed builds are logged as failures in the request log. When troubleshooting issues, you can
+See the actual provider, model, and failure reason in **Request Log**.
 
-输入消息遵循网关的请求体大小设置；即使该设置为不限，WebSocket 消息仍有 128
-MiB 的安全上限。单个上游响应事件的上限也是 128 MiB。
+Input messages follow the gateway's request body size setting; even if this is set to unlimited, WebSocket messages still have 128
+Safe upper limit of MiB. A single upstream response event is also capped at 128 MiB.
 
-## 客户端集成参考
+## Client Integration Reference
 
-WebSocket 使用 `GET /v1/responses`
-完成协议升级。服务配置中的开关字段为可选布尔值
-`responses_websocket_enabled`，支持创建和更新；显式传入 `false`
-可覆盖 Codex 订阅的默认开启行为。
+WebSocket uses `GET /v1/responses`
+Complete the protocol upgrade. Switch field in service configuration is optional boolean
+`responses_websocket_enabled`, supports creation and update; explicitly pass in `false`
+The default on behavior of Codex subscriptions can be overridden.
 
-兼容旧版客户端使用的嵌套消息格式，即将请求参数放在 `response` 对象中：
+Compatible with the nested message format used by older clients, that is, placing request parameters in the `response` object:
 
 ```json
 {
@@ -100,7 +100,7 @@ WebSocket 使用 `GET /v1/responses`
 }
 ```
 
-仅适用于 HTTP 的 `stream`、`stream_options` 和 `background` 字段不会转发给上游。
+HTTP-only `stream`, `stream_options`, and `background` fields are not forwarded to upstream.
 
-协议细节见
-[OpenAI WebSocket 模式说明](https://developers.openai.com/api/docs/guides/websocket-mode)，提供商配置字段见[控制接口定义](../../contracts/control-api.openapi.yaml)。
+For details of the agreement, see
+[OpenAI WebSocket Mode Description] (https://developers.openai.com/api/docs/guides/websocket-mode), provider configuration fields see [Control Interface Definition] (../../contracts/control-api.openapi.yaml).

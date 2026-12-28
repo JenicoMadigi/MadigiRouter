@@ -1,429 +1,423 @@
-# MAR 产品需求文档（PRD）
+# MAR Product Requirements Document (PRD)
 
-| 项目 | 内容 |
+| Project | Content |
 | --- | --- |
-| 产品名称 | MAR（Madigi Router - AstrLink） |
-| 文档名称 | 产品需求文档（Product Requirements Document） |
-| 文档版本 | 1.1 |
-| 适用产品版本 | MAR 1.0.2（内核 AstrLink 0.3.20 · `e617773`） |
-| 文档状态 | 正式发布 |
-| 维护者 | Madigi 产品与工程团队 |
-| 最近更新 | 2026-12-26 |
+| Product name | MAR (Madigi Router - AstrLink) |
+| Document name | Product Requirements Document (Product Requirements Document) |
+| Document version | 1.1 |
+| Applicable product versions | MAR 1.0.2 (kernel AstrLink 0.3.20 · `e617773`) |
+| Document Status | Official Release |
+| Maintainers | Madigi Product and Engineering Team |
+| Latest update | 2026-12-26 |
 
-> 本文档描述 MAR 的产品背景、目标、用户、范围、功能与非功能需求、优先级、验收标准与版本规划。系统实现层面的接口、数据结构与部署规格见 [产品规格说明书](PRODUCT_SPEC.md)；技术架构见 [架构设计](ARCHITECTURE.md)。
+> This document describes MAR's product background, goals, users, scope, functional and non-functional requirements, priorities, acceptance criteria and version planning. For the interface, data structure and deployment specifications at the system implementation level, see [Product Specification] (PRODUCT_SPEC.md); for the technical architecture, see [Architecture Design] (ARCHITECTURE.md).
 
 ---
 
-## 1. 背景与问题
+## 1. Background and issues
 
-### 1.1 市场背景
+### 1.1 Market background
 
-AI 编程助手与自动化 Agent 已进入真实生产环境：Codex、Claude Code、Grok、Cursor、OpenCode 等客户端同时存在于开发者的日常工作中，每个客户端都要求独立的 API Key 或订阅账号、不同的协议与 Base URL，并且会把当前仓库的代码、终端输出、配置片段、业务数据作为上下文发送给上游模型。
+AI programming assistants and automated agents have entered real production environments: clients such as Codex, Claude Code, Grok, Cursor, and OpenCode also exist in developers' daily work. Each client requires an independent API Key or subscription account, different protocols, and Base URLs, and will send the current warehouse's code, terminal output, configuration fragments, and business data as context to the upstream model.
 
-这些上下文里常常混有**不应离开本机的敏感信息**：
+These contexts are often mixed with sensitive information that should not leave the machine:
 
-- 云厂商 AccessKey、数据库连接串、私钥、Token 等凭据；
-- 真实用户邮箱、手机号、银行卡号、身份证件、账号信息；
-- 内网 IP、内部域名、私有地址、未公开的项目代号；
-- 真实姓名、日期、地址等上下文实体。
+- Cloud vendor AccessKey, database connection string, private key, Token and other credentials;
+- Real user’s email address, mobile phone number, bank card number, identity document, and account information;
+- Intranet IP, internal domain name, private address, undisclosed project code name;
+- Contextual entities such as real names, dates, addresses, etc.
 
-把这些内容交给第三方模型存在合规、隐私与安全风险；而人工逐条清洗既不可靠，也会打断 Agent 的工作流。
+Handing over this content to a third-party model involves compliance, privacy, and security risks; manual cleaning one by one is unreliable and interrupts the Agent's workflow.
 
-### 1.2 现有方案的不足
+### 1.2 Shortcomings of existing solutions
 
-| 现有做法 | 主要问题 |
+| Existing practices | Main issues |
 | --- | --- |
-| 人工脱敏 / 事后审计 | 效率低、易遗漏，无法覆盖每次请求与多轮工具调用 |
-| 只在客户端做关键词过滤 | 规则粗放、误报漏报高，无法跨客户端统一策略 |
-| 网关明文转发后由云端审计 | 敏感数据已经离开本机，事后审计无法消除泄漏 |
-| 多个客户端的账号/密钥各自管理 | 凭据分散、额度不可见、无法统一路由与故障切换 |
-| 只提供脱敏不允许还原 | 模型只看到占位符，返回结果无法回到真实值，Agent 任务失败 |
+| Manual desensitization / post-audit | Low efficiency, easy to miss, unable to cover every request and multiple rounds of tool calls |
+| Only perform keyword filtering on the client | The rules are extensive, false positives and false negatives are high, and policies cannot be unified across clients |
+| Clear text is forwarded by the gateway and audited by the cloud | Sensitive data has left the local machine, and post-event auditing cannot eliminate the leakage |
+| Accounts/keys of multiple clients are managed separately | Credentials are dispersed, quotas are invisible, and unified routing and failover cannot be performed |
+| Only desensitization is provided and restoration is not allowed | The model only sees placeholders, the returned results cannot return to the true values, and the Agent task fails |
 
-### 1.3 产品机会
+### 1.3 Product Opportunities
 
-MAR 把「**统一网关**」与「**本地隐私网关**」合并到同一个桌面产品：所有 Agent 流量先经过本机回环网关，敏感内容在本机被检测、按策略处理，只有脱敏后的请求发往上游；上游响应回到本机后再还原为真实内容交还给 Agent。用户无需更换客户端，也无需改变工作流。
+MAR merges "**Unified Gateway**" and "**Local Privacy Gateway**" into the same desktop product: all Agent traffic first passes through the local loopback gateway, sensitive content is detected on the local machine and processed according to policies, and only desensitized requests are sent to the upstream; the upstream response is returned to the local machine and then restored to the real content and returned to the Agent. Users do not need to change clients or change workflows.---
 
----
+## 2. Product positioning and goals
 
-## 2. 产品定位与目标
+### 2.1 Product positioning
 
-### 2.1 产品定位
+> **MAR is a local AI privacy gateway running on a personal computer: sensitive information has been identified and processed according to policies before leaving this computer; the model only sees placeholders, and the Agent gets the real results after restoration as usual. **
 
-> **MAR 是运行在个人电脑上的本地 AI 隐私网关：敏感信息在离开这台电脑之前就已被识别并按策略处理；模型只看见占位符，Agent 照常拿到还原后的真实结果。**
+Product form: Windows 10/11 x64 desktop application (MyGo packaging, NSIS installer) + native loopback gateway
+`astrlink-core` (default `127.0.0.1:8317`) + local model worker (Rust/ONNX Runtime).
 
-产品形态：Windows 10/11 x64 桌面应用（MyGo 打包、NSIS 安装器）+ 本机回环网关
-`astrlink-core`（默认 `127.0.0.1:8317`）+ 本地模型 worker（Rust / ONNX Runtime）。
+### 2.2 Product Vision
 
-### 2.2 产品愿景
+Let every individual and team that uses AI Agent have a visible, controllable, and verifiable data outlet by default: privacy protection is the default behavior, not an additional option.
 
-让每一个使用 AI Agent 的个人与团队，都默认拥有一个**看得见、控得住、可验证**的数据出口：隐私保护是默认行为，而不是附加选项。
+### 2.3 Product Goals
 
-### 2.3 产品目标
-
-| 目标 | 说明 | 衡量方式 |
+| Goal | Description | Measurement |
 | --- | --- | --- |
-| G1 数据不出本机 | 检测、策略、占位符派生、还原、记录均在本机完成，不调用任何云端检测服务 | 云端检测调用次数 = 0；断网时规则检测与策略仍可用 |
-| G2 零静默失败 | 模型异常时拒绝请求并记录，不跳过检测 | 模型故障注入测试 100% 拒绝并记录 |
-| G3 多客户端统一治理 | 一套网关接入全部 Agent 与上游账号 | 支持 4 种入口协议；每个 Agent 可分配独立令牌 |
-| G4 隐私保护不破坏体验 | 占位符可逆、多轮稳定、流式还原，Agent 任务成功率不因脱敏下降 | 同一值跨轮/跨重启占位符一致；SSE 跨分块占位符还原正确 |
-| G5 可运维可审计 | 请求记录、用量、费用、错误原因可查，默认不捕获正文 | 可按提供商/模型/令牌统计；正文捕获默认关闭 |
-| G6 可交付的工程质量 | 源码、PRD、规格、架构、更新日志与发布自动化随每次迭代同步发布 | 每次发布 `sync-docs --check` 通过；GitHub Release 与标签一致 |
+| G1 data does not leave the local machine | Detection, policy, placeholder derivation, restoration, and recording are all completed on the local machine, and no cloud detection service is called | Number of cloud detection calls = 0; rule detection and policies are still available when the network is disconnected |
+| G2 zero silent failure | Reject the request and record when the model is abnormal, and do not skip detection | Model fault injection test 100% reject and record |
+| G3 multi-client unified management | One gateway accesses all Agents and upstream accounts | Supports 4 entrance protocols; each Agent can be assigned an independent token |
+| G4 privacy protection does not destroy the experience | Placeholders are reversible, multi-round stable, streaming restoration, Agent task success rate does not decrease due to desensitization | The same value placeholder is consistent across rounds/restarts; SSE cross-block placeholder restoration is correct |
+| G5 can be operated, maintained and audited | Request records, usage, costs, and error reasons can be checked, and the text is not captured by default | Statistics can be made by provider/model/token; text capture is turned off by default |
+| G6 deliverable engineering quality | Source code, PRD, specifications, architecture, changelog and release automation are released simultaneously with each iteration | `sync-docs --check` passed for each release; GitHub Release is consistent with the tag |
 
-### 2.4 非目标（Out of Scope）
+### 2.4 Non-target (Out of Scope)
 
-- **不做大模型推理服务本身**：MAR 只做本地隐私网关与上游路由，不内置大语言模型。
-- **不训练、不微调模型**：Guard 模型由 Madigi 以固定版本发布并随安装包按需下载/导入。
-- **不提供云端控制平面**：账号、策略、记录均留在本机，不建设云端管理后台。
-- **不承诺对上游模型输出的事实正确性负责**：MAR 负责隐私与网关行为，不改变模型能力。
-- **不替代终端安全软件**：网关只处理流经它的 AI 请求，不扫描本机文件或进程。
+- **Does not provide large model inference service itself**: MAR only provides local privacy gateway and upstream routing, and does not have a built-in large language model.
+- **No training, no fine-tuning of model**: The Guard model is released by Madigi in a fixed version and downloaded/imported on demand with the installation package.
+- **No cloud control plane**: Accounts, policies, and records are all kept on the local machine, and no cloud management backend is built.
+- **Not committed to the factual correctness of upstream model output**: MAR is responsible for privacy and gateway behavior and does not change model capabilities.
+- **Not a replacement for endpoint security software**: The gateway only handles AI requests flowing through it and does not scan native files or processes.
 
 ---
 
-## 3. 目标用户与画像
+## 3. Target users and portraits
 
-### 3.1 目标用户
+### 3.1 Target users
 
-| 用户类型 | 画像 | 核心诉求 | 关键场景 |
+| User type | Portrait | Core demands | Key scenarios |
 | --- | --- | --- | --- |
-| 个人全栈 / AI 开发者 | 同时使用多个 AI 编程助手与 API 账号，关注效率与成本 | 一个入口统一账号、模型路由、费用可见；不想把密钥和业务代码交给上游 | 本地项目开发、代码审查、自动化脚本 |
-| 隐私敏感的技术团队 | 小团队或外包团队，客户数据与内部系统信息敏感 | 统一策略、本地脱敏、可还原、可审计、可向客户说明数据边界 | 处理客户工单、内部代码库、运营数据 |
-| 合规与安全负责人 | 需要评估 AI 工具的数据流向与合规风险 | 明确的数据边界、可配置的阻断策略、审计记录、可追溯的发布与许可证 | 工具准入评审、安全基线检查 |
-| 上游账号重度用户 | 拥有多个订阅与 API 账号，额度分散 | 统一管理凭据、额度、优先级、故障切换与会话粘性 | 多模型切换、限流与故障时的自动切换 |
+| Personal full-stack / AI developer | Use multiple AI programming assistants and API accounts at the same time, focusing on efficiency and cost | One entrance to unify accounts, model routing, and cost visibility; do not want to hand over keys and business codes to upstream | Local project development, code review, automated scripts |
+| Privacy-sensitive technical team | Small team or outsourced team, customer data and internal system information are sensitive | Unified policy, local desensitization, restoreable, auditable, and able to explain data boundaries to customers | Process customer work orders, internal code bases, and operational data |
+| Compliance and security manager | Need to assess the data flow and compliance risks of AI tools | Clear data boundaries, configurable blocking strategies, audit records, traceable releases and licenses | Tool access review, security baseline inspection |
+| Heavy users of upstream accounts | Have multiple subscriptions and API accounts with scattered quotas | Unified management of credentials, quotas, priorities, failover and session stickiness | Multi-model switching, current limiting and automatic switching in case of failure |
 
-### 3.2 典型用户旅程
+### 3.2 Typical user journey
 
-1. **安装**：下载 `mar-setup-<版本>-amd64.exe`，按向导完成安装；应用出现在开始菜单与托盘。
-2. **接入上游**：在「API 提供商」中连接订阅账号（Codex / Claude / Grok）、API Key、Coding Plan 或兼容网关。
-3. **接入客户端**：创建访问令牌，将 Agent 的 Base URL 指向 `http://127.0.0.1:8317`，选择兼容协议。
-4. **配置隐私策略**：在「安全策略」中开启实体类别与动作（`warn` / `block` / `redact` 等），先试运行观察命中；需要上下文实体时下载/导入 Guard 模型。
-5. **日常使用**：在「实时请求」中观察请求轨迹、脱敏命中、上游尝试与还原结果；Agent 正常获得真实结果。
-6. **复盘与优化**：在「用量」中查看按提供商、模型、令牌的用量与估算费用，调整路由、优先级和白名单。
+1. **Installation**: Download `mar-setup-<version>-amd64.exe` and follow the wizard to complete the installation; the application appears in the start menu and tray.
+2. **Connect to upstream**: Connect the subscription account (Codex / Claude / Grok), API Key, Coding Plan or compatible gateway in "API Provider".
+3. **Access Client**: Create an access token, point the Agent's Base URL to `http://127.0.0.1:8317`, and select a compatible protocol.
+4. **Configure privacy policy**: Enable entity categories and actions (`warn` / `block` / `redact`, etc.) in "Security Policy", and first test run to observe hits; download/import the Guard model when context entities are needed.
+5. **Daily use**: Observe request traces, desensitization hits, upstream attempts and restoration results in "Real-time Request"; Agent can obtain real results normally.
+6. **Review and Optimization**: View the usage and estimated costs by provider, model, and token in "Usage", and adjust routing, priority, and whitelist.
 
 ---
 
-## 4. 范围与优先级
+## 4. Scope and priority
 
-优先级定义：**P0** = 首个正式版本必须具备的核心能力；**P1** = 重要增强能力；**P2** = 体验优化或规划能力。
+Priority definition: **P0** = core capabilities that the first official version must have; **P1** = important enhanced capabilities; **P2** = experience optimization or planning capabilities.
 
-### 4.1 功能需求清单
+### 4.1 Functional requirements list
 
-#### FR-01 本地隐私检测（P0）
+#### FR-01 Local Privacy Detection (P0)
 
-| 项 | 说明 |
+| Item | Description |
 | --- | --- |
-| 需求描述 | 请求外发前在本机检测敏感内容，输出实体类别、字符跨度与置信度；提供规则通道与本地模型通道 |
-| 规则通道 | 正则 + 结构校验（Luhn、IP 段、URL 形态等），覆盖强模式密钥、银行卡、邮箱等，无需下载模型 |
-| 模型通道 | Guard 本地模型（ONNX Runtime）识别姓名、地址、日期等上下文实体；支持 10 类实体 |
-| 范围 | 普通正文文本；涉及思考签名/加密续传数据时按专门保护路径处理，不破坏报文 |
-| 验收标准 | 关闭模型时规则检测可用；开启模型后 10 类实体可检出；模型加载/推理失败时请求被拒绝并记录，不静默放行 |
+| Requirement description | Detect sensitive content locally before sending out requests, output entity categories, character spans and confidence levels; provide rule channels and local model channels |
+| Rule channel | Regular + structure verification (Luhn, IP segment, URL form, etc.), covering strong mode keys, bank cards, email, etc., no need to download the model |
+| Model Channel | Guard local model (ONNX Runtime) recognizes contextual entities such as names, addresses, dates, etc.; supports 10 types of entities |
+| Scope | Ordinary text; when it comes to signed/encrypted resuming data, it will be processed according to a special protection path without damaging the message |
+| Acceptance criteria | Rule detection is available when the model is closed; 10 types of entities can be detected after the model is opened; when the model loading/inference fails, the request is rejected and recorded, and is not released silently |
 
-#### FR-02 策略引擎（P0）
+#### FR-02 Strategy Engine (P0)
 
-| 项 | 说明 |
+| Item | Description |
 | --- | --- |
-| 需求描述 | 对检测结果执行 `allow`（放行）/ `warn`（提醒）/ `block`（拦截）/ `redact`（脱敏）四档动作 |
-| 细分控制 | 可按实体类别逐项设置动作；支持白名单（如允许内部域名）；支持命中置信度阈值（Guard 默认 ≥ 0.80，低于阈值桌面端告警） |
-| 试运行 | 提供 dry-run 试运行，查看命中效果后再用于日常请求 |
-| 验收标准 | 四档动作行为符合定义；拦截请求不会到达上游；白名单命中的值不被处理；试运行不改变线上转发内容 |
+| Requirement description | Execute `allow` (release) / `warn` (reminder) / `block` (interception) / `redact` (desensitization) four-level actions on the detection results |
+| Segmentation control | Actions can be set one by one by entity category; supports whitelisting (such as allowing internal domain names); supports hit confidence threshold (Guard default ≥ 0.80, desktop alarm if below the threshold) |
+| Trial run | Provide dry-run trial run to check the hit effect before using it for daily requests |
+| Acceptance criteria | The four-level action behavior complies with the definition; the interception request will not reach the upstream; the value hit by the whitelist will not be processed; the trial run will not change the online forwarding content |
 
-#### FR-03 可逆占位符与响应还原（P0）
+#### FR-03 Reversible placeholder and response restoration (P0)
 
-| 项 | 说明 |
+| Item | Description |
 | --- | --- |
-| 需求描述 | `redact` 动作将命中的敏感值替换为占位符；上游返回的占位符在本地还原为原文 |
-| 稳定派生 | 占位符后缀 = HMAC(密钥, 类别 + 原文)，不是随机数；同一值在多轮对话、同一会话乃至重启后映射到同一占位符，保住上游前缀缓存 |
-| 密钥体系 | HMAC 密钥由设备审计数据密钥经 HKDF 派生；重启后在 stand-in ledger 中持久化，历史消息回传时可匹配与还原 |
-| 流式还原 | `RestorePlaceholders` 处理完整占位符；`CarryRestorer` 处理被 SSE 分块切开的占位符 |
-| 安全边界 | 使用 HMAC 而非裸哈希，邮箱/手机号无法被枚举还原；涉及 JSON 转义（引号/反斜杠）的值宁可不还原也不破坏报文；思考签名/加密续传数据走专门保护路径 |
-| 验收标准 | 同一值跨轮/跨重启占位符一致；上游请求中不出现原文；流式响应跨分块占位符正确还原；含需 JSON 转义字符的值不会破坏响应合法性 |
+| Requirement description | The `redact` action replaces the hit sensitive value with a placeholder; the placeholder returned by the upstream is restored to the original text locally |
+| Stable derivation | Placeholder suffix = HMAC (key, category + original text), not a random number; the same value is mapped to the same placeholder after multiple rounds of conversations, the same session, and even restarts, preserving the upstream prefix cache |
+| Key system | The HMAC key is derived from the device audit data key through HKDF; it is persisted in the stand-in ledger after restarting, and can be matched and restored when historical messages are returned |
+| Streaming restore | `RestorePlaceholders` handles complete placeholders; `CarryRestorer` handles placeholders cut by SSE chunking |
+| Security Boundary | Use HMAC instead of naked hashing, and the email/mobile phone number cannot be enumerated and restored; values involving JSON escape (quotes/backslashes) would rather not be restored or destroy the message; consider signing/encrypted resumable data and take a special protection path |
+| Acceptance criteria | The same value is consistent across rounds/restarts; the original text does not appear in the upstream request; the streaming response is correctly restored across chunked placeholders; values containing JSON escape characters will not destroy the legality of the response |
 
-#### FR-04 Guard 本地模型管理（P0）
+#### FR-04 Guard local model management (P0)
 
-| 项 | 说明 |
+| Item | Description |
 | --- | --- |
-| 需求描述 | 在「安全策略」中选择模型与量化版本，完成下载或本地导入后再启用 |
-| 下载管理 | 支持暂停（保留已下载内容）、恢复/重试续传、重启应用后继续未完成下载；取消/删除移除安装记录与文件 |
-| 本地导入 | 可选择已准备好的模型目录或支持的 `.onnx` 文件；网络共享需先挂载为本地路径；应用校验并复制所需文件到自身模型目录 |
-| 占用约束 | 正在被策略使用的模型需先取消选用才能删除 |
-| 资源提示 | 启用前展示资源估算；下载与安装过程有清晰进度与错误提示 |
-| 验收标准 | 下载可暂停/续传/取消；本地导入校验失败有明确提示；被选用模型不可删除；模型不可用时不静默跳过检测 |
+| Requirement description | Select the model and quantified version in "Security Policy", complete the download or import it locally, and then enable it |
+| Download management | Supports pausing (retaining downloaded content), resuming/retrying to resume downloads, and continuing unfinished downloads after restarting the application; cancel/delete to remove installation records and files |
+| Local import | You can select the prepared model directory or the supported `.onnx` file; the network share needs to be mounted as a local path first; apply verification and copy the required files to your own model directory |
+| Occupancy constraints | Models being used by the policy must be deselected before they can be deleted |
+| Resource prompts | Display resource estimates before activation; clear progress and error prompts during download and installation |
+| Acceptance criteria | Downloads can be paused/resumed/cancelled; there will be clear prompts if local import verification fails; the selected model cannot be deleted; detection will not be skipped silently when the model is unavailable |
 
-#### FR-05 多协议入口（P0）
+#### FR-05 multi-protocol entrance (P0)
 
-| 项 | 说明 |
+| Item | Description |
 | --- | --- |
-| 需求描述 | 对外暴露 OpenAI Responses、OpenAI Chat Completions、Anthropic Messages、Gemini GenerateContent 四类协议入口 |
-| 入口路径 | `POST /v1/responses`、`POST /v1/chat/completions`、`POST /v1/messages`、`POST /v1beta/models/{model}:generateContent` |
-| 流式与传输 | 支持 SSE 流式响应、Responses WebSocket、请求体大小上限（MiB，`0` 表示不设本地上限） |
-| 验收标准 | 四类协议请求均可经网关转发到兼容上游并正确返回；流式响应完整；超限请求体被拒绝并返回明确错误 |
+| Requirement description | Four types of protocol entrances are exposed to the outside world: OpenAI Responses, OpenAI Chat Completions, Anthropic Messages, and Gemini GenerateContent |
+| Entry path | `POST /v1/responses`, `POST /v1/chat/completions`, `POST /v1/messages`, `POST /v1beta/models/{model}:generateContent` |
+| Streaming and transmission | Supports SSE streaming responses, Responses WebSocket, request body size limit (MiB, `0` means no local upper limit) |
+| Acceptance criteria | All four types of protocol requests can be forwarded to the compatible upstream through the gateway and returned correctly; the streaming response is complete; the over-limit request body is rejected and a clear error is returned |
 
-#### FR-06 上游统一接入与账号管理（P0）
+#### FR-06 Upstream unified access and account management (P0)
 
-| 项 | 说明 |
+| Item | Description |
 | --- | --- |
-| 需求描述 | 连接 Codex、Claude、Grok 订阅，主流厂商 API、Coding Plan 与 New API 等兼容网关，统一管理账号、凭据与额度 |
-| 凭据存储 | 凭据与本地密钥保存在本机数据目录，订阅授权使用系统凭据存储；不在界面明文回显完整密钥 |
-| 网络 | 支持系统代理（手动 HTTP/HTTPS 与 SOCKS5；不支持 PAC/WPAD 自动脚本）与出站代理配置（环境 / 系统 / 直连） |
-| 上游身份 | 网关转发不得注入 MAR/AstrLink 品牌标识到上游请求头、参数、请求 ID 或提示词；保留各客户端既有身份策略 |
-| 验收标准 | 各账号类型可完成创建、测试、启用/停用；凭据重启后可用；出站请求不携带网关品牌头 |
+| Requirement description | Connect to Codex, Claude, Grok subscriptions, compatible gateways such as mainstream manufacturer APIs, Coding Plan and New API, and uniformly manage accounts, credentials and quotas |
+| Credential storage | Credentials and local keys are stored in the local data directory. Subscription authorization uses system credential storage; the complete key is not echoed in clear text on the interface |
+| Network | Supports system proxy (manual HTTP/HTTPS and SOCKS5; does not support PAC/WPAD automatic scripts) and outbound proxy configuration (Environment/System/Direct Connect) |
+| Upstream identity | Gateway forwarding must not inject MAR/AstrLink branding into upstream request headers, parameters, request IDs, or prompts; retain each client's existing identity policy |
+| Acceptance criteria | Each account type can be created, tested, activated/deactivated; the credentials can be used after restarting; outbound requests do not carry the gateway brand header |
 
-#### FR-07 模型路由与故障切换（P0）
+#### FR-07 Model Routing and Failover (P0)
 
-| 项 | 说明 |
+| Item | Description |
 | --- | --- |
-| 需求描述 | 支持模型名重定向到目标模型、设置提供商优先级、失败重试与提供商切换；按上游能力做协议转换 |
-| 选择策略 | 按优先级选择同时支持目标模型与当前协议的提供商；同一会话优先复用上次的提供商（会话粘性） |
-| 验收标准 | 重定向规则生效；主提供商失败时按策略重试并切换；支持会话粘性的场景下同会话持续命中同一提供商，除非其不可用 |
+| Requirement description | Support model name redirection to target model, setting provider priority, failure retry and provider switching; perform protocol conversion according to upstream capabilities |
+| Selection strategy | Select providers that support both the target model and the current protocol by priority; the same session preferentially reuses the last provider (session stickiness) |
+| Acceptance criteria | Redirection rules take effect; when the primary provider fails, retry and switch according to the policy; in scenarios where session stickiness is supported, the same session continues to hit the same provider unless it is unavailable |
 
-#### FR-08 访问令牌与鉴权（P0）
+#### FR-08 Access token and authentication (P0)
 
-| 项 | 说明 |
+| Item | Description |
 | --- | --- |
-| 需求描述 | 创建、命名、撤销访问令牌；推理入口校验 Bearer 令牌；不同 Agent 可分配独立令牌并单独撤销 |
-| 管理接口 | 桌面宿主与核心之间使用独立控制令牌（经 stdin 传入，不出现在命令行参数），与推理访问令牌隔离 |
-| 验收标准 | 无令牌/错误令牌请求被拒绝；撤销后立即失效；独立令牌互不影响 |
+| Requirement description | Create, name, and revoke access tokens; the inference entrance verifies Bearer tokens; different Agents can allocate independent tokens and revoke them individually |
+| Management interface | An independent control token is used between the desktop host and the core (passed in via stdin and does not appear in the command line parameters), which is isolated from the inference access token |
+| Acceptance criteria | No token/wrong token request is rejected; invalid immediately after revocation; independent tokens do not affect each other |
 
-#### FR-09 请求记录、用量与费用（P0）
+#### FR-09 Request records, usage and fees (P0)
 
-| 项 | 说明 |
+| Item | Description |
 | --- | --- |
-| 需求描述 | 记录请求、会话轨迹、上游尝试与错误原因；按提供商、模型、访问令牌统计用量与估算费用 |
-| 存储 | 本地 SQLite（纯 Go 驱动，免 CGO） |
-| 正文隐私 | 请求正文捕获默认关闭；可按需开启后单独清理 |
-| 验收标准 | 请求可追溯到提供商/模型/耗时/错误；关闭正文捕获时不持久化正文；用量统计可按维度筛选 |
+| Requirement description | Record requests, session traces, upstream attempts and error reasons; count usage and estimate costs by provider, model, access token |
+| Storage | Local SQLite (pure Go driver, no CGO) |
+| Text privacy | Request text capture is turned off by default; it can be turned on as needed and then cleaned separately |
+| Acceptance criteria | Requests can be traced back to provider/model/time-consuming/error; body is not persisted when body capture is turned off; usage statistics can be filtered by dimensions |
 
-#### FR-10 桌面宿主与系统集成（P0）
+#### FR-10 Desktop Host and System Integration (P0)
 
-| 项 | 说明 |
+| Item | Description |
 | --- | --- |
-| 需求描述 | MyGo 桌面宿主管理窗口、托盘、单实例、开机自启，拉起并守护 `astrlink-core` 与按需 worker |
-| 托盘 | 托盘三态实时反映网关状态（运行 / 被 CLI 读取 / 已停止）；关闭主窗口可选择隐藏到托盘或退出；隐藏后网关继续运行 |
-| 外观 | 跟随系统 / 浅色 / 深色；界面语言简体中文 / English / 日本語 |
-| 协议与标识 | 显示名 MAR；可执行文件 `MAR.exe`；应用标识 `com.madigi.mra`；URL 协议 `mar://`；快捷方式 `MAR.lnk` |
-| 验收标准 | 重复启动不产生多实例；托盘状态与实际网关状态一致；退出应用会停止网关；开机自启生效 |
+| Requirement description | MyGo desktop host manages windows, trays, single instances, starts automatically at boot, pulls up and protects `astrlink-core` and on-demand workers |
+| Tray | The three states of the tray reflect the status of the gateway in real time (running/read by CLI/stopped); when closing the main window, you can choose to hide it in the tray or exit; the gateway continues to run after hiding |
+| Appearance | Follow the system / light / dark; interface language Simplified Chinese / English / Japanese |
+| Protocols and Identification | Display name MAR; executable file `MAR.exe`; application identification `com.madigi.mra`; URL protocol `mar://`; shortcut `MAR.lnk` |
+| Acceptance criteria | Repeated startup will not generate multiple instances; the tray status is consistent with the actual gateway status; exiting the application will stop the gateway; it will take effect automatically after booting |
 
-#### FR-11 安装、升级与诊断（P0/P1）
+#### FR-11 Installation, Upgrade and Diagnosis (P0/P1)
 
-| 项 | 说明 |
+| Item | Description |
 | --- | --- |
-| 安装器 | NSIS 安装器；支持 `/S` 静默安装与 `/UPDATE` 自更新协议；运行库（DirectML.dll 与 ONNX Runtime 许可声明随包分发，VC++ x64 运行库安装时检测并静默补齐） |
-| 更新 | 版本更新检查与更新提示；更新安装保留用户数据与配置 |
-| 诊断 | 请求记录与 Agent 诊断技能（AstrLink Debug）、MCP 诊断工具；支持为已检测到的工具安装调试技能与 MCP |
-| 验收标准 | 静默安装成功；覆盖升级后数据保留；诊断安装/卸载只影响 MAR 管理的配置 |
+| Installer | NSIS installer; supports `/S` silent installation and `/UPDATE` self-update protocol; runtime library (DirectML.dll and ONNX Runtime license statements are distributed with the package, VC++ x64 runtime library is detected and silently completed during installation) |
+| Update | Version update check and update prompt; update installation retains user data and configuration |
+| Diagnosis | Request records and Agent diagnostic skills (AstrLink Debug), MCP diagnostic tools; support the installation of debugging skills and MCP for detected tools |
+| Acceptance Criteria | Silent installation is successful; data retention after overwrite upgrade; diagnostic installation/uninstallation only affects the configuration of MAR management |
 
-#### FR-12 插件与扩展（P1）
+#### FR-12 Plug-ins and Extensions (P1)
 
-| 项 | 说明 |
+| Item | Description |
 | --- | --- |
-| 需求描述 | 插件宿主与插件 API：插件清单、权限、构建/安装/统计与工具插件；Control API 以 OpenAPI 契约对外提供管理能力 |
-| 契约 | `contracts/control-api.openapi.yaml` 与 `contracts/protocol-capabilities.schema.json` 为稳定契约；契约校验纳入检查 |
-| 验收标准 | 契约校验通过；示例插件可安装并被宿主加载；插件权限边界生效 |
+| Requirement description | Plug-in host and plug-in API: plug-in list, permissions, build/installation/statistics and tool plug-ins; Control API provides external management capabilities through the OpenAPI contract |
+| Contract | `contracts/control-api.openapi.yaml` and `contracts/protocol-capabilities.schema.json` are stable contracts; contract verification is included in the check |
+| Acceptance criteria | The contract verification is passed; the sample plug-in can be installed and loaded by the host; the plug-in permission boundary takes effect |
 
-#### FR-13 诊断技能包与命令行（P1）
+#### FR-13 Diagnostic Skill Package and Command Line (P1)
 
-| 项 | 说明 |
+| Item | Description |
 | --- | --- |
-| 需求描述 | 提供 `astrlink-cli` 命令行诊断、`astrlink-mcp` MCP 请求诊断工具，以及 ACP 委托、脱敏占位符等 Agent 技能包 |
-| 验收标准 | CLI 可连接正在运行的实例并读取脱敏后的诊断信息；MCP 工具可返回请求轨迹 |
+| Requirement description | Provide `astrlink-cli` command line diagnosis, `astrlink-mcp` MCP request diagnosis tool, as well as ACP delegation, desensitization placeholder and other Agent skill packages |
+| Acceptance criteria | CLI can connect to running instances and read desensitized diagnostic information; MCP tools can return request traces |
 
-#### FR-14 多平台源码兼容（P2）
+#### FR-14 multi-platform source code compatible (P2)
 
-| 项 | 说明 |
+| Item | Description |
 | --- | --- |
-| 需求描述 | 源码保留上游 macOS / Linux 构建路径（`.dmg`、`.deb`、AppImage 等）；MAR 官方发行版当前面向 Windows 10/11 x64，其他平台需自行从源码构建 |
-| 验收标准 | 上游跨平台构建脚本保持可用，不因 MAR 品牌替换破坏交叉编译 |
+| Requirement description | The source code retains the upstream macOS/Linux build path (`.dmg`, `.deb`, AppImage, etc.); the MAR official release is currently for Windows 10/11 x64, other platforms need to be built from the source code themselves |
+| Acceptance Criteria | Upstream cross-platform build scripts remain available and cross-compilation is not broken by MAR brand replacement |
 
-### 4.2 功能优先级矩阵
+### 4.2 Function priority matrix
 
-| 能力域 | P0 | P1 | P2 |
+| Capability Domain | P0 | P1 | P2 |
 | --- | --- | --- | --- |
-| 隐私保护 | 规则检测、Guard 模型、四档策略、占位符派生与还原、模型管理 | 自定义规则与更多实体（随上游） | — |
-| 网关接入 | 四协议入口、订阅与 API 接入、模型路由、令牌鉴权 | WebSocket Responses、插件生态 | 多平台官方发行 |
-| 观测与运维 | 请求记录、用量与费用、诊断技能 | 插件统计、费用图表增强 | — |
-| 桌面体验 | 托盘三态、单实例、自启动、三语界面、安装与升级 | 更多托盘面板定制 | — |
+| Privacy protection | Rule detection, Guard model, four-level strategy, placeholder derivation and restoration, model management | Custom rules and more entities (with upstream) | — |
+| Gateway access | Four-protocol entrance, subscription and API access, model routing, token authentication | WebSocket Responses, plug-in ecology | Multi-platform official release |
+| Observation and operation and maintenance | Request records, usage and costs, diagnostic skills | Plug-in statistics, cost chart enhancements | — |
+| Desktop experience | Tray three-state, single instance, self-starting, trilingual interface, installation and upgrade | More tray panel customization | — |
+
+---## 5. Non-functional requirements
+
+### 5.1 Performance and Resources
+
+| Number | Requirements |
+| --- | --- |
+| NFR-P1 | The gateway listens to `127.0.0.1:8317` by default and only binds the loopback address; when the port is occupied, it automatically falls back to an idle port and displays the actual address on the interface |
+| NFR-P2 | Rule detection does not depend on the model and can be used after cold start; the Guard model is loaded on demand, and the model weights are not forced to be downloaded with the installation package |
+| NFR-P3 | Single-process gateway completes authentication, routing, privacy policy, protocol conversion, recording and usage; it will not be interrupted by hiding/minimizing the desktop window |
+| NFR-P4 | The upper limit of the request body size can be configured in MiB. `0` means there is no local upper limit; requests exceeding the limit are explicitly rejected |
+| NFR-P5 | The official Windows installation package is about 103.62 MB (`mar-setup-1.0.2-amd64.exe` 108,656,357 bytes), and the disk space after installation is about 400 MB (excluding optional models) |
+
+### 5.2 Security and Privacy
+
+| Number | Requirements |
+| --- | --- |
+| NFR-S1 | Detection, strategy, placeholder derivation and restoration, and recording are all completed locally; the cloud detection service is not called |
+| NFR-S2 | Requests must be rejected and logged when local model loading or inference fails, **Zero silent failure** |
+| NFR-S3 | HMAC keys are derived from the device audit data key via HKDF; use of enumerable naked hashes is prohibited; keys do not leave the machine |
+| NFR-S4 | Access tokens and control tokens are separated; control tokens are passed in via standard input and are prohibited from appearing in command line parameters and logs |
+| NFR-S5 | Request body capture is turned off by default; the body after it is turned on can be cleaned individually as needed |
+| NFR-S6 | Forwarded requests must not inject gateway brand identity headers (`originator`, `User-Agent`, `Via`, `X-Powered-By`, `X-AstrLink-*`, etc.); retain the caller content and each client identity policy |
+| NFR-S7 | Credentials are stored in local protected storage (system credential storage / local key); logs and error messages must not reveal tokens, keys and sensitive text |
+| NFR-S8 | Upstream only receives content masked according to policy; restoration only occurs on the local response path |
+
+### 5.3 Reliability and Compatibility
+
+| Number | Requirements |
+| --- | --- |
+| NFR-R1 | Automatically retry upstream failure and switch providers according to priority; the same session preferentially reuses the last provider to improve cache hits and stability |
+| NFR-R2 | The placeholder for the same value is consistent across rounds, across sessions, and after restart; the stand-in ledger supports historical message return matching |
+| NFR-R3 | SSE block-cut placeholders can be restored correctly by `CarryRestorer`; values that cannot be restored safely are skipped to ensure that the message is legal |
+| NFR-R4 | Supports Windows 10/11 x64 and WebView2; the interface supports three languages: Simplified Chinese, English, and Japanese |
+| NFR-R5 | The installer supports silent installation and overwrite self-update; upgrade retains user data, configuration and keys |### 5.4 Maintainability and engineering quality
+
+| Number | Requirements |
+| --- | --- |
+| NFR-M1 | The five-layer architecture has clear responsibilities, and the layers communicate through the `contracts/` contract; the core internal packages are divided by domain (52 Go internal packages) |
+| NFR-M2 | Testing uses simulated upstream and synthetic small models, no real API Key is required; key modules include unit testing and regression testing |
+| NFR-M3 | All changes pass `gofmt` / `go vet` / Rust `fmt` + `clippy` / Front-end `oxlint` + `prettier` / Documentation `markdownlint` + `prettier` and other specification checks |
+| NFR-M4 | Each version must have a CHANGELOG entry; the version number and source code statistics in the README, PRD, and specifications are automatically synchronized by the script and passed `--check` verification |
+| NFR-M5 | Each iteration completes the fully automatic GitHub release of source code, documents, and tags through a single release command. The process is repeatable, rollable, and auditable |
+
+### 5.5 Compliance and Licensing
+
+| Number | Requirements |
+| --- | --- |
+| NFR-L1 | Own source code complies with Apache License 2.0; Core-linked RelayKit complies with AGPL-3.0, and combined distribution must comply with AGPL-3.0 as a whole and fulfill corresponding source code obligations |
+| NFR-L2 | Third-party copyright, license and attribution statements reserved (`LICENSES/`, `NOTICE`, `LICENSING.md`) |
+| NFR-L3 | Indicate modifications and upstream sources; the download page and warehouse also provide corresponding source code acquisition methods |
+| NFR-L4 | Do not submit access tokens, keys, model weights, application databases, or generated installation packages to the repository |
 
 ---
 
-## 5. 非功能需求
+## 6. Data and Privacy by Design
 
-### 5.1 性能与资源
+### 6.1 Data classification and flow direction
 
-| 编号 | 要求 |
-| --- | --- |
-| NFR-P1 | 网关默认监听 `127.0.0.1:8317`，仅绑定回环地址；端口被占用时自动回退至空闲端口并在界面显示实际地址 |
-| NFR-P2 | 规则检测不依赖模型，冷启动即可用；Guard 模型按需加载，模型权重不随安装包强制下载 |
-| NFR-P3 | 单进程网关完成鉴权、路由、隐私策略、协议转换、记录与用量；不因桌面窗口隐藏/最小化而中断 |
-| NFR-P4 | 请求体大小上限可按 MiB 配置，`0` 表示不设本地上限；超限请求明确拒绝 |
-| NFR-P5 | 官方 Windows 安装包约 103.62 MB（`mar-setup-1.0.2-amd64.exe` 108,656,357 字节），安装后磁盘占用约 400 MB（不含可选模型） |
-
-### 5.2 安全与隐私
-
-| 编号 | 要求 |
-| --- | --- |
-| NFR-S1 | 检测、策略、占位符派生与还原、记录均在本地完成；不调用云端检测服务 |
-| NFR-S2 | 本地模型加载或推理失败时必须拒绝请求并记录，**零静默失败** |
-| NFR-S3 | HMAC 密钥由设备审计数据密钥经 HKDF 派生；禁止使用可枚举的裸哈希；密钥不离开本机 |
-| NFR-S4 | 访问令牌与控制令牌分离；控制令牌经标准输入传入，禁止出现在命令行参数与日志 |
-| NFR-S5 | 请求正文捕获默认关闭；开启后的正文可按需单独清理 |
-| NFR-S6 | 转发请求不得注入网关品牌身份头（`originator`、`User-Agent`、`Via`、`X-Powered-By`、`X-AstrLink-*` 等）；保留调用方内容与各客户端身份策略 |
-| NFR-S7 | 凭据保存在本机受保护存储（系统凭据存储 / 本地密钥）；日志与错误信息不得泄露令牌、密钥与敏感原文 |
-| NFR-S8 | 上游仅接收按策略脱敏后的内容；还原只在本机响应路径发生 |
-
-### 5.3 可靠性与兼容性
-
-| 编号 | 要求 |
-| --- | --- |
-| NFR-R1 | 上游失败自动重试并按优先级切换提供商；同一会话优先复用上次提供商以提升缓存命中与稳定性 |
-| NFR-R2 | 同一值在跨轮、跨会话、重启后占位符一致；stand-in ledger 支持历史消息回传匹配 |
-| NFR-R3 | SSE 分块切开的占位符可被 `CarryRestorer` 正确还原；不可安全还原的值跳过还原以保证报文合法 |
-| NFR-R4 | 支持 Windows 10/11 x64 与 WebView2；界面支持简体中文、English、日本語 三种语言 |
-| NFR-R5 | 安装器支持静默安装与覆盖自更新；升级保留用户数据、配置与密钥 |
-
-### 5.4 可维护性与工程质量
-
-| 编号 | 要求 |
-| --- | --- |
-| NFR-M1 | 五层架构职责清晰，层间通过 `contracts/` 契约通信；核心内部包按领域划分（52 个 Go 内部包） |
-| NFR-M2 | 测试使用模拟上游与合成小模型，不需要真实 API Key；关键模块有单元测试与回归测试 |
-| NFR-M3 | 所有改动通过 `gofmt` / `go vet` / Rust `fmt` + `clippy` / 前端 `oxlint` + `prettier` / 文档 `markdownlint` + `prettier` 等规范检查 |
-| NFR-M4 | 每个版本必须有 CHANGELOG 条目；README、PRD、规格书中的版本号与源码统计由脚本自动同步并通过 `--check` 校验 |
-| NFR-M5 | 每次迭代通过单一发布命令完成源码、文档与标签的 GitHub 全自动发布，流程可重复、可回滚、可审计 |
-
-### 5.5 合规与许可
-
-| 编号 | 要求 |
-| --- | --- |
-| NFR-L1 | 自有源码遵循 Apache License 2.0；Core 链接的 RelayKit 遵循 AGPL-3.0，组合分发须整体遵守 AGPL-3.0 并履行对应源码义务 |
-| NFR-L2 | 保留第三方版权、许可与署名声明（`LICENSES/`、`NOTICE`、`LICENSING.md`） |
-| NFR-L3 | 标明修改与上游来源；下载页与仓库同时提供对应源码获取方式 |
-| NFR-L4 | 不把访问令牌、密钥、模型权重、应用数据库或生成的安装包提交到仓库 |
-
----
-
-## 6. 数据与隐私设计
-
-### 6.1 数据分类与流向
-
-| 数据 | 存放位置 | 是否离开本机 |
+| Data | Storage location | Whether to leave the machine |
 | --- | --- | --- |
-| 上游 API Key / 订阅凭据 | 本机凭据存储 / 系统凭据存储 | 仅发送给对应用户配置的上游 |
-| 本地密钥 `local.key`、审计数据密钥 | 本机数据目录 | 否 |
-| 访问令牌、策略、白名单 | 本机配置 / SQLite | 否 |
-| 请求正文（开启捕获时） | 本机 SQLite | 默认不持久化；转发前按策略脱敏 |
-| 用量、费用估算、错误原因 | 本机 SQLite | 否 |
-| Guard 模型权重 | 本机模型目录（按需下载或导入） | 否 |
-| 隐私检测调用 | 本机 `privacy-worker` | 否（云端调用 0 次） |
+| Upstream API Key / Subscription Credentials | Native Credential Store / System Credential Store | Only sent to the upstream configured by the corresponding user |
+| Local Key `local.key`, Audit Data Key | Local Data Directory | No |
+| Access tokens, policies, whitelists | Native configuration/SQLite | No |
+| Request body (when capture is enabled) | Native SQLite | Not persisted by default; desensitized according to policy before forwarding |
+| Usage, cost estimates, error reasons | Native SQLite | No |
+| Guard model weights | Native model directory (download or import on demand) | No |
+| Privacy detection call | Native `privacy-worker` | No (cloud call 0 times) |
 
-### 6.2 占位符可逆机制示意
+### 6.2 Illustration of placeholder reversible mechanism
 
 ```text
-原文值 v，类别 c
+Original value v, category c
     │
-    ├─ HMAC-SHA256( K_hmac, c ‖ v ) ──► 稳定后缀 suffix
-    │        K_hmac = HKDF( 设备审计数据密钥, ... )
+    ├─ HMAC-SHA256( K_hmac, c ‖ v ) ──► Stable suffix suffix
+    │ K_hmac = HKDF(Device Audit Data Key, ...)
     ▼
-占位符 = <c_SUFFIX>  ──► 上游只看到占位符
+Placeholder = <c_SUFFIX> ──► Upstream only sees placeholder
     ▲
-    └─ 本机 stand-in ledger 持久化映射（重启后可还原）
-响应流 ──► RestorePlaceholders / CarryRestorer ──► 原文交还 Agent
+    └─ Native stand-in ledger persistent mapping (restoreable after restart)
+Response flow ──► RestorePlaceholders / CarryRestorer ──► Original text returned to Agent
 ```
 
 ---
 
-## 7. 成功指标（KPI）
+## 7. Success Indicators (KPIs)
 
-| 维度 | 指标 | 目标 |
+| Dimensions | Metrics | Goals |
 | --- | --- | --- |
-| 隐私有效性 | 开启 `redact` 的请求中，上游可见原文的敏感值数量 | 0 |
-| 隐私可靠性 | 模型故障场景下静默放行的请求数 | 0 |
-| 体验连续性 | 多轮对话同一值的占位符一致率 | 100% |
-| 协议覆盖 | 四类入口协议兼容性测试通过率 | 100% |
-| 路由可靠性 | 主提供商失败后的自动重试/切换成功率 | ≥ 99%（在存在可用备用提供商时） |
-| 工程质量 | 发布时文档同步校验（`sync-docs --check`）通过率 | 100% |
-| 发布效率 | 单次迭代从版本号升级到 GitHub Release 完成所需人工步骤 | 1 条命令 |
-| 用户成本可视化 | 可按提供商 / 模型 / 令牌查看用量与估算费用的维度数 | 3 维全覆盖 |
+| Privacy effectiveness | In the request to open `redact`, the number of sensitive values ​​of the original text visible to the upstream | 0 |
+| Privacy Reliability | Number of silently released requests in model failure scenarios | 0 |
+| Experience continuity | Placeholder consistency rate for the same value in multiple rounds of dialogue | 100% |
+| Protocol coverage | Four types of entrance protocol compatibility test pass rate | 100% |
+| Routing Reliability | Automatic retry/switchover success rate after primary provider failure | ≥ 99% (when backup provider is available) |
+| Engineering quality | Document synchronization verification (`sync-docs --check`) pass rate during release | 100% |
+| Release efficiency | Upgrading from version number to GitHub Release in a single iteration requires manual steps | 1 command |
+| User cost visualization | Number of dimensions to view usage and estimated charges by provider/model/token | 3-dimensional full coverage |
 
 ---
 
-## 8. 版本规划
+## 8. Version planning
 
-### 8.1 已发布版本
+### 8.1 Released version
 
-| 版本 | 日期 | 主题 |
+| Version | Date | Topic |
 | --- | --- | --- |
-| MAR 1.0.0 | 2026-12-23 | 首个 MAR 发行版：基于 AstrLink 0.3.20（`e617773`）内核完成品牌与图标体系替换，官网与三环境下载 SHA-256 一致 |
-| MAR 1.0.1 | 2026-12-24 | 安装包修订版（`mar-setup-1.0.1-amd64.exe`） |
-| MAR 1.0.2 | 2026-12-24 | 当前正式版：`MAR.exe` 产品版本 1.0.2，安装包 `mar-setup-1.0.2-amd64.exe`，官网下载与安装包 SHA-256 验收一致 |
+| MAR 1.0.0 | 2026-12-23 | The first MAR release: based on the AstrLink 0.3.20 (`e617773`) kernel to complete the replacement of the brand and icon system, the official website and the three environment download SHA-256 are consistent |
+| MAR 1.0.1 | 2026-12-24 | Installation package revision (`mar-setup-1.0.1-amd64.exe`) |
+| MAR 1.0.2 | 2026-12-24 | Current official version: `MAR.exe` product version 1.0.2, installation package `mar-setup-1.0.2-amd64.exe`, official website download and installation package SHA-256 acceptance consistent |
 
-### 8.2 后续规划（Roadmap）
+### 8.2 Follow-up planning (Roadmap)
 
-| 版本主题 | 规划内容 | 优先级 |
+| Version theme | Planning content | Priority |
 | --- | --- | --- |
-| 1.1.x 发布自动化深化 | 每次迭代自动生成发布说明草稿、自动附加安装包与校验文件到 GitHub Release、发布后自动校验官网与仓库版本一致 | P1 |
-| 1.1.x 隐私策略模板 | 提供面向常见场景（代码仓库、客服工单、财务数据）的策略预设与导入导出，降低首次配置成本 | P1 |
-| 1.2.x 可观测性增强 | 用量与费用趋势视图、请求延迟与失败率分解、导出脱敏后的诊断包 | P2 |
-| 1.2.x 生态与平台 | 插件市场治理增强；macOS / Linux 官方发行评估与签名、公证、自动更新流水线 | P2 |
+| 1.1.x release automation deepening | Automatically generate a draft release note for each iteration, automatically attach installation packages and verification files to GitHub Release, and automatically verify that the official website and warehouse versions are consistent after release | P1 |
+| 1.1.x Privacy Policy Template | Provides policy presets, import and export for common scenarios (code warehouse, customer service tickets, financial data) to reduce first-time configuration costs | P1 |
+| 1.2.x Observability enhancement | Usage and cost trend view, request delay and failure rate decomposition, export of desensitized diagnostic package | P2 |
+| 1.2.x Ecology and Platform | Enhanced plug-in market governance; macOS / Linux official release evaluation and signature, notarization, automatic update pipeline | P2 |
 
-> 规划项不代表当前版本已具备的能力；实际交付以 [CHANGELOG](CHANGELOG.md) 与对应版本源码为准。
+> Planning items do not represent the capabilities of the current version; actual delivery is subject to [CHANGELOG](CHANGELOG.md) and the corresponding version source code.
 
 ---
 
-## 9. 风险与对策
+## 9. Risks and Countermeasures
 
-| 风险 | 影响 | 概率 | 对策 |
+| Risk | Impact | Probability | Countermeasures |
 | --- | --- | --- | --- |
-| 本地模型加载/推理失败导致隐私检测失效 | 高 | 中 | 零静默失败：失败即拒绝并记录；规则通道不依赖模型；界面给出可操作错误 |
-| 脱敏占位符破坏上游前缀缓存或导致模型误解 | 中 | 中 | HMAC 稳定派生保持跨轮一致；占位符语义化前缀（如 `EMAIL`、`PAYMENT_CARD`）；试运行验证 |
-| 流式响应占位符被分块切断 | 中 | 中 | `CarryRestorer` 跨分块缓存；不可安全还原时跳过还原，保证报文合法 |
-| 上游对脱敏后内容拒绝或返回格式异常 | 中 | 低 | 提供 `warn` 与白名单策略；可按实体类别调整动作；正文捕获默认关闭便于按需诊断 |
-| RelayKit AGPL-3.0 合规义务被忽视 | 高 | 中 | `LICENSING.md`、`NOTICE`、`LICENSES/AGPL-3.0.txt` 随仓库发布；下载页显著提供源码入口 |
-| 第三方账号风控（订阅身份策略变化） | 中 | 中 | 复用各客户端既有身份策略与共享身份策略，持续测试连接与配额接口 |
-| 品牌替换遗漏导致界面/安装器仍显示上游名称 | 低 | 中 | 统一品牌源 `assets/branding/` 与生成脚本；发布前检查安装器、托盘、快捷方式、官网 |
-| 每次迭代文档滞后于源码 | 中 | 高 | `sync-docs.mjs` 自动更新并 `--check` 校验；`publish-github.ps1` 强制先同步再推送 |
+| Local model loading/inference failure leads to privacy detection failure | High | Medium | Zero silent failure: Failure is rejected and recorded; the rule channel does not rely on the model; the interface gives actionable errors |
+| Desensitized placeholders destroy the upstream prefix cache or cause model misunderstanding | Medium | Medium | HMAC stable derivation remains consistent across rounds; placeholders are semantic prefixes (such as `EMAIL`, `PAYMENT_CARD`); trial run verification |
+| Streaming response placeholder is cut off in chunks | Medium | Medium | `CarryRestorer` caches across chunks; skips restoration when it cannot be restored safely to ensure that the message is legal |
+| Upstream rejects desensitized content or returns abnormal format | Medium | Low | Provides `warn` and whitelist policies; actions can be adjusted according to entity categories; text capture is turned off by default to facilitate on-demand diagnosis |
+| RelayKit AGPL-3.0 Compliance obligations are ignored | High | Medium | `LICENSING.md`, `NOTICE`, `LICENSES/AGPL-3.0.txt` are released with the warehouse; the source code entrance is prominently provided on the download page |
+| Third-party account risk control (subscription to identity policy changes) | Medium | Medium | Reuse existing identity policies and shared identity policies for each client, and continuously test connection and quota interfaces |
+| The omission of brand replacement causes the interface/installer to still display the upstream name | Low | Medium | Unify the brand source `assets/branding/` and the generation script; check the installer, tray, shortcuts, and official website before publishing |
+| Each iteration document lags behind the source code | Medium | High | `sync-docs.mjs` automatically updates and `--check` verifies; `publish-github.ps1` forces synchronization before pushing |
 
 ---
 
-## 10. 验收准则（Definition of Done）
+## 10. Acceptance Criteria (Definition of Done)
 
-一个 MAR 版本可发布，必须同时满足：
+For a MAR version to be releasable, it must also meet:
 
-1. **源码完整**：`apps/`、`core/`、`convo/`、`contracts/`、`scripts/`、`docs/` 等源码与文档全部提交，仓库不含令牌、密钥、模型权重、应用数据库与构建产物。
-2. **文档同步**：`README.md`、`README.en.md`、`docs/PRODUCT_SPEC.md` 的自动版本块与源码统计由 `node scripts/sync-docs.mjs` 生成，`node scripts/sync-docs.mjs --check` 退出码为 0。
-3. **CHANGELOG 完整**：`docs/CHANGELOG.md` 顶部存在与 `apps/desktop/package.json` 版本一致的版本条目，包含日期与变更说明。
-4. **质量检查**：与改动相关的 `make core-check convo-check contracts-check`、`make desktop-check` 等通过（或记录环境不可用的明确原因）。
-5. **许可完整性**：`LICENSE`、`LICENSING.md`、`NOTICE`、`LICENSES/` 与源码实际依赖一致。
-6. **发布可追溯**：Git 标签 `v<版本>`、GitHub Release 标题与说明、安装包 SHA-256 与 CHANGELOG 记录一致。
-7. **全自动发布**：执行 `powershell -ExecutionPolicy Bypass -File .\scripts\publish-github.ps1` 可一次完成版本升级、文档同步、提交、标签、推送与 Release 创建，无需手工改文档。
+1. **Source code is complete**: `apps/`, `core/`, `convo/`, `contracts/`, `scripts/`, `docs/` and other source codes and documents are all submitted. The warehouse does not contain tokens, keys, model weights, application databases and build products.
+2. **Document synchronization**: The automatic version blocks and source code statistics of `README.md` and `docs/PRODUCT_SPEC.md` are generated by `node scripts/sync-docs.mjs`, and the exit code of `node scripts/sync-docs.mjs --check` is 0.
+3. **CHANGELOG Complete**: There is a version entry consistent with the `apps/desktop/package.json` version at the top of `docs/CHANGELOG.md`, including the date and change description.
+4. **Quality Check**: `make core-check convo-check contracts-check`, `make desktop-check`, etc. related to the change pass (or a clear reason why the environment is unavailable is documented).
+5. **License Integrity**: `LICENSE`, `LICENSING.md`, `NOTICE`, `LICENSES/` are consistent with the actual dependencies of the source code.
+6. **Release traceability**: Git tag `v<version>`, GitHub Release title and description, installation package SHA-256 and CHANGELOG records are consistent.
+7. **Full-automatic release**: Executing `powershell -ExecutionPolicy Bypass -File .\scripts\publish-github.ps1` can complete version upgrade, document synchronization, submission, labeling, push and Release creation at one time without manual modification of documents.
 
 ---
 
-## 11. 术语表
+## 11. Glossary
 
-| 术语 | 含义 |
+| Terminology | Meaning |
 | --- | --- |
-| Agent | 调用上游模型的 AI 客户端或自动化代理（如代码助手、对话客户端、MCP 工具） |
-| Guard 本地模型 | Madigi 内嵌的紧凑型中英文隐私实体检测模型（`QuantumNous/astrlink-guard` v0.1.3） |
-| 实体（Entity） | 检测出的敏感信息片段，包含类别、字符跨度与置信度 |
-| 占位符（Placeholder） | `redact` 后替代原文的可逆标记，形如 `<EMAIL_…>`、`<PAYMENT_CARD_…>` |
-| Stand-in ledger | 本机持久化的占位符映射记录，支持重启后匹配与还原 |
-| `warn` / `block` / `redact` / `allow` | 隐私策略的四档动作：提醒、拦截、脱敏、放行 |
-| dry-run | 试运行：只观察命中效果，不改变实际转发内容 |
-| 会话粘性 | 同一会话优先复用上次选定的提供商 |
-| 上游 | 最终提供模型推理服务的厂商 API 或订阅端点 |
-| 访问令牌 | 客户端调用本机网关推理接口时使用的凭据 |
-| 控制令牌 | 桌面宿主管理核心进程的凭据，与访问令牌隔离 |
-| 单独提供的源码 / 组合程序 | 仅按 Apache-2.0 提供的自有源码；及包含 RelayKit 的 Core 组合程序（整体须遵守 AGPL-3.0） |
+| Agent | AI client or automation agent that calls the upstream model (such as code assistant, conversation client, MCP tool) |
+| Guard local model | Madigi embedded compact Chinese and English privacy entity detection model (`QuantumNous/astrlink-guard` v0.1.3) |
+| Entity | Detected sensitive information fragments, including category, character span and confidence level |
+| Placeholder | A reversible mark that replaces the original text after `redact`, such as `<EMAIL_…>`, `<PAYMENT_CARD_…>` |
+| Stand-in ledger | Native persistent placeholder mapping records, supporting matching and restoration after restart |
+| `warn` / `block` / `redact` / `allow` | Four levels of privacy policy actions: reminder, interception, desensitization, release |
+| dry-run | Trial run: only observe the hit effect without changing the actual forwarding content |
+| Session stickiness | Priority is given to reusing the last selected provider for the same session |
+| Upstream | Vendor API or subscription endpoint that ultimately provides model inference services |
+| Access token | Credentials used by clients when calling the native gateway inference interface |
+| Control token | Credentials for desktop host management core processes, isolated from access tokens |
+| Source code/assembler provided separately | Own source code provided only according to Apache-2.0; and Core assembly program including RelayKit (the whole must comply with AGPL-3.0) |
 
 ---
 
-## 12. 参考文档
+## 12. Reference documentation
 
-- [产品规格说明书](PRODUCT_SPEC.md)
-- [架构设计](ARCHITECTURE.md)
-- [更新日志](CHANGELOG.md)
-- [发布流程](RELEASE.md)
-- [安全策略](../SECURITY.md)
-- [许可说明](../LICENSING.md)
-- [使用指南](guides/README.md)
+- [Product Specifications](PRODUCT_SPEC.md)
+- [Architecture Design](ARCHITECTURE.md)
+- [Update Log](CHANGELOG.md)
+- [Release Process](RELEASE.md)
+- [Security Policy](../SECURITY.md)
+- [License Description](../LICENSING.md)
+- [User Guide](guides/README.md)
 
-<p align="center"><sub>© 2026 Madigi · MAR 产品需求文档 · 版本 1.1</sub></p>
+<p align="center"><sub>© 2026 Madigi · MAR Product Requirements Document · Version 1.1</sub></p>

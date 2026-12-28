@@ -7,349 +7,347 @@
 <h1 align="center">MAR · Madigi Router - AstrLink</h1>
 
 <p align="center">
-  <strong>为 AI Agent 打造的本地隐私网关：敏感信息先在本地检测与脱敏，再发往模型。</strong><br />
-  一个网关，统一接入订阅与 API，完成模型路由、协议转换、隐私保护、调用记录与费用估算。
+  <strong>A local privacy gateway for AI agents: sensitive content is detected and redacted on your machine before it ever reaches a model provider.</strong><br />
+  One gateway for subscriptions and APIs, with model routing, protocol translation, privacy protection, request records and cost estimates.
 </p>
 
 <p align="center">
-  <strong>简体中文</strong> · <a href="README.en.md">English</a> ·
-  <a href="docs/PRD.md">产品需求文档</a> ·
-  <a href="docs/PRODUCT_SPEC.md">产品规格说明书</a> ·
-  <a href="docs/ARCHITECTURE.md">架构设计</a> ·
-  <a href="docs/CHANGELOG.md">更新日志</a>
+  <a href="docs/PRD.md">Product Requirements (PRD)</a> ·
+  <a href="docs/PRODUCT_SPEC.md">Product Specification</a> ·
+  <a href="docs/ARCHITECTURE.md">Architecture</a> ·
+  <a href="docs/CHANGELOG.md">Changelog</a> ·
+  <a href="docs/RELEASE.md">Release Guide</a>
 </p>
 
 <!-- AUTO:OVERVIEW:START -->
-**当前版本：v1.0.2** · 内核：AstrLink 0.3.20（e617773） · 最新发布：2026-12-24 · 官方平台：Windows 10/11 x64
+**Current version: v1.0.2** · Kernel: AstrLink 0.3.20 (e617773) · Latest release: 2026-12-24 · Official platform: Windows 10/11 x64
 
-[![Version](https://img.shields.io/badge/version-v1.0.2-2F6BFF.svg)](docs/CHANGELOG.md) [![License](https://img.shields.io/badge/license-Apache--2.0%20%7C%20AGPL--3.0-F08C00.svg)](LICENSING.md) [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-05080F.svg)](#快速开始)
+[![Version](https://img.shields.io/badge/version-v1.0.2-2F6BFF.svg)](docs/CHANGELOG.md) [![License](https://img.shields.io/badge/license-Apache--2.0%20%7C%20AGPL--3.0-F08C00.svg)](LICENSING.md) [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-05080F.svg)](#quick-start)
 <!-- AUTO:OVERVIEW:END -->
 
 ---
 
-## 目录
+## Table of contents
 
-- [产品简介](#产品简介)
-- [核心能力](#核心能力)
-- [系统架构](#系统架构)
-- [本地隐私保护是如何工作的](#本地隐私保护是如何工作的)
-- [快速开始](#快速开始)
-- [从源码构建](#从源码构建)
-- [仓库结构](#仓库结构)
-- [文档导航](#文档导航)
-- [版本与发布](#版本与发布)
-- [上游与品牌声明](#上游与品牌声明)
-- [许可证](#许可证)
+- [Screenshots](#screenshots)
+- [What is MAR?](#what-is-mar)
+- [Core capabilities](#core-capabilities)
+- [System architecture](#system-architecture)
+- [How local privacy protection works](#how-local-privacy-protection-works)
+- [Quick start](#quick-start)
+- [Build from source](#build-from-source)
+- [Repository layout](#repository-layout)
+- [Documentation](#documentation)
+- [Versioning and releases](#versioning-and-releases)
+- [Upstream and brand notice](#upstream-and-brand-notice)
+- [License](#license)
 
-## 产品简介
+## Screenshots
 
-**MAR（Madigi Router - AstrLink）** 是迈迪杰（Madigi）基于开源项目
-[AstrLink](https://github.com/Calcium-Ion/AstrLink) 打造的桌面端本地 AI
-隐私网关。它在你的电脑上运行一个仅监听回环地址的网关进程，把 Codex、Claude、Grok
-等订阅账号以及主流厂商 API、Coding Plan 与兼容网关统一成一套本机接口，同时把
-**敏感信息检测、策略决策、脱敏与还原**全部留在本机完成。
+These screenshots show the MAR desktop interface in **English**, using simulated accounts, usage, costs and request content. Click any image to view it at full size.
 
-对 Agent 而言，它只是一个标准的 OpenAI Responses、Chat Completions、Anthropic
-Messages 或 Gemini 兼容入口；对上游模型而言，它只把已经按策略处理过的请求发送出去——
-模型完成了任务，却从未见过你的真实密钥、邮箱、手机号、银行卡号或内网地址。
-
-### 产品定位
-
-| 维度 | 说明 |
+| Live requests · light theme | Live requests · dark theme |
 | --- | --- |
-| 产品形态 | Windows 10/11 x64 桌面应用（`MAR.exe`）+ 本机回环网关（`127.0.0.1:8317`） |
-| 内核 | AstrLink 0.3.20（`e617773`），完整保留其本地隐私保护与统一网关能力 |
-| 品牌与体验 | MAR 标识、琥珀橙 `#F08C00` 品牌图标、深空蓝 `#05080F` 视觉体系与产品蓝 `#2F6BFF` 主题色 |
-| 数据边界 | 网关、隐私检测、占位符派生与还原、SQLite 记录全部在本机完成；云端检测调用 0 次 |
-| 目标用户 | 在真实项目中高频使用 AI 编程助手与 API 的个人开发者、技术团队与隐私敏感组织 |
+| [![Live requests in the light theme](assets/screenshots/requests-light.en.jpg)](assets/screenshots/requests-light.en.jpg) | [![Live requests in the dark theme](assets/screenshots/requests-dark.en.jpg)](assets/screenshots/requests-dark.en.jpg) |
+| **Overview** | **API providers** |
+| [![Overview with simulated usage and cost data](assets/screenshots/overview.en.jpg)](assets/screenshots/overview.en.jpg) | [![API providers with accounts, quotas, costs and performance](assets/screenshots/providers.en.jpg)](assets/screenshots/providers.en.jpg) |
+| **On-device privacy protection** | **Request details** |
+| [![Local privacy detection, redaction policies and response restoration settings](assets/screenshots/privacy.en.jpg)](assets/screenshots/privacy.en.jpg) | [![Agent conversation with expanded tool calls and performance statistics](assets/screenshots/request-detail.en.jpg)](assets/screenshots/request-detail.en.jpg) |
 
-## 核心能力
+Compact window: [requests-compact.en.jpg](assets/screenshots/requests-compact.en.jpg).
 
-- **本地隐私保护（Privacy by Default）**：规则引擎 + 本地 Guard
-  模型双通道检测敏感实体；支持 `allow` / `warn` / `block` / `redact`
-  四档策略，可按实体类别、白名单与置信度阈值精细控制，并支持试运行（dry-run）。
-- **可逆占位符，多轮对话不断链**：占位符由设备密钥经 HKDF 派生、按「类别 +
-  原文」做 HMAC 稳定映射，同一值在多会话、多轮对话乃至重启后仍映射到同一占位符，保住上游前缀缓存；响应回到本机后再流式还原，`CarryRestorer`
-  可跨 SSE 分块拼接被切开的占位符。
-- **零静默失败**：本地模型无法加载或推理失败时请求会被直接拒绝并记录原因，绝不静默跳过检测继续外发。
-- **订阅与 API 统一接入**：集中管理 Codex、Claude、Grok 订阅、主流厂商 API、Coding
-  Plan 与 New API 等兼容网关的账号、凭据与额度。
-- **模型路由与故障切换**：模型名重定向、提供商优先级、失败重试与自动切换、同一会话优先复用同一提供商（会话粘性）。
-- **四协议入口**：对外提供 OpenAI Responses、OpenAI Chat Completions、Anthropic
-  Messages、Gemini GenerateContent 兼容接口，并按上游能力做协议转换，支持 SSE、WebSocket
-  与出站代理。
-- **调用记录、用量与费用**：SQLite 记录请求、会话轨迹、上游尝试与错误原因；按提供商、模型、访问令牌统计用量与估算费用。请求正文捕获默认关闭。
-- **桌面宿主与托盘**：MyGo 桌面宿主管理窗口、托盘三态（运行 / 被 CLI 读取 / 已停止）、单实例、开机自启，并在界面隐藏到托盘后继续守护网关。
+## What is MAR?
 
-## 系统架构
+**MAR (Madigi Router - AstrLink)** is a desktop local AI privacy gateway by Madigi, built on the open-source [AstrLink](https://github.com/Calcium-Ion/AstrLink) kernel. It runs a loopback-only gateway on your computer (`127.0.0.1:8317`), unifies Codex, Claude and Grok subscriptions, major API providers, Coding Plans and compatible gateways behind one local endpoint, and keeps **sensitive-data detection, policy decisions, redaction and restoration entirely on-device**.
 
-MAR 采用五层分层架构，层与层之间通过明确的契约（`contracts/`）通信，任意一层均可独立测试与替换：
+To agents it is a standard OpenAI Responses, OpenAI Chat Completions, Anthropic Messages or Gemini compatible endpoint. To upstream providers it only sends requests that have already been handled according to your policies — the model completes the task without ever seeing your real secrets, email addresses, phone numbers, card numbers or internal IP addresses.
+
+### Product positioning
+
+| Dimension | Description |
+| --- | --- |
+| Form factor | Windows 10/11 x64 desktop app (`MAR.exe`) + loopback gateway (`127.0.0.1:8317`) |
+| Kernel | AstrLink 0.3.20 (`e617773`), retaining its full local privacy protection and unified gateway capabilities |
+| Brand and UX | MAR identity, amber `#F08C00` brand icon, deep-space navy `#05080F` visual system and product blue `#2F6BFF` accent |
+| Data boundary | Gateway, privacy detection, placeholder derivation and restoration, and SQLite records all run locally; zero cloud detection calls |
+| Target users | Individual developers, engineering teams and privacy-sensitive organisations that use AI coding assistants and APIs on real projects |
+
+## Core capabilities
+
+- **Privacy by default**: a rules engine and a local Guard model detect sensitive entities in two channels. Policies support `allow`, `warn`, `block` and `redact`, configurable per entity category, allow-list and confidence threshold, with dry-run previews.
+- **Reversible placeholders that survive multi-turn chats**: placeholders are derived from a device audit key via HKDF and HMAC-stable per "category + value", so the same value maps to the same placeholder across turns, sessions and restarts while preserving upstream prefix caches. Responses are restored locally on the way back, and `CarryRestorer` reassembles placeholders split across SSE chunks.
+- **No silent failure**: if the local model cannot load or fails to run, the request is rejected and recorded — privacy detection is never silently skipped.
+- **Subscriptions and APIs in one place**: connect Codex, Claude and Grok subscriptions, major API providers, Coding Plans and compatible gateways such as New API; manage accounts, credentials and quotas centrally.
+- **Model routing and failover**: model-name redirection, provider priority, retries and automatic failover, plus provider stickiness for the same conversation.
+- **Four ingress protocols**: OpenAI Responses, OpenAI Chat Completions, Anthropic Messages and Gemini GenerateContent, with capability-based upstream protocol conversion, SSE, WebSocket and outbound proxies.
+- **Request records, usage and cost**: SQLite stores requests, session traces, upstream attempts and errors; usage and estimated cost are aggregated by provider, model and access token. Request body capture is off by default.
+- **Desktop host and tray**: a MyGo host manages windows, tray states (running / read by CLI / stopped), single instance and launch at login, and keeps the gateway alive when the window is hidden to the tray.
+
+## System architecture
+
+MAR uses a five-layer architecture. Layers communicate through explicit contracts (`contracts/`) and each layer can be tested and replaced independently:
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ L1 桌面宿主层  apps/desktop（Go + MyGo 0.9.0）                                │
-│    窗口 / 托盘 / 单实例 / 开机自启 / 系统凭据 / 拉起并守护 astrlink-core       │
+│ L1 Desktop host   apps/desktop (Go + MyGo 0.9.0)                              │
+│    Window / tray / single instance / autostart / system credentials /        │
+│    spawn and supervise astrlink-core                                          │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│ L2 界面层      apps/desktop/src（React 19 + TypeScript 7，WebView2 渲染）      │
-│    实时请求 · 提供商与额度 · 隐私策略编辑与试运行 · 用量图表 · 三语 i18n         │
+│ L2 Interface      apps/desktop/src (React 19 + TypeScript 7, WebView2)        │
+│    Live requests · providers and quotas · privacy policy editor and dry-run · │
+│    usage charts · trilingual i18n                                             │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│ L3 网关核心层  core/internal（Go，单进程 astrlink-core，52 个内部包）           │
-│    ingress 鉴权 · 模型路由 · 策略执行 · 协议转换与流式转发 · 重试/切换           │
-│    SQLite 记录与费用估算 · Control API（OpenAPI）· 插件宿主                    │
+│ L3 Gateway core   core/internal (Go, single astrlink-core process,            │
+│                    52 internal packages)                                      │
+│    ingress auth · model routing · policy enforcement · protocol conversion ·  │
+│    streaming, retries and failover · SQLite records and cost · Control API ·  │
+│    plugin host                                                                │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│ L4 隐私与模型层  privacy（规则） + privacymodel + privacy-worker /            │
-│                  classifier-worker（Rust + ONNX Runtime，Guard 本地模型）      │
+│ L4 Privacy & models  privacy (rules) + privacymodel + privacy-worker /       │
+│                      classifier-worker (Rust + ONNX Runtime, Guard model)     │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│ L5 上游与协议层  providerapi · subscription · codingplan · accountauth ·      │
-│                  transport · networkproxy · claudeofficial · relaykitbridge   │
+│ L5 Upstream & protocols  providerapi · subscription · codingplan ·           │
+│    accountauth · transport · networkproxy · claudeofficial · relaykitbridge   │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
-一次请求的典型生命周期：
+Typical request lifecycle:
 
-1. **入口接入与鉴权**：`ingress` 在 `127.0.0.1:8317` 识别协议并校验访问令牌，不同 Agent 可分配独立令牌并单独撤销。
-2. **路由解析**：应用模型重定向规则，按优先级选择同时支持目标模型与当前协议的提供商，同一会话优先复用上次的提供商。
-3. **本地隐私检测**：规则引擎与 Guard 模型输出实体类别、字符跨度与置信度。
-4. **策略决策**：按 `allow` / `warn` / `block` / `redact` 执行，可按实体类型、白名单与阈值细分。
-5. **占位符派生**：为每个「类别 + 值」派生稳定的可逆占位符。
-6. **转发与协议转换**：`transport.forwarder` 按上游能力转换协议并流式转发；失败自动重试并切换提供商。
-7. **响应还原**：在本机把上游响应中的占位符还原为原文，跨分块占位符由 `CarryRestorer` 处理。
-8. **记录与用量**：向 SQLite 写入请求记录、上游尝试与错误原因，并统计用量与估算费用。
+1. **Ingress and authentication**: `ingress` identifies the protocol on `127.0.0.1:8317` and validates the access token. Each agent can receive its own token, revocable independently.
+2. **Route resolution**: model redirection rules are applied and a provider that supports both the target model and the current protocol is selected by priority; the same conversation prefers its previous provider.
+3. **On-device privacy detection**: the rules engine and Guard model emit entity category, character span and confidence.
+4. **Policy decision**: `allow`, `warn`, `block` or `redact` is applied per entity type, allow-list and threshold.
+5. **Placeholder derivation**: a stable reversible placeholder is derived for each category + value pair.
+6. **Forwarding and protocol conversion**: `transport.forwarder` converts protocols according to upstream capabilities and streams the response; failures are retried and routed to another provider.
+7. **Response restoration**: placeholders in the upstream response are restored to the original values locally; placeholders split across chunks are handled by `CarryRestorer`.
+8. **Records and usage**: request records, upstream attempts and error causes are written to SQLite, and usage and estimated cost are aggregated.
 
-> 详细设计见 [架构设计文档](docs/ARCHITECTURE.md) 与 [产品规格说明书](docs/PRODUCT_SPEC.md)。
+> See [Architecture](docs/ARCHITECTURE.md) and [Product Specification](docs/PRODUCT_SPEC.md) for the full design.
 
-## 本地隐私保护是如何工作的
+## How local privacy protection works
 
-### 双通道检测
+### Two-channel detection
 
-| 通道 | 实现 | 负责的敏感模式 | 是否需要模型 |
+| Channel | Implementation | Sensitive patterns | Model required |
 | --- | --- | --- | --- |
-| 规则通道 | `core/internal/privacy`（正则 + 结构校验：Luhn、IP 段、URL 形态等） | 强模式密钥、银行卡、邮箱等 | 否，开箱即用 |
-| 模型通道 | `privacy-worker`（Rust）+ ONNX Runtime + Guard 本地隐私模型 | 姓名、地址、日期等上下文实体 | 是，应用内按需下载或本地导入 |
+| Rules | `core/internal/privacy` (regular expressions + structural checks such as Luhn, IP ranges and URL shapes) | High-confidence secrets, payment cards, email addresses and more | No, works out of the box |
+| Model | `privacy-worker` (Rust) + ONNX Runtime + Guard local privacy model | Contextual entities such as names, addresses and dates | Yes, downloaded in-app or imported locally |
 
-Guard 本地模型由迈迪杰以 `AstrLink Guard` 名义内嵌（模型仓库 `QuantumNous/astrlink-guard`
-`v0.1.3`），是面向提示词与代码微调的紧凑型中英文隐私模型：INT8 权重约 37.1 MB（`model_int8.onnx`
-331 KB + `.onnx_data` 37.12 MB），支持 10 类实体，置信度阈值 ≥ 0.80（低于阈值时桌面端告警）。
+The Guard local model is embedded by Madigi as `AstrLink Guard` (model repository `QuantumNous/astrlink-guard` `v0.1.3`): a compact Chinese/English privacy model fine-tuned for prompts and code, with about 37.1 MB of INT8 weights (`model_int8.onnx` 331 KB + `.onnx_data` 37.12 MB), 10 entity classes and a confidence threshold of ≥ 0.80 (the desktop app warns below that threshold).
 
-### 10 类敏感实体
+### Ten sensitive entity classes
 
-| 类别 | 标识符 | 类别 | 标识符 |
+| Category | Identifier | Category | Identifier |
 | --- | --- | --- | --- |
-| 邮箱 | `email` | 电话 | `phone` |
-| 账号 | `account` | 银行卡 | `payment_card` |
-| IP 地址 | `ip_address` | 链接 | `url` |
-| 通用密钥 | `common_secret` | 地址 | `private_address` |
-| 日期 | `private_date` | 姓名 | `private_person` |
+| Email | `email` | Phone | `phone` |
+| Account | `account` | Payment card | `payment_card` |
+| IP address | `ip_address` | URL | `url` |
+| Common secret | `common_secret` | Private address | `private_address` |
+| Date | `private_date` | Person | `private_person` |
 
-### 四档策略动作
+### Four policy actions
 
-| 动作 | 行为 |
+| Action | Behaviour |
 | --- | --- |
-| `allow` | 放行，请求按原样转发 |
-| `warn` | 提醒并记录，仍按策略继续处理 |
-| `block` | 拦截请求，不向上游发送 |
-| `redact` | 将命中内容替换为由本机密钥派生的可逆占位符 |
+| `allow` | Forward the request unchanged |
+| `warn` | Warn and record the hit, then continue according to policy |
+| `block` | Reject the request; nothing is sent upstream |
+| `redact` | Replace hits with reversible placeholders derived from the local device key |
 
-### 示意：脱敏 → 上游 → 还原
+### Illustration: redact → upstream → restore
 
 ```text
-Agent 发出（仅本机可见）          上游模型看到（已脱敏）              回到 Agent（本机还原）
-邮箱 zhang.san@example.com   →   <EMAIL_a91f3c…>                →   原文
-卡号 6222 0212 3456 7890     →   <PAYMENT_CARD_5e7b02…>          →   原文
-服务器 10.24.8.16            →   <IP_ADDRESS_19be44…>            →   原文
+Agent sends (local only)              Upstream model sees (redacted)        Returned to Agent (restored locally)
+Email zhang.san@example.com       →   <EMAIL_a91f3c…>                   →   original value
+Card 6222 0212 3456 7890          →   <PAYMENT_CARD_5e7b02…>             →   original value
+Server 10.24.8.16                 →   <IP_ADDRESS_19be44…>               →   original value
 ```
 
-> 以上占位符为示意，实际后缀由本机设备审计数据密钥经 HKDF 派生的 HMAC 密钥计算，重启后仍可在 stand-in ledger 中匹配与还原。
+> The placeholders above are illustrative. Real suffixes are computed with an HMAC key derived via HKDF from the device audit data key, and can still be matched and restored after a restart through the stand-in ledger.
 
-### 隐私模型管理
+### Privacy model management
 
-- **按需安装**：规则检测无需下载模型；启用模型检测时在「安全策略」中选择模型与量化版本并下载，或从本地目录 / `.onnx` 文件导入并校验。
-- **可管可控**：下载支持暂停、续传、取消与删除；正在被策略选用的模型需先取消选用才能删除。
-- **零静默失败**：模型加载或推理失败时请求被拒绝并给出错误记录，不会「跳过检测继续发」。
+- **Install on demand**: rule-based detection needs no model download. To enable model detection, choose a model and quantisation in Security Policy and download it, or import a local directory or `.onnx` file with checksum verification.
+- **Manageable lifecycle**: downloads can be paused, resumed, cancelled and deleted; a model in use by a policy must be deselected before deletion.
+- **Zero silent failure**: if a model fails to load or run, the request is rejected and an error is recorded — detection is never silently skipped.
 
-## 快速开始
+## Quick start
 
-### 系统要求（官方 Windows 发行版）
+### System requirements (official Windows build)
 
-| 项目 | 要求 |
+| Item | Requirement |
 | --- | --- |
-| 操作系统 | Windows 10 / 11 x64 |
-| 运行环境 | Microsoft Edge WebView2 Runtime |
-| 磁盘空间 | 约 400 MB（不含可选隐私模型与本地记录） |
-| 安装包 | NSIS 安装器，支持 `/S` 静默安装与 `/UPDATE` 自更新协议 |
-| 默认监听 | `127.0.0.1:8317`（端口被占用时自动回退到空闲端口，以界面显示为准） |
+| Operating system | Windows 10 / 11 x64 |
+| Runtime | Microsoft Edge WebView2 Runtime |
+| Disk space | Approximately 400 MB (excluding optional privacy models and local records) |
+| Installer | NSIS installer supporting `/S` silent install and `/UPDATE` self-update |
+| Default listener | `127.0.0.1:8317` (falls back to a free port when occupied; use the address shown in the app) |
 
-### 安装与首次使用
+### Install and first run
 
-1. 从官网 <https://v1.pc.madigi.com/MRA/> 下载最新
-   `mar-setup-<版本>-amd64.exe` 并安装。当前正式制品为 `mar-setup-1.0.2-amd64.exe`（108,656,357
-   字节，SHA-256 `36ae7a5d709c00c5e3ed9d25c29043187cce52455e86861602aa385e634a510b`）。
-2. 启动 **MAR**，在界面中添加 API 提供商或连接订阅账号（Codex / Claude / Grok）、API Key、Coding
-   Plan 或兼容网关。
-3. 创建访问令牌（Access Token）。建议为每个 Agent 客户端分配独立令牌，便于审计与单独撤销。
-4. 将客户端的 API Base URL 指向 `http://127.0.0.1:8317`，使用上一步的访问令牌作为 Bearer Token，并选择兼容协议：
+1. Download the latest `mar-setup-<version>-amd64.exe` from <https://v1.pc.madigi.com/MRA/> and install it. The current official build is `mar-setup-1.0.2-amd64.exe` (108,656,357 bytes, SHA-256 `36ae7a5d709c00c5e3ed9d25c29043187cce52455e86861602aa385e634a510b`).
+2. Launch **MAR** and add API providers or connect subscription accounts (Codex / Claude / Grok), API keys, Coding Plans or compatible gateways.
+3. Create an access token. Assigning one token per agent client is recommended for auditing and revocation.
+4. Point your client's API Base URL to `http://127.0.0.1:8317`, use the access token as a Bearer token, and choose a compatible protocol:
 
-| 协议 | 入口路径 |
+| Protocol | Endpoint |
 | --- | --- |
 | OpenAI Responses | `POST /v1/responses` |
 | OpenAI Chat Completions | `POST /v1/chat/completions` |
 | Anthropic Messages | `POST /v1/messages` |
 | Gemini GenerateContent | `POST /v1beta/models/{model}:generateContent` |
 
-5. 在「安全策略」中开启隐私保护策略、配置实体类别与动作，并用试运行确认命中效果后再用于日常请求；如需上下文实体检测，再下载或导入 Guard 本地模型。
+5. Configure privacy policies and entity actions in Security Policy, verify hits with a dry run, and download or import the Guard local model when contextual entity detection is needed.
 
-调用示例（请替换为实际的访问令牌与模型名）：
+Example request (replace the token and model name with real values):
 
 ```bash
 curl http://127.0.0.1:8317/v1/chat/completions \
   -H "Authorization: Bearer <YOUR_MAR_ACCESS_TOKEN>" \
   -H "Content-Type: application/json" \
-  -d '{"model":"<MODEL_NAME>","messages":[{"role":"user","content":"你好"}]}'
+  -d '{"model":"<MODEL_NAME>","messages":[{"role":"user","content":"Hello"}]}'
 ```
 
-> 数据与密钥默认保存在当前用户的本机数据目录（`%LOCALAPPDATA%\MAR\...`）；订阅授权使用系统凭据存储。请求正文捕获默认关闭，可按需开启后单独清理。
+> Data and keys are stored by default in the local user data directory (`%LOCALAPPDATA%\MAR\...`); subscription authorisations use the system credential store. Request body capture is off by default and can be enabled and cleared separately.
 
-## 从源码构建
+## Build from source
 
-### 环境要求
+### Requirements
 
-| 工具 | 版本 |
+| Tool | Version |
 | --- | --- |
-| Go | 1.27.5 或更新（`apps/desktop/go.mod` 声明 1.27.5） |
-| Bun | 1.3.14 或更新 |
-| Rust | stable，至少 1.88（构建隐私与分类模型 worker） |
-| Node.js | 22+（仅用于运行本仓库的文档同步与发布脚本） |
-| `make`、Ruby | 可选；契约校验与一键检查需要 |
+| Go | 1.27.5 or newer (`apps/desktop/go.mod` declares 1.27.5) |
+| Bun | 1.3.14 or newer |
+| Rust | stable, 1.88 or newer (for the privacy and classifier model workers) |
+| Node.js | 22+ (only for the documentation sync and release scripts) |
+| `make`, Ruby | Optional; needed for contract validation and full checks |
 
-首次构建需要联网下载语言依赖、ONNX Runtime 与平台运行库；模型权重不会随构建下载，只在应用内由用户选择后安装。
+The first build downloads language dependencies, ONNX Runtime and platform runtimes from the network. Model weights are never downloaded by the build; they are installed by users from inside the app.
 
-### 开发与构建命令
+### Development and build commands
 
 ```bash
-# 克隆源码
+# Clone the source
 git clone https://github.com/JenicoMadigi/MadigiRouter.git
 cd MadigiRouter
 
-# 安装依赖、构建网关与 worker，并启动隔离的开发实例（默认端口 18318）
+# Install dependencies, build the gateway and workers, and start an isolated development instance (default port 18318)
 make dev
 
-# 以正式数据目录与端口运行
+# Run with the regular data directory and port
 make start
 
-# 运行与改动相关的检查
+# Run checks relevant to your change
 make desktop-install
 make core-check convo-check contracts-check
 make desktop-check
 make core-race convo-race contracts-race
 
-# 构建当前平台的安装包，产物位于 apps/desktop/build/<系统>-<架构>/
+# Build an installer for the current platform; artifacts land in apps/desktop/build/<os>-<arch>/
 cd apps/desktop
 bun install --frozen-lockfile
 bun run desktop:build
 ```
 
-Windows 没有 `make` 时，可在 `apps/desktop` 下执行 `bun install --frozen-lockfile` 后运行
-`bun run desktop:dev`（对应 `make dev`）或 `bun run desktop:start`（对应 `make start`）。
-仅调试前端时运行 `bun run dev`。
+On Windows without `make`, run `bun install --frozen-lockfile` in `apps/desktop` and then
+`bun run desktop:dev` (same as `make dev`) or `bun run desktop:start` (same as `make start`). For front-end-only work run `bun run dev`.
 
-测试使用模拟上游和小型合成模型，不需要真实 API Key。请勿把访问令牌、模型权重、应用数据库或生成的安装包加入提交。
+Tests use simulated upstreams and small synthetic models and do not need real API keys. Never commit access tokens, model weights, application databases or generated installers.
 
-更多说明见 [CONTRIBUTING.md](CONTRIBUTING.md)、[发布流程](docs/RELEASE.md) 与
-[桌面设置指南](apps/desktop/README.md)。
+For details see [CONTRIBUTING.md](CONTRIBUTING.md), the [Release Guide](docs/RELEASE.md) and the [Desktop settings guide](apps/desktop/README.md).
 
-## 仓库结构
+## Repository layout
 
-| 路径 | 说明 |
+| Path | Purpose |
 | --- | --- |
-| `apps/desktop` | React 19 + TypeScript 桌面界面与 Go（MyGo）桌面宿主、托盘、安装器脚本 |
-| `apps/desktop/src` | 前端源码：组件、i18n（简体中文 / English / 日本語）、hooks、原生桥接、样式 |
-| `apps/desktop/internal` | 宿主的 Go 内部模块：keystore、prefs、updates、host、control、agents 等 |
-| `apps/privacy-worker` | Rust 隐私模型推理进程（Guard，ONNX Runtime） |
-| `apps/classifier-worker` | Rust 路由分类模型推理进程 |
-| `core` | Go 网关核心 `astrlink-core`、命令行 `astrlink-cli` 与 52 个内部包 |
-| `convo` | 会话与用户轮次识别库（Go） |
-| `contracts` | Control API OpenAPI 契约、协议能力 Schema 与示例 |
-| `agent-bundle` | Agent 调试与脱敏占位符技能包（ACP 委托、AstrLink Debug、Redaction Placeholders） |
-| `docker`、`Dockerfile` | 容器化运行与 ACP 部署支持 |
-| `docs` | 产品文档（PRD、产品规格、架构、发布流程）与使用指南、插件开发文档 |
-| `scripts` | 文档同步 `sync-docs.mjs`、GitHub 发布 `publish-github.ps1` 等工程脚本 |
-| `assets` | 品牌标识（SVG/PNG）与截图素材 |
-| `apps/desktop/icons` | 应用图标、托盘三态图标与 macOS 菜单栏图标（由统一品牌源生成） |
-| `site` | MAR 官网模板（`site/index.template.html`） |
-| `.github/workflows` | CI 与打包工作流 |
+| `apps/desktop` | React 19 + TypeScript desktop UI and Go (MyGo) host, tray, installers and build scripts |
+| `apps/desktop/src` | Front-end source: components, i18n (English / Simplified Chinese / Japanese), hooks, native bridge, styles |
+| `apps/desktop/internal` | Go host modules: keystore, prefs, updates, host, control, agents and more |
+| `apps/privacy-worker` | Rust privacy model inference worker (Guard, ONNX Runtime) |
+| `apps/classifier-worker` | Rust route-classification model inference worker |
+| `core` | Go gateway core `astrlink-core`, CLI `astrlink-cli` and 52 internal packages |
+| `convo` | Conversation and user-turn recognition library (Go) |
+| `contracts` | Control API OpenAPI contract, protocol capability schema and examples |
+| `agent-bundle` | Agent skills: ACP delegate, AstrLink Debug and Redaction Placeholders |
+| `docker`, `Dockerfile` | Containerised runtime and ACP deployment support |
+| `docs` | Product documents (PRD, Product Specification, Architecture, Release Guide) and user guides / plugin API |
+| `scripts` | Documentation sync (`sync-docs.mjs`) and automated GitHub publisher (`publish-github.ps1`) |
+| `assets` | Brand marks and English UI screenshots |
+| `apps/desktop/icons` | App icons, three-state tray icons and macOS menu bar icon, generated from one brand source |
+| `site` | MAR website template (`site/index.template.html`) |
+| `.github/workflows` | CI and packaging workflows, including the documentation sync check |
 
-## 文档导航
+## Documentation
 
-### 产品文档
+### Product and engineering documents
 
-| 文档 | 内容 |
+| Document | Description |
 | --- | --- |
-| [产品需求文档（PRD）](docs/PRD.md) | 背景与目标、用户画像、功能需求与优先级、非功能需求、指标体系、版本规划、风险与验收准则 |
-| [产品规格说明书（Product Spec）](docs/PRODUCT_SPEC.md) | 系统架构、组件规格、接口规格、隐私引擎规格、路由与记录规格、安全规格、部署规格与验收矩阵 |
-| [架构设计](docs/ARCHITECTURE.md) | 五层架构、模块地图、关键数据流、隐私工程实现与扩展点 |
-| [更新日志](docs/CHANGELOG.md) | 按版本记录变更、发布制品与校验值 |
-| [发布流程](docs/RELEASE.md) | 版本号规则、文档同步、全自动 GitHub 上传与发布回滚流程 |
-| [安全策略](SECURITY.md) | 漏洞披露、安全边界与凭据管理 |
-| [许可说明](LICENSING.md) | Apache-2.0 自有源码与 RelayKit AGPL-3.0 合规说明 |
+| [Product Requirements Document (PRD)](docs/PRD.md) | Background and goals, personas, prioritised functional requirements, non-functional requirements, metrics, roadmap, risks and acceptance criteria |
+| [Product Specification](docs/PRODUCT_SPEC.md) | Architecture overview, component specifications, interfaces, privacy engine, routing and records, security, deployment and acceptance matrix |
+| [Architecture](docs/ARCHITECTURE.md) | Five-layer architecture, module map, request data flow, privacy engineering and extension points |
+| [Changelog](docs/CHANGELOG.md) | Version history, release artifacts and checksums |
+| [Release Guide](docs/RELEASE.md) | Versioning, documentation sync, fully automated GitHub publishing and rollback |
+| [Security Policy](SECURITY.md) | Vulnerability disclosure, security boundaries and credential handling |
+| [Licensing](LICENSING.md) | Apache-2.0 first-party source and AGPL-3.0 RelayKit compliance |
 
-### 使用指南与开发文档
+### User guides and developer docs
 
-- [使用指南总览](docs/guides/README.md)：接入 API 与 Coding Plan、测试提供商与模型、WebSocket Responses、会话粘性、未计价调用、隐私续传数据等。
-- [桌面设置](apps/desktop/README.md)：网关与网络、外观与窗口、隐私模型、请求记录与诊断。
-- [Core 网关说明](core/README.md)：独立网关进程的启动参数与构建测试。
-- [插件 API](docs/plugins/plugin-api.md)：插件清单、权限与 API 参考。
-- [参与开发](CONTRIBUTING.md)：开发环境、代码检查与打包。
+- [User guides](docs/guides/README.md): connect APIs and Coding Plans, test providers and models, WebSocket Responses, provider stickiness, unpriced calls and privacy reasoning continuation data.
+- [Desktop settings](apps/desktop/README.md): gateway and network, appearance and window, privacy models, request records and diagnostics.
+- [Core gateway](core/README.md): standalone gateway flags, build and tests.
+- [Plugin API](docs/plugins/plugin-api.md): plugin manifest, permissions and API reference.
+- [Contributing](CONTRIBUTING.md): development setup, checks and packaging.
 
 <!-- AUTO:STATS:START -->
-| 指标 | 数值 |
+| Metric | Value |
 | --- | ---: |
-| Go 源码（非测试） | 233,353 行 |
-| TypeScript / TSX 源码（非测试） | 164,471 行 |
-| Rust 模型 Worker | 9,893 行 |
-| Go 内部包（`core/internal`） | 52 个 |
-| 自动化测试代码（Go / TS / TSX） | 266,933 行 |
-| Markdown 文档 | 41 个 |
+| Go source (non-test) | 233,353 lines |
+| TypeScript / TSX source (non-test) | 164,471 lines |
+| Rust model workers | 9,893 lines |
+| Go internal packages (`core/internal`) | 52 |
+| Automated test code (Go / TS / TSX) | 266,933 lines |
+| Markdown documents | 40 |
 
-_统计数据由 `scripts/sync-docs.mjs` 在每次发布时从当前源码树自动计算。_
+_Statistics are computed from the current source tree by `scripts/sync-docs.mjs` on every release._
 <!-- AUTO:STATS:END -->
 
-## 版本与发布
+## Versioning and releases
 
 <!-- AUTO:RELEASE:START -->
-**当前发布：v1.0.2（2026-12-24）**
+**Current release: v1.0.2 (2026-12-24)**
 
-- 版本号唯一来源：`apps/desktop/package.json`
-- 更新日志：[docs/CHANGELOG.md](docs/CHANGELOG.md)
-- 源码标签：`v1.0.2`
-- 发布自动化：[scripts/publish-github.ps1](scripts/publish-github.ps1) · [scripts/sync-docs.mjs](scripts/sync-docs.mjs) · [发布流程](docs/RELEASE.md)
-- 官方下载：<https://v1.pc.madigi.com/MRA/>
+- Version source of truth: `apps/desktop/package.json`
+- Release history: [docs/CHANGELOG.md](docs/CHANGELOG.md)
+- Source tag: `v1.0.2`
+- Release automation: [scripts/publish-github.ps1](scripts/publish-github.ps1) · [scripts/sync-docs.mjs](scripts/sync-docs.mjs) · [docs/RELEASE.md](docs/RELEASE.md)
+- Official downloads: <https://v1.pc.madigi.com/MRA/>
 <!-- AUTO:RELEASE:END -->
 
-每次迭代完成后，在仓库根目录执行一条命令即可完成**版本号升级 → 文档自动同步 → 提交 → 打标签 → 推送源码到 GitHub → 生成 GitHub Release**：
+Every iteration is published with one command that bumps the version, updates the changelog, regenerates documentation, commits, tags, pushes source to GitHub and creates a GitHub Release:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\publish-github.ps1 -Bump patch -Notes "本次迭代的变更摘要"
+powershell -ExecutionPolicy Bypass -File .\scripts\publish-github.ps1 -Bump patch -Notes "Summary of this iteration"
 ```
 
-文档同步脚本 `scripts/sync-docs.mjs` 会自动更新本 README 中的版本信息、源码统计、英文 README 与产品规格中的版本块；发布脚本会自动在 `docs/CHANGELOG.md`
-顶部写入对应版本的变更记录，并在推送前执行 `node scripts/sync-docs.mjs --check` 校验。详细规则见 [docs/RELEASE.md](docs/RELEASE.md)。
+`scripts/sync-docs.mjs` regenerates the version overview, source statistics and release information in this README and in the Product Specification; `scripts/publish-github.ps1` prepends the matching entry to `docs/CHANGELOG.md` and runs `node scripts/sync-docs.mjs --check` before committing. See [docs/RELEASE.md](docs/RELEASE.md) for details.
 
-## 上游与品牌声明
+## Upstream and brand notice
 
-- 内核来源：开源项目 [AstrLink](https://github.com/Calcium-Ion/AstrLink)，本仓库基于其 `0.3.20`（提交 `e617773`）构建。
-- MAR 是 Madigi 的修改版本：品牌替换涉及主题色板、Logo、图标、托盘与文案，并新增产品文档与发布自动化；原有本地隐私保护、统一接入、路由、协议转换等功能模块保持不变。
-- MAR 是独立发布的产品，与 AstrLink 上游维护者无隶属关系；上游版权与第三方许可声明继续适用。完整说明见 [NOTICE](NOTICE) 与 [LICENSING.md](LICENSING.md)。
+- Kernel source: the open-source project [AstrLink](https://github.com/Calcium-Ion/AstrLink); this repository is based on its `0.3.20` release (commit `e617773`).
+- MAR is a modified version by Madigi. Brand changes cover the theme palette, logo, icons, tray assets and copy, together with new product documentation and release automation; the existing local privacy protection, unified provider access, routing and protocol conversion modules are unchanged.
+- MAR is an independent product and is not affiliated with the AstrLink upstream maintainers. Upstream copyright and third-party licence notices remain in force. See [NOTICE](NOTICE) and [LICENSING.md](LICENSING.md) for the full statements.
 
-## 许可证
+## License
 
-- 本仓库中 AstrLink / MAR 的自有源码采用根目录 [LICENSE](LICENSE) 的 **Apache License 2.0**。
-- `core` 直接链接 [RelayKit](https://github.com/QuantumNous/new-api/tree/main/relaykit)，其采用 **GNU Affero General Public License v3.0**（全文见 [LICENSES/AGPL-3.0.txt](LICENSES/AGPL-3.0.txt)）。包含 RelayKit 的 Core 为组合程序，分发该组合程序时须整体遵守 AGPL-3.0 并履行对应源码提供义务；本项目不为 RelayKit 授予任何替代许可、链接例外或豁免。
-- 其他第三方组件保留各自许可证与版权声明（见 `LICENSES/` 目录）。
+- First-party AstrLink / MAR source in this repository is licensed under the **Apache License 2.0** in the root [LICENSE](LICENSE).
+- `core` directly links [RelayKit](https://github.com/QuantumNous/new-api/tree/main/relaykit), which is licensed under the **GNU Affero General Public License v3.0** (full text in [LICENSES/AGPL-3.0.txt](LICENSES/AGPL-3.0.txt)). Core with RelayKit is a combined program; when conveying it, the combined program must be licensed as a whole under AGPL-3.0 and the corresponding source obligations must be met. No alternative licence, linking exception or exemption is granted for RelayKit.
+- Other third-party components retain their own licences and copyright notices (see `LICENSES/`).
 
-分发或基于 MAR 提供网络服务前，请完整阅读 [LICENSING.md](LICENSING.md)。
+Read [LICENSING.md](LICENSING.md) in full before distributing MAR or operating it as a network service.
 
 ---
 
 <p align="center">
-  <sub>© 2026 Madigi · MAR — Madigi Router - AstrLink · 本地优先的 AI 隐私网关</sub>
+  <sub>© 2026 Madigi · MAR — Madigi Router - AstrLink · A local-first AI privacy gateway</sub>
 </p>

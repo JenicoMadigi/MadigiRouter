@@ -1,35 +1,35 @@
-# 理解未计价调用与费用估算
+#Understand unpriced calls and cost estimation
 
 <!-- markdownlint-configure-file { "MD013": { "tables": false } } -->
 
-[返回使用指南](README.md)
+[Return to user guide](README.md)
 
-AstrLink 根据上游返回的用量，以及为该次调用选定的官方价格快照，估算按 API 价格折算的费用。**这项估算不等于提供商实际扣费，也不能替代账单。**
+AstrLink estimates the API price based on the usage returned by the upstream and the official price snapshot selected for the call. **This estimate does not equal provider actual billing and is not a substitute for billing. **
 
-## 用量不完整时如何折算
+## How to convert when the usage is incomplete
 
-用量缺少某项明细时，AstrLink 按下表折算上游已报告的用量：
+When the usage details are missing, AstrLink will convert the usage reported by the upstream as follows:
 
-| 情况                               | 如何折算                                 |
-| ---------------------------------- | ---------------------------------------- |
-| 流式响应中断，只拿到部分用量       | 按已报告的用量折算，可能低于实际扣费     |
-| 调用失败或被取消，上游没有报告用量 | 记为 $0                                  |
-| 缓存写入没有区分 5 分钟和 1 小时   | 全部按 5 分钟缓存写入价格折算            |
-| 没有音频用量明细                   | 全部按文本价格折算                       |
-| 同时有缓存命中和音频用量           | 缓存命中按文本缓存价格折算               |
-| 请求没有说明是否开启思考           | 按未开启思考的价格折算                   |
-| 某项用量大于总量                   | 按总量截断，例如缓存命中最多等于输入总量 |
+| Situation | How to convert |
+| ---------------------------------- | ---------------------------------- |
+| The streaming response is interrupted and only part of the usage is obtained | Converted based on the reported usage, which may be lower than the actual deduction |
+| The call failed or was canceled and no usage was reported by the upstream | Recorded as $0 |
+| There is no distinction between 5-minute and 1-hour cache writes | All are converted according to the 5-minute cache write price |
+| No audio usage details | All converted according to text price |
+| There are cache hits and audio usage at the same time | Cache hits are converted according to the text cache price |
+| The request does not indicate whether thinking is turned on | The price is calculated according to the price when thinking is not turned on |
+| The usage of a certain item is greater than the total amount | Truncated by the total amount, for example, the cache hit is at most equal to the total input amount |
 
-## 哪些调用仍然未计价
+## Which calls are still unpriced
 
-以下调用显示为“未计价”或“部分未计价”。金额合计不含它们的费用，提供商可能已经扣费：
+The following calls appear as "Unpriced" or "Partially Unpriced". The total amount does not include their fees, which may have been deducted by the provider:
 
-- 官方价格目录里找不到该模型的价格。价格目录更新后会自动补算。
-- 调用成功，但上游没有返回用量，例如 OpenAI Chat 流式请求没有开启
-  `stream_options.include_usage`。提供商按实际用量扣费，AstrLink 无法得知金额。
+- The price of this model cannot be found in the official price catalog. The price will be automatically replenished after the price catalog is updated.
+- The call was successful, but the upstream did not return usage. For example, the OpenAI Chat streaming request was not enabled.
+  `stream_options.include_usage`. The provider charges based on actual usage and AstrLink has no way of knowing the amount.
 
-## 旧记录会自动补算
+## Old records will be automatically compensated
 
-启动时以及之后每隔 5 分钟，AstrLink 会按上面的规则，用调用原有的价格和用量快照重新折算早期版本留下的未计价记录，并计入重新计价数量（`revalued`）。已经计价的金额和记录所属账号保持原样。
+At startup and every 5 minutes thereafter, AstrLink will recalculate the unpriced records left by the earlier version by calling the original price and usage snapshot according to the above rules, and include them in the repriced quantity (`revalued`). The calculated amount and the account number to which the record belongs remain unchanged.
 
-失败或被取消、没有用量的旧记录要靠请求日志确认调用结果。请求日志已经删除的记录继续显示为未计价。核对实际支出时，请以提供商账单为准。
+Old records that failed or were canceled and have no usage depend on the request log to confirm the call results. Deleted records in the request log continue to be displayed as unpriced. When verifying actual expenses, refer to your provider bill.

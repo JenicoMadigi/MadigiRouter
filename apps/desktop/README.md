@@ -1,61 +1,61 @@
 <!-- markdownlint-configure-file { "MD013": { "tables": false } } -->
 
-# MAR 桌面设置
+# MAR Desktop Settings
 
-[返回首页](../../README.md) · [从源码构建](../../CONTRIBUTING.md)
+[Return to home page](../../README.md) · [Build from source code](../../CONTRIBUTING.md)
 
-初次接入API 提供商和客户端，请先阅读首页的「开始使用」。本文介绍日常使用中的桌面与网关设置。
+When connecting to the API provider and client for the first time, please read the "Getting Started" on the home page. This article describes desktop and gateway settings for daily use.
 
-## 网关与网络
+## Gateway and Network
 
-- **启动和停止**：可以让网关随应用自动启动，也可以手动启动、停止或重启。网关停止后，客户端无法调用本机接口。
-- **API 地址**：默认使用
-  `127.0.0.1:8317`。如果端口被占用，会改用空闲端口；请复制界面显示的实际地址。
-- **修改端口**：保存新端口后重启网关，客户端也要更新地址。
-- **系统代理**：默认启用。切换设置或更改系统代理后，重启网关以应用。当前支持手动 HTTP/HTTPS 和 SOCKS5 代理，不支持 PAC/WPAD 自动代理脚本。
-- **请求体大小限制**：以 MiB 为单位，`0`
-  表示不设本地上限。保存并重启网关后生效；API 提供商自身的限制仍然适用。
+- **Start and Stop**: The gateway can be started automatically with the application, or it can be started, stopped or restarted manually. After the gateway is stopped, the client cannot call the native interface.
+- **API address**: used by default
+  `127.0.0.1:8317`. If the port is occupied, an idle port will be used instead; please copy the actual address displayed on the interface.
+- **Modify Port**: Restart the gateway after saving the new port, and the client must also update the address.
+- **System Proxy**: Enabled by default. After switching settings or changing system proxies, restart the gateway to apply. Manual HTTP/HTTPS and SOCKS5 proxies are currently supported, PAC/WPAD automatic proxy scripts are not supported.
+- **Request body size limit**: in MiB, `0`
+  Indicates no local cap. It takes effect after saving and restarting the gateway; the API provider's own restrictions still apply.
 
-## 外观与窗口
+## Appearance and Window
 
-可选择跟随系统、浅色或深色外观，修改后立即生效。
+You can choose to follow the system, light or dark appearance, and the modification will take effect immediately.
 
-关闭主窗口时，可以选择隐藏到托盘或退出应用。隐藏到托盘会保留运行中的网关。点击托盘图标会展开面板，显示网关状态、当前 API 地址、今日用量与订阅额度，并提供打开窗口、启停网关和退出的操作；面板内容可在
-**设置 → 托盘面板**
-中调整。「退出」会退出应用并停止网关。再次启动已运行的 MAR 会显示原窗口。
+When closing the main window, you can choose to hide it in the tray or exit the app. Hiding to the tray leaves the gateway running. Clicking the tray icon will expand the panel, displaying the gateway status, current API address, today's usage and subscription quota, and providing operations for opening the window, starting and stopping the gateway, and exiting; the panel content can be found in
+**Settings → Tray Panel**
+Medium adjustment. "Exit" will exit the application and stop the gateway. Restarting an already running MAR will display the original window.
 
-可以在设置中启用登录系统后自动启动。
+Automatic startup after logging into the system can be enabled in the settings.
 
-## 隐私模型
+## Privacy model
 
-规则检测无需下载模型。如果希望使用本地隐私模型，在 **安全策略**
-中选择模型和量化版本，完成下载后再启用。
+Rule detection does not require downloading the model. If you wish to use the local privacy model, in **Security Policy**
+Select the model and quantified version, and then enable them after downloading is complete.
 
-- **暂停与继续**：暂停会保留已下载内容；恢复或重试会尽量续传。重启应用后可继续未完成的下载。
-- **取消与删除**：会删除该次安装的记录和下载文件。正在被策略使用的模型需要先取消选用才能删除。
-- **本地导入**：可选择已准备好的模型目录或支持的 `.onnx`
-  文件。网络共享需要先挂载为本地路径。应用会校验并复制所需文件到自己的模型目录。
-- **检测失败**：模型无法加载或运行时，请求会被拒绝；不会自动跳过隐私检测。
+- **Pause and Resume**: Pause will retain the downloaded content; resume or retry will try to resume the download. Unfinished downloads can be continued after restarting the app.
+- **Cancel and Delete**: The records and download files of this installation will be deleted. Models being used by a policy need to be deselected before they can be deleted.
+- **Local Import**: You can choose a prepared model directory or the supported `.onnx`
+  file. The network share needs to be mounted as a local path first. The application will verify and copy the required files to its own model directory.
+- **Detection Failure**: When the model cannot be loaded or run, the request will be rejected; privacy detection will not be automatically skipped.
 
-模型权重需要额外磁盘空间和内存。启用前查看界面的资源估算，并使用试运行确认检测效果。
+Model weights require additional disk space and memory. Check the resource estimate of the interface before enabling it, and use a trial run to confirm the detection effect.
 
-## 请求记录与诊断
+## Request logging and diagnosis
 
-请求记录可以帮助确认实际使用的API 提供商、模型、协议、耗时和失败原因。正文捕获默认关闭；需要查看正文时按界面提示单独开启。
+Request records can help identify the actual API provider, model, protocol used, time taken, and failure reasons. Text capture is turned off by default; when you need to view the text, follow the interface prompts to turn it on separately.
 
-设置中的 Agent 诊断功能可为支持的工具安装 AstrLink Debug 调试技能（内部技能名保持上游命名），用于读取请求记录和执行轨迹。分享诊断结果前，请检查是否包含私人信息。
+The Agent diagnostic function in settings can install the AstrLink Debug debugging skill for supported tools (the internal skill name maintains the upstream naming), which is used to read request records and execution traces. Before sharing your diagnosis, check whether it contains private information.
 
-安装弹窗支持勾选一个或多个已检测到的工具，例如只为 Grok
-Build 安装 Skill 和 MCP。
+The installation pop-up window supports checking one or more detected tools, such as only for Grok
+Build installs the Skill and MCP.
 
-首次安装需选择目标；再次打开时会预选已有安装的工具。写入路径随选择更新，取消勾选不会卸载已有配置。“卸载”仍会移除所有工具中由 MAR 管理的诊断安装。
+You need to select the target for the first installation; when you open it again, the installed tools will be pre-selected. The writing path is updated with the selection, and unchecking it will not uninstall the existing configuration. "Uninstall" still removes MAR-managed diagnostic installations from all tools.
 
-## 安装依赖
+## Install dependencies
 
-| 平台        | 说明                                                                                                  |
-| ----------- | ----------------------------------------------------------------------------------------------------- |
-| macOS       | 需要 macOS 13.4 或更新版本；分别提供 Apple Silicon 和 Intel 构建                                      |
-| Windows x64 | 安装程序包含 Visual C++ 运行库，安装时可能请求管理员权限；WebView2 可能需要联网安装                   |
-| Linux x64   | `.deb` 面向 Debian 12 或兼容的新版本发行版，使用 `sudo apt install ./安装包文件名.deb` 安装并解析依赖 |
+| Platform | Description |
+| ----------- | ---------------------------------------------------------------------------------------------------------------- |
+| macOS | Requires macOS 13.4 or newer; available in Apple Silicon and Intel builds respectively |
+| Windows x64 | The installation program includes the Visual C++ runtime library, which may require administrator rights during installation; WebView2 may require online installation |
+| Linux x64 | `.deb` For Debian 12 or compatible new version distribution, use `sudo apt install ./installation package file name.deb` to install and resolve dependencies |
 
-本地隐私模型需要另外下载或导入。
+Local privacy models need to be downloaded or imported separately.

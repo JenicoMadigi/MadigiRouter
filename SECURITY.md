@@ -1,70 +1,70 @@
-# 安全策略（Security Policy）
+# Security Policy
 
-## 支持的版本
+## Supported versions
 
-| 版本 | 是否接收安全更新 |
+| Version | Whether to receive security updates |
 | --- | --- |
-| 1.0.x（当前 1.0.2） | 是 |
-| < 1.0 | 否 |
+| 1.0.x (currently 1.0.2) | Yes |
+| < 1.0 | No |
 
-## 报告安全漏洞
+## Report a security vulnerability
 
-我们重视安全问题，并感谢负责任地披露。
+We take safety issues seriously and appreciate responsible disclosure.
 
-**请勿在公开 Issue、讨论区或 Pull Request 中披露漏洞细节或真实敏感数据。**
+**Do not disclose vulnerability details or real sensitive data in public issues, discussion forums, or Pull Requests. **
 
-请通过 GitHub 仓库 **Security → Report a vulnerability**（私密漏洞报告）私下联系维护者。
+Please contact the maintainer privately via the GitHub repository **Security → Report a vulnerability**.
 
-请在报告中尽量包含：
+Please try to include in your report:
 
-- 受影响的 MAR 版本、内核版本与操作系统；
-- 漏洞类型与影响范围（例如：脱敏绕过、占位符可逆性缺陷、令牌/凭据泄露、上游身份头泄露、本地端口越权等）；
-- 最小复现步骤或概念验证（请使用合成数据，勿包含真实密钥与个人信息）；
-- 如有可能，附上修复建议。
+- Affected MAR versions, kernel versions and operating systems;
+- Vulnerability type and impact scope (for example: desensitization bypass, placeholder reversibility flaw, token/credential leak, upstream identity header leak, local port unauthorized access, etc.);
+- Minimal reproduction steps or proof of concept (please use synthetic data, do not include real keys and personal information);
+- If possible, include suggestions for fixes.
 
-我们会在确认收到后尽快评估并反馈处理进度；修复发布后，如您愿意，我们会在更新日志中致谢。
+We will evaluate and feedback the processing progress as soon as possible after confirming receipt; after the fix is ​​released, we will thank you in the update log if you wish.
 
-## 安全边界（Scope）
+## Security Boundary (Scope)
 
-属于本仓库安全范围：
+Within the safety scope of this warehouse:
 
-- `core/` 网关的鉴权、访问令牌与控制令牌隔离、路由、隐私策略执行、协议转换与出站请求；
-- 隐私检测与脱敏链路：规则/模型检测、策略决策、占位符派生（HMAC/HKDF）、stand-in ledger、响应流式还原；
-- 上游请求身份：不得向任何上游注入 MAR/AstrLink 品牌身份头、参数或元数据；
-- 桌面宿主：本地 IPC、凭据存储、更新机制、安装器静默参数与安装目录权限；
-- 本仓库内的脚本与 GitHub Actions 工作流的供应链安全（令牌、密钥、依赖）。
+- `core/` gateway’s authentication, access token and control token isolation, routing, privacy policy enforcement, protocol conversion and outbound requests;
+- Privacy detection and desensitization links: rule/model detection, policy decision-making, placeholder derivation (HMAC/HKDF), stand-in ledger, response streaming restoration;
+- Upstream Request Identity: MAR/AstrLink branded identity headers, parameters or metadata must not be injected into any upstream;
+- Desktop host: local IPC, credential storage, update mechanism, installer silent parameters and installation directory permissions;
+- Supply chain security (tokens, keys, dependencies) for scripts and GitHub Actions workflows in this repository.
 
-不属于本仓库安全范围（请直接联系相应上游或厂商）：
+Not within the security scope of this warehouse (please contact the corresponding upstream or manufacturer directly):
 
-- 上游模型服务本身的安全与可用性；
-- 第三方 AI 客户端的漏洞；
-- 用户自行导入的来路不明的模型文件；
-- 用户系统已被入侵或本机已被恶意软件控制的前提。
+- The security and availability of the upstream model service itself;
+- Vulnerabilities in third-party AI clients;
+- Model files of unknown origin imported by users themselves;
+- The user's system has been invaded or the machine has been controlled by malware.
 
-## 设计中的安全与隐私控制
+## Security and Privacy Controls in Design
 
-- **仅本机回环监听**：推理入口默认绑定 `127.0.0.1:8317`，不对局域网或公网开放。
-- **令牌隔离**：访问令牌用于推理入口，可按 Agent 独立分配与撤销；控制令牌用于本地控制面，经 stdin 传入核心，不出现在命令行参数或日志中。
-- **零静默失败**：本地隐私模型加载或推理失败时请求被拒绝并记录，绝不跳过检测继续外发。
-- **不可枚举的可逆脱敏**：占位符使用 HMAC 稳定派生，密钥由设备审计数据密钥经 HKDF 派生；不使用可被枚举的裸哈希。
-- **凭据保护**：上游凭据保存在本机受保护存储或系统凭据存储；界面不回显完整密钥；日志不记录令牌与敏感原文。
-- **正文捕获默认关闭**：请求正文默认不落盘，开启后可按需单独清理。
-- **上游身份中立**：保留各客户端既有身份策略，不向任何上游注入网关品牌头、参数、请求 ID 或系统提示。
-- **许可与供应链**：发布前保留第三方许可与声明；仓库不提交令牌、密钥、模型权重、应用数据库或生成的安装包。
+- **Only local loopback monitoring**: The inference entrance is bound to `127.0.0.1:8317` by default and is not open to the LAN or public network.
+- **Token Isolation**: The access token is used for inference entry and can be allocated and revoked independently by Agent; the control token is used for the local control plane and is passed to the core via stdin and does not appear in the command line parameters or logs.
+- **Zero Silent Failure**: When the local privacy model fails to load or infer, the request is rejected and recorded, and the detection is never skipped to continue outgoing.
+- **Non-enumerable reversible desensitization**: The placeholder uses HMAC stable derivation and the key is derived via HKDF from the device audit data key; no enumerable naked hashes are used.
+- **Credential Protection**: Upstream credentials are saved in local protected storage or system credential storage; the interface does not echo the complete key; the log does not record tokens and sensitive original texts.
+- **Text capture is turned off by default**: The request text is not saved by default. After it is turned on, it can be cleaned separately as needed.
+- **Upstream Identity Neutral**: Preserves each client's existing identity policy and does not inject gateway brand headers, parameters, request IDs or system prompts into any upstream.
+- **Licensing and Supply Chain**: Preserve third-party licenses and notices before publishing; the repository does not submit tokens, keys, model weights, application databases, or generated installation packages.
 
-## 凭据与发布自动化安全规范
+## Credentials and Release Automation Security Specifications
 
-- GitHub 推送凭据仅保存在本机 **Windows 凭据管理器**（由 Git Credential Manager 管理，目标 `git:https://github.com`）或由调用者通过环境变量 `GH_TOKEN` / `GITHUB_TOKEN` 临时提供；**禁止**写入仓库任何文件、脚本、日志或聊天记录。
-- 推荐使用最小权限凭据：仅授权仓库 `JenicoMadigi/MadigiRouter` 的 `Contents: Read and write`、`Workflows: Read and write`（若修改工作流）、`Metadata: Read`；Fine-grained PAT 或 OAuth 设备授权令牌均可。
-- 令牌到期前请轮换；如发现泄露，立即在 GitHub 设置中撤销并重新授权，再运行发布脚本验证。
-- 发布脚本默认屏蔽令牌输出；错误信息只显示认证失败的状态，不回显令牌。
+- GitHub push credentials are only saved locally in the **Windows Credential Manager** (managed by Git Credential Manager, target `git:https://github.com`) or temporarily provided by the caller via environment variables `GH_TOKEN` / `GITHUB_TOKEN`; writing to any files, scripts, logs, or chat logs in the repository is prohibited.
+- It is recommended to use least privilege credentials: only `Contents: Read and write`, `Workflows: Read and write` (if modifying the workflow), `Metadata: Read` of warehouse `JenicoMadigi/MadigiRouter`; Fine-grained PAT or OAuth device authorization tokens are acceptable.
+- Please rotate the token before it expires; if you find it is leaked, immediately revoke and re-authorize it in GitHub settings, and then run the release script verification.
+- The publishing script blocks token output by default; the error message only displays the status of authentication failure and does not echo the token.
 
-## 依赖与第三方许可
+## Dependencies and third-party licenses
 
-- 自有源码：Apache License 2.0（`LICENSE`）。
-- Core 链接的 RelayKit：GNU AGPL v3.0（`LICENSES/AGPL-3.0.txt`）；分发包含 RelayKit 的组合程序时须遵守 [LICENSING.md](LICENSING.md)。
-- 其他第三方组件许可见 `LICENSES/` 与各源码文件头部声明。
+- Own source code: Apache License 2.0 (`LICENSE`).
+- Core-linked RelayKit: GNU AGPL v3.0 (`LICENSES/AGPL-3.0.txt`); distribution of combined programs containing RelayKit is subject to [LICENSING.md] (LICENSING.md).
+- For other third-party component licenses, see `LICENSES/` and the header statement of each source code file.
 
-## 版本与更新
+## Versions and Updates
 
-安全修复会进入最新的 1.0.x 版本，并在 [docs/CHANGELOG.md](docs/CHANGELOG.md) 中注明。强烈建议用户仅从官方渠道 <https://v1.pc.madigi.com/MRA/> 或本仓库 Releases 获取安装包，并核对 SHA-256。
+Security fixes are rolled into the latest 1.0.x version and are noted in [docs/CHANGELOG.md](docs/CHANGELOG.md). It is strongly recommended that users only obtain the installation package from the official channel <https://v1.pc.madigi.com/MRA/> or this warehouse Releases, and check SHA-256.

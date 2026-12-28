@@ -1,5 +1,5 @@
-name: 报告问题
-description: 使用简练详细的语言描述你遇到的问题
+name: report a problem
+description: Use concise and detailed language to describe the problem you encountered.
 labels:
   - bug
 body:
@@ -13,106 +13,106 @@ body:
   - type: textarea
     id: read-first
     attributes:
-      label: 提交前必读
-      description: GitHub 的 markdown 说明提交后不会进入 issue。本节会写入正文，请勿删除或清空。
+      label: must read before submitting
+      description: GitHub's markdown description will not enter the issue after submission. The text will be written in this section, please do not delete or clear it.
       value: |
-        - 文档：https://github.com/Calcium-Ion/AstrLink/tree/main/docs/guides
-        - 开发与验证指南：https://github.com/Calcium-Ion/AstrLink/blob/main/CONTRIBUTING.md
-        - 请以简练语言陈述事实与证据。Issue 正文及后续评论均不得直接粘贴未经人工过滤的大段 AI 文本。
-        - 警告：删除本模板、删除小节标题或随意清空内容的 issue，可能会被直接关闭；多次提交未经人工过滤的大段 AI 文本，或重复恶意提交者，可能会被 block。 不接受基于 AI 批量扫描结果提交的 Issue / PR，提交者将被直接 block。
-        - 请求、日志与截图须先脱敏，移除 API Key、OAuth 令牌、Cookie、私有提示词和个人信息。
+        - Documentation: https://github.com/Calcium-Ion/AstrLink/tree/main/docs/guides
+        - Development and Verification Guide: https://github.com/Calcium-Ion/AstrLink/blob/main/CONTRIBUTING.md
+        - Please state the facts and evidence in concise language. Large sections of AI text that have not been manually filtered must not be directly pasted into the Issue text or subsequent comments.
+        - Warning: Issues that delete this template, delete section titles, or arbitrarily clear content may be closed directly; those who submit large sections of AI text without manual filtering multiple times, or who repeatedly submit malicious submissions, may be blocked. Issues/PRs submitted based on AI batch scanning results will not be accepted, and the submitter will be blocked directly.
+        - Requests, logs, and screenshots must be desensitized first to remove API Keys, OAuth tokens, cookies, private prompts, and personal information.
     validations:
       required: true
 
   - type: dropdown
     id: deployment-source
     attributes:
-      label: 安装 / 运行来源
-      description: 请选择发生问题的 AstrLink 安装或运行来源。
+      label: installation/run source
+      description: Please select the source of the AstrLink installation or execution in question.
       options:
-        - 本仓库 Release 安装包
-        - 本仓库源码（自行构建）
-        - 修改过的 fork（须先在本仓库原版复现）
-        - 本仓库 GitHub Actions 构建产物
+        - Release installation package of this warehouse
+        - Source code of this warehouse (build by yourself)
+        - Modified fork (must be reproduced in the original version of this repository first)
+        - GitHub Actions build product of this repository
     validations:
       required: true
 
   - type: input
     id: version
     attributes:
-      label: 您当前的 AstrLink 版本
-      description: 请填写准确的版本号或 commit，例如 `v1.0.0`；`latest`、`unknown` 等无法定位代码的内容不视为有效版本信息。
+      label: your current AstrLink version
+      description: Please fill in the accurate version number or commit, such as `v1.0.0`; `latest`, `unknown` and other content that cannot locate the code are not considered valid version information.
     validations:
       required: true
 
   - type: input
     id: environment
     attributes:
-      label: 操作系统与架构
-      placeholder: 例如 macOS 15 arm64 / Windows 11 x64 / Ubuntu 24.04 x64
+      label: operating system and architecture
+      placeholder: e.g. macOS 15 arm64 / Windows 11 x64 / Ubuntu 24.04 x64
     validations:
       required: true
 
   - type: checkboxes
     id: submission-checks
     attributes:
-      label: 提交确认
+      label: Submit confirmation
       options:
-        - label: "**非重复 issue:** 我已搜索现有 [Issues](https://github.com/Calcium-Ion/AstrLink/issues?q=is%3Aissue)，确认目前没有类似 issue。"
+        - label: "**Non-duplicate issue:** I have searched for existing [Issues](https://github.com/Calcium-Ion/AstrLink/issues?q=is%3Aissue) and confirmed that there are currently no similar issues."
           required: true
-        - label: "**提交前必读:** 我已完整阅读上方“提交前必读”，并已查看[文档](https://github.com/Calcium-Ion/AstrLink/tree/main/docs/guides)、项目 README，确认这不是使用、配置或接入类问题。"
+        - label: "**Read before submitting:** I have fully read the "Read before submitting" above, and have checked [document](https://github.com/Calcium-Ion/AstrLink/tree/main/docs/guides) and project README to confirm that this is not a usage, configuration or access issue."
           required: true
-        - label: "**受支持版本:** 我已提供准确的版本号或 commit（不是 `latest` 或 `unknown`），并确认问题可在本仓库未修改的受支持版本中复现。"
+        - label: "**Supported versions:** I have provided an accurate version number or commit (not `latest` or `unknown`) and confirmed that the problem can be reproduced in an unmodified, supported version of this repository."
           required: true
-        - label: "**维护成本:** 我理解项目维护者精力有限。Issue 正文及后续评论均不得直接粘贴未经人工过滤的大段 AI 文本，须先提炼可复核的要点；不遵循模板要求或缺少要点、无法复核的内容可能会被无视或直接关闭。多次提交此类内容可能会被 block。"
+        - label: "**Maintenance Cost:** I understand that project maintainers have limited energy. Issue text and subsequent comments are not allowed to directly paste large sections of AI text without manual filtering. Key points that can be reviewed must be extracted first; content that does not follow the template requirements or lacks key points and cannot be reviewed may be ignored or closed directly. Submitting such content multiple times may be blocked."
           required: true
 
   - type: markdown
     attributes:
       value: |
-        ### 问题描述填写要求
+        ### Requirements for filling in problem description
 
-        所有问题必须写明**实际现象、影响范围、发生频率**。
+        All questions must state the actual phenomenon, scope of impact, and frequency of occurrence.
 
-        以下项目在涉及对应类型时必须填写：
+        The following items must be filled in when referring to the corresponding type:
 
-        - **转发 / API：** 请求端点与方法、服务类型（订阅 / Coding Plan / API）、提供方、模型、入口与上游协议、路由与转换配置，以及脱敏请求、状态码、响应体与相关日志。
-        - **费用 / 用量：** 请求端点与模型、响应中的 `usage`、相关价格配置、请求记录，以及预期费用或用量和计算依据；区分本地费用估算与提供方实际扣费或配额。
-        - **桌面 / 前端：** 页面路径、窗口尺寸、所用主题、桌面应用或浏览器预览，以及 WebView / 浏览器 Console、Network 或桌面日志中的相关错误。
-        - **安装 / 升级：** 安装或构建方式、操作系统与架构、升级前后版本，以及启动、sidecar / worker 或数据库迁移日志。
+        - **Forwarding/API:** Request endpoints and methods, service types (Subscription/Coding Plan/API), providers, models, ingress and upstream protocols, routing and transformation configurations, as well as masked requests, status codes, response bodies and related logs.
+        - **Cost/Usage:** Request endpoint and model, `usage` in the response, related price configuration, request record, and expected cost or usage and calculation basis; distinguish local cost estimates from actual provider deductions or quotas.
+        - **Desktop/Frontend:** Page path, window size, theme used, desktop app or browser preview, and related errors in WebView/Browser Console, Network or Desktop logs.
+        - **Installation/Upgrade:** Installation or build method, operating system and architecture, pre and post upgrade versions, and startup, sidecar/worker or database migration logs.
 
   - type: textarea
     id: problem-description
     attributes:
-      label: 问题描述
-      description: 请按上方的通用要求和适用类型逐项填写；缺少适用项中的必要信息时，issue 可能会被直接关闭。
+      label: problem description
+      description: Please fill in the items one by one according to the general requirements and applicable types above; if the necessary information in the applicable items is missing, the issue may be closed directly.
       placeholder: |
-        实际现象：
-        影响范围：
-        发生频率：
+        Actual phenomenon:
+        Scope of influence:
+        Frequency of occurrence:
 
-        按问题类型补充对应的请求、配置、日志和对比证据：
+        Supplement corresponding requests, configurations, logs and comparison evidence by problem type:
     validations:
       required: true
 
   - type: textarea
     id: reproduction-steps
     attributes:
-      label: 复现步骤
-      description: 请提供可重复执行的操作步骤；转发问题请附可执行的脱敏请求与实际结果。
+      label: steps to reproduce
+      description: Please provide repeatable steps; when forwarding questions, please attach executable desensitization requests and actual results.
     validations:
       required: true
 
   - type: textarea
     id: expected-result
     attributes:
-      label: 预期结果
+      label: expected result
     validations:
       required: true
 
   - type: textarea
     id: related-screenshots
     attributes:
-      label: 相关截图
+      label: related screenshots
     validations:
       required: false

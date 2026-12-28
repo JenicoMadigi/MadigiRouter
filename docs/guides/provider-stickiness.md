@@ -1,79 +1,79 @@
-# 让同一会话优先使用同一家 API 提供商
+# Let the same session preferentially use the same API provider
 
-[返回使用指南](README.md)
+[Return to user guide](README.md)
 
-当多家 API 提供商都能处理同一个模型时，AstrLink 可以记住某个会话上一次成功使用的提供商，并在后续请求中优先选择它。这项功能称为“会话粘性”。
+When multiple API providers can handle the same model, AstrLink can remember the last successfully used provider for a session and prioritize it on subsequent requests. This feature is called "session stickiness."
 
-绑定是一种优先选择：如果原提供商已停用、不支持当前模型或协议，或处于熔断状态，AstrLink 仍按当前路由和故障恢复设置处理请求。
+Bonding is a preference: if the original provider is retired, does not support the current model or protocol, or is in a circuit breaker state, AstrLink still handles requests with the current routing and failover settings.
 
-## 开启与设置过期时间
+## Enable and set expiration time
 
-1. 打开 **路由 → 会话粘性**。
-2. 设置 **同一会话优先复用 API 提供商**。
-3. 按需调整闲置过期时间，然后点击 **保存默认策略**。
+1. Open **Routing → Session Stickiness**.
+2. Set **Preferential reuse of API providers for the same session**.
+3. Adjust the idle expiration time as needed, and then click **Save Default Policy**.
 
-此功能默认开启。闲置过期时间默认为 60 分钟，可设置为 1 至 1440 分钟，每次请求成功后重新计时。旧配置中没有这一设置时，也按开启处理；已经明确保存为关闭的设置会保留。
+This feature is enabled by default. The idle expiration time defaults to 60 minutes and can be set from 1 to 1440 minutes. It is reset after each request is successful. When this setting does not exist in the old configuration, it will also be treated as on; settings that have been explicitly saved as off will be retained.
 
-**恢复与重试 → API 提供商切换**
-是独立的设置。新工作区默认开启，已有工作区保留原值。关闭自动切换后，仍会优先选择已绑定的提供商，但请求失败后不会尝试其他提供商。
+**Recover and Retry → API Provider Switch**
+is an independent setting. New workspaces are enabled by default, and existing workspaces retain their original values. When automatic switching is turned off, the bound provider will still be preferred, but other providers will not be tried if the request fails.
 
-## 什么时候会建立绑定
+## When will the binding be established?
 
-请求成功后，AstrLink 会记住实际完成请求的提供商。失败或取消的请求不会更新绑定。后续请求会在当前可用候选中优先选择已绑定的提供商，其他候选保持原有顺序；隐私、限流和故障转移规则仍然生效。
+When a request is successful, AstrLink remembers the provider that actually fulfilled the request. Failed or canceled requests will not update the binding. Subsequent requests will give priority to the bound provider among the currently available candidates, and other candidates will maintain the original order; privacy, current limiting, and failover rules will still be in effect.
 
-会话识别与请求记录使用相同的依据，包括客户端提供的会话标识、回传的工具或响应标识，以及助手文本指纹。无需开启对话正文捕获，也无需额外传递会话粘性参数。
+Session identification uses the same basis as request logging, including the client-supplied session ID, the returned tool or response ID, and the assistant text fingerprint. There is no need to enable conversation body capture or pass additional session stickiness parameters.
 
-同一会话中的绑定还会按以下范围分别保存：
+Bindings within the same session are also saved separately by the following scopes:
 
-- **本地访问令牌**：不同客户端令牌的绑定相互隔离。
-- **协议族**：不同协议分别绑定，Responses 和 Responses Compact 共用一个协议族。
-- **请求模型**：不同模型可以绑定不同的提供商。
+- **Local Access Token**: Bindings of different client tokens are isolated from each other.
+- **Protocol Family**: Different protocols are bound separately, and Responses and Responses Compact share a protocol family.
+- **Request Model**: Different models can be bound to different providers.
 
-因此，一个会话可能同时有多个绑定。支持会话识别的 Chat
-Completions、Responses、Anthropic Messages 和 Gemini Generate
-Content 请求可以建立绑定；模型目录请求和旧式 Completions 请求不建立普通会话绑定。
+Therefore, a session may have multiple bindings at the same time. Chat with session recognition
+Completions, Responses, Anthropic Messages and Gemini Generate
+Content requests can establish bindings; model catalog requests and legacy Completions requests do not establish normal session bindings.
 
-## 查看绑定记录
+## View binding records
 
-进入 **请求记录 → 会话详情 → API 提供商绑定**，可以查看：
+Enter **Request Record → Session Details → API Provider Binding** to view:
 
-- 当前优先使用的提供商、模型、协议和有效时间。
-- 绑定的建立、复用、未命中、切换、协议固定和手动解除记录。
-- 每次记录对应的会话识别依据，以及可跳转查看的请求。
+- Current preferred providers, models, protocols and validity periods.
+- Binding establishment, reuse, misses, switches, protocol fixation and manual unlogging.
+- The session identification basis corresponding to each record, and the request that can be jumped to view.
 
-记录每页显示 100 条，可以加载更早的记录。阅读历史时会暂停实时刷新，点击刷新即可回到最新记录。
+Records are displayed at 100 per page, and older records can be loaded. Real-time refresh will be paused when reading history. Click refresh to return to the latest record.
 
-## 重新选择提供商
+## Reselect provider
 
-点击
-**重新选择 API 提供商**，会一次清除当前会话的全部普通绑定。请求和绑定历史仍会保留，正在执行的请求也不会被中断。
+Click
+**Reselecting the API provider** will clear all normal bindings for the current session at once. Request and binding history is still preserved, and executing requests are not interrupted.
 
-下一次请求会重新按路由规则选择提供商，因此仍有可能选中原来的那一家。解除前已经开始的请求，即使稍后成功，也不会恢复旧绑定；解除后发起的新请求成功时，可以建立新绑定。
+The next request will re-select the provider according to the routing rules, so it is still possible to select the original one. Even if a request that has been started before the release is successful later, the old binding will not be restored; when a new request initiated after the release is successful, a new binding can be established.
 
-### 为什么解除后仍使用原来的提供商
+### Why still use the original provider after cancellation?
 
-除正常路由可能再次选中同一家外，以下两种情况受协议本身约束，优先于普通会话偏好：
+Except that normal routing may select the same company again, the following two situations are subject to the protocol itself and take precedence over ordinary session preferences:
 
-- 使用 `previous_response_id` 的 Responses 续接请求。
-- 已经建立的 Responses WebSocket 连接。
+- Use `previous_response_id`'s Responses to continue the request.
+- Responses WebSocket connections that have been established.
 
-**重新选择 API 提供商**
-不会解除这些协议绑定。WebSocket 需要更换提供商或模型时，必须新建连接，详见
-[WebSocket 指南](responses-websocket.md)。
+**Reselect API provider**
+These protocols will not be unbound. When WebSocket needs to change provider or model, a new connection must be created. For details, see
+[WebSocket Guide](responses-websocket.md).
 
-## 保存与保留范围
+## Save and retain range
 
-绑定和相关记录保存在本地，重启后仍可读取；是否继续复用仍取决于过期时间和提供商可用状态。最多保留 10000 个绑定和 50000 条绑定事件，超出容量时会清理旧数据。
+Bindings and related records are saved locally and can still be read after restarting; whether to continue to be reused still depends on the expiration time and provider availability status. A maximum of 10,000 bindings and 50,000 binding events are retained, and old data will be purged when the capacity is exceeded.
 
-绑定记录只保存本地资源标识、时间、动作和原因，不额外保存对话正文或原始协议续接标识。本地数据库不可用时，AstrLink 会回到正常路由选择。
+The binding record only saves the local resource identification, time, action and reason, and does not additionally save the conversation text or the original protocol continuation identification. When the local database is unavailable, AstrLink falls back to normal routing.
 
-## 控制接口参考
+## Control interface reference
 
-开发集成中，会话粘性设置沿用字段名 `channel_stickiness`。绑定接口为
-`/control/v1/request-sessions/{session_id}/channel-bindings`，需要控制面认证：
+In the development integration, the session stickiness setting inherits the field name `channel_stickiness`. The binding interface is
+`/control/v1/request-sessions/{session_id}/channel-bindings`, requires control plane authentication:
 
-- `GET`：读取绑定和历史记录。加载下一页时，将上一页末尾的事件 ID 作为 `before`
-  参数。
-- `DELETE`：解除当前会话的全部普通绑定。
+- `GET`: Read bindings and history. When loading the next page, use the event ID from the end of the previous page as `before`
+  parameters.
+- `DELETE`: Unlock all normal bindings of the current session.
 
-完整定义见[控制接口文档](../../contracts/control-api.openapi.yaml)。
+For the complete definition, see [Control Interface Document](../../contracts/control-api.openapi.yaml).

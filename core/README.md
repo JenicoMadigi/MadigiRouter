@@ -1,12 +1,12 @@
-# MAR Core（`astrlink-core`）
+# MAR Core (`astrlink-core`)
 
-Core 是 MAR（Madigi Router - AstrLink）的 Go 网关进程，负责连接上游服务、转发请求、执行路由与隐私策略，以及记录用量。桌面应用会自动管理它的启动、配置和退出。内部二进制与模块路径保留上游 `astrlink` 命名以保持兼容。
+Core is the Go gateway process of MAR (Madigi Router - AstrLink), which is responsible for connecting to upstream services, forwarding requests, executing routing and privacy policies, and recording usage. The desktop application automatically manages its startup, configuration, and exit. Internal binary and module paths retain upstream `astrlink` naming to maintain compatibility.
 
-日常使用请阅读 [MAR 使用说明](../README.md)。下面的命令供开发和集成使用。
+Please read [MAR Instructions for Use](../README.md) for daily use. The following commands are for development and integration use.
 
-## 构建与测试
+## Build and test
 
-需要 Go 1.25.1 或更新版本。从本目录执行：
+Requires Go 1.25.1 or newer. Execute from this directory:
 
 ```sh
 go build -trimpath -o bin/astrlink-core ./cmd/astrlink-core
@@ -14,45 +14,45 @@ go build -trimpath -o bin/astrlink-mcp ./cmd/astrlink-mcp
 ASTRLINK_CI_NO_REMOTE_MODELS=1 go test ./...
 ```
 
-也可以在仓库根目录使用 `make core-check` 和 `make core-race`。完整开发环境见 [参与开发](../CONTRIBUTING.md)。
+You can also use `make core-check` and `make core-race` in the repository root directory. For the complete development environment, see [Participate in Development](../CONTRIBUTING.md).
 
-## 启动方式
+## Startup method
 
 ```sh
 go run ./cmd/astrlink-core --help
 ```
 
-不带参数启动时，仅提供基础健康检查，不会自动加载桌面中的服务配置，也不能直接用于上游推理。实际使用推荐运行桌面应用，由它管理持久化数据、凭据和所需 worker。
+When started without parameters, only basic health checks are provided, the service configuration in the desktop will not be automatically loaded, and it cannot be directly used for upstream inference. For practical use, it is recommended to run a desktop application that manages persistent data, credentials, and required workers.
 
-自定义宿主需要同时传入 `--data-dir` 和 `--control-token-stdin`，并通过标准输入提供本次启动的控制令牌。控制令牌用于管理接口，与客户端使用的访问令牌不同；不要把它放到命令行参数中。
+The custom host needs to pass in both `--data-dir` and `--control-token-stdin`, and provide the control token for this startup through standard input. The control token is for the management interface and is different from the access token used by the client; do not put it in the command line parameters.
 
-常用参数：
+Commonly used parameters:
 
-| 参数 | 用途 |
+| Parameters | Purpose |
 | --- | --- |
-| `--inference-listen` | 本机推理监听地址，默认 `127.0.0.1:8317` |
-| `--inference-port-fallback` | 指定端口被占用时改用空闲端口 |
-| `--max-request-body-mib` | 请求体大小上限，`0` 表示不设本地上限 |
-| `--outbound-proxy` | 选择 `environment`、`system` 或 `direct` 代理模式 |
-| `--privacy-worker` | 指定本地隐私检测 worker |
-| `--classifier-worker` | 指定本地路由分类 worker |
+| `--inference-listen` | Native inference listening address, default `127.0.0.1:8317` |
+| `--inference-port-fallback` | Use the free port when the specified port is occupied |
+| `--max-request-body-mib` | The upper limit of the request body size, `0` means there is no local upper limit |
+| `--outbound-proxy` | Select `environment`, `system` or `direct` proxy mode |
+| `--privacy-worker` | Specify local privacy detection worker |
+| `--classifier-worker` | Specify local route classification worker |
 
-启动成功后，标准输出会给出一行 `ready` JSON，其中包含实际的推理地址和控制地址。运行诊断写入标准错误。
+After a successful startup, the standard output will give a line of `ready` JSON, which contains the actual inference address and control address. Run diagnostics write to standard error.
 
-## API 与客户端
+## API and client
 
-推理接口包括 OpenAI Responses、Chat Completions、Anthropic Messages 和 Gemini Generate Content。服务必须启用对应协议或配置支持的转换路径；模型必须在服务模型列表或路由中可用。
+Inference interfaces include OpenAI Responses, Chat Completions, Anthropic Messages, and Gemini Generate Content. The service must enable a translation path supported by the corresponding protocol or configuration; the model must be available in the service model list or route.
 
-访问推理接口使用 MAR 访问令牌。管理接口定义见 [Control API](../contracts/control-api.openapi.yaml)，协议能力结构见 [协议能力定义](../contracts/protocol-capabilities.schema.json)。
+Access the inference interface using a MAR access token. For the management interface definition, see [Control API](../contracts/control-api.openapi.yaml), and for the protocol capability structure, see [Protocol Capability Definition](../contracts/protocol-capabilities.schema.json).
 
-`astrlink-mcp` 为支持 MCP 的本地工具提供请求诊断能力；配套使用说明见 [调试技能](../agent-bundle/astrlink-debug/SKILL.md)。
+`astrlink-mcp` provides request diagnosis capabilities for local tools that support MCP; for supporting instructions, see [Debugging Skills] (../agent-bundle/astrlink-debug/SKILL.md).
 
-## 数据与隐私
+## Data and Privacy
 
-持久化模式在数据目录内保存 SQLite 数据库、服务配置和请求记录。API 密钥保存在专用凭据表中；订阅授权使用系统凭据存储。不要把应用数据目录作为普通日志上传或分享。
+Persistence mode saves the SQLite database, service configuration, and request records within the data directory. API keys are stored in a private credentials table; subscription authorization uses the system credentials store. Do not upload or share the application data directory as a normal log.
 
-隐私检测在请求发送到上游之前运行，可使用本地规则或已安装的模型。模型检测失败时请求会被拒绝。正文捕获需要单独启用；访问令牌、上游密钥和请求正文应分别管理。
+Privacy detection runs before the request is sent upstream and can use local rules or installed models. The request will be rejected when model detection fails. Body capture needs to be enabled separately; access tokens, upstream keys, and request bodies should be managed separately.
 
-## 许可证
+## License
 
-Core 的自有源码采用 [Apache-2.0](../LICENSE)。依赖 RelayKit 使用 AGPL-3.0，分发组合构建和提供相应网络服务时还需遵守该依赖的条款。
+Core's own source code adopts [Apache-2.0](../LICENSE). Dependencies on RelayKit use AGPL-3.0, and the terms of this dependency must also be followed when the distribution package is built and the corresponding network service is provided.
