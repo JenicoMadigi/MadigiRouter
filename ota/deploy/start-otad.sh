@@ -14,7 +14,9 @@ mkdir -p "$DATA" "$BASE/logs"
 if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
     exit 0
 fi
-if pgrep -f "$BASE/otad" >/dev/null 2>&1; then
+# Match the process name only: a shell whose command line mentions the path
+# (for example a deployment command) must not be mistaken for a running otad.
+if pgrep -x otad >/dev/null 2>&1; then
     exit 0
 fi
 # shellcheck disable=SC1090
