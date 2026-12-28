@@ -31,8 +31,18 @@ func registerOTACommands(h *host.Host) {
 	mygo.Bind(ota.New(manager))
 }
 
+// Defaults of the public MAR OTA service (superwork.madigi.com/MRA/ota/). The
+// app key only reads the catalog and posts telemetry; publishing packages
+// needs the separate admin key held by the service operator.
+const (
+	defaultOTAServerURL = "http://superwork.madigi.com/MRA/ota/index.php"
+	defaultOTAAppID     = "MAR"
+	defaultOTAApiKey    = "860aef00286a085b962dcd20e3988d0e"
+)
+
 // newOTAManager builds the OTA manager once the host has its paths. The
-// MAR_OTA_SERVER, MAR_OTA_APP_ID and MAR_OTA_API_KEY environment variables
+// defaults point at the public OTA service; the MAR_OTA_SERVER,
+// MAR_OTA_APP_ID and MAR_OTA_API_KEY environment variables override them and
 // seed settings.json on first run; afterwards the OTA panel owns them.
 func newOTAManager(h *host.Host) *client.Manager {
 	dir, err := mygo.App.Path(mygo.PathUserData)
@@ -41,6 +51,9 @@ func newOTAManager(h *host.Host) *client.Manager {
 	}
 	transport := netproxy.Transport().Clone()
 	settings := client.DefaultSettings()
+	settings.ServerURL = defaultOTAServerURL
+	settings.AppID = defaultOTAAppID
+	settings.APIKey = defaultOTAApiKey
 	if v := strings.TrimSpace(os.Getenv("MAR_OTA_SERVER")); v != "" {
 		settings.ServerURL = v
 	}

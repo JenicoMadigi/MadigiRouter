@@ -11,9 +11,9 @@
 | Latest update | 2026-12-26 |
 
 <!-- AUTO:OVERVIEW:START -->
-**Current version: v1.0.4** · Kernel: AstrLink 0.3.20 (e617773) · Latest release: 2026-12-28 · Official platform: Windows 10/11 x64
+**Current version: v1.0.5** · Kernel: AstrLink 0.3.20 (e617773) · Latest release: 2026-12-28 · Official platform: Windows 10/11 x64
 
-[![Version](https://img.shields.io/badge/version-v1.0.4-2F6BFF.svg)](docs/CHANGELOG.md) [![License](https://img.shields.io/badge/license-Apache--2.0%20%7C%20AGPL--3.0-F08C00.svg)](LICENSING.md) [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-05080F.svg)](#quick-start)
+[![Version](https://img.shields.io/badge/version-v1.0.5-2F6BFF.svg)](docs/CHANGELOG.md) [![License](https://img.shields.io/badge/license-Apache--2.0%20%7C%20AGPL--3.0-F08C00.svg)](LICENSING.md) [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-05080F.svg)](#quick-start)
 <!-- AUTO:OVERVIEW:END -->
 
 > This specification defines MAR's system boundaries, component responsibilities, interface contracts, data and privacy behaviors, performance and security requirements, and acceptance matrix. It is the common baseline for R&D, testing, release, and compliance review. See [Product Requirements Document (PRD)](PRD.md) for the requirement background and priority, and see [Architecture Design](ARCHITECTURE.md) for the implementation map.
@@ -111,7 +111,7 @@ MAR.exe (Desktop Host · MyGo)
 <!-- AUTO:STATS:START -->
 | Metric | Value |
 | --- | ---: |
-| Go source (non-test) | 233,649 lines |
+| Go source (non-test) | 233,662 lines |
 | TypeScript / TSX source (non-test) | 165,498 lines |
 | Rust model workers | 9,893 lines |
 | Go internal packages (`core/internal`) | 52 |

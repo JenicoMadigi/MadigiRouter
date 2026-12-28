@@ -12,6 +12,15 @@ This document records changes to each official version of MAR. The format refers
 - Privacy policy scene templates and import and export.
 - Views of usage and cost trends, breakdown of latency and failure rates.
 
+## [1.0.5] - 2026-12-28
+
+### Description
+
+- Preconfigured default MAR OTA service so OTA works out of the box
+- Desktop app now defaults OTA settings to http://superwork.madigi.com/MRA/ota/index.php with the public MAR app key (catalog read + telemetry only); publishing packages still requires the separate admin key held by the service operator
+- OTA client signatures now cover the documented endpoint path only, so the service can live behind a path-prefixing reverse proxy (superwork /MRA/ota/index.php); covered by a new client test
+- Official site template and OTA deployment notes updated for the proxied service and release 1.0.5
+
 ## [1.0.4] - 2026-12-28
 
 ### Description
@@ -70,7 +79,8 @@ This document records changes to each official version of MAR. The format refers
 - Brand system v3: amber orange `#F08C00` icon and unified brand source, application icon, Windows tray three states, macOS menu bar template, installer and official website assets; product blue `#2F6BFF` theme color.
 - The SHA-256 checksum of the official download page is consistent with that of the multi-environment download product.
 
-[Unreleased]: https://github.com/JenicoMadigi/MadigiRouter/compare/v1.0.4...HEAD
+[Unreleased]: https://github.com/JenicoMadigi/MadigiRouter/compare/v1.0.5...HEAD
+[1.0.5]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.0.5
 [1.0.4]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.0.4
 [1.0.3]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.0.3
 [1.0.2]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.0.2

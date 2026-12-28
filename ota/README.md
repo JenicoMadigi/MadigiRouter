@@ -176,6 +176,12 @@ come back through the proxy. Signatures cover the documented endpoint path,
 not the proxy prefix; `client.Client.endpointPath` strips the base path of
 `BaseURL` for absolute download URLs.
 
+The desktop app ships this URL as its default OTA service (`commands_ota.go`,
+`defaultOTAServerURL` / `defaultOTAAppID` / `defaultOTAApiKey`), so a fresh
+install checks the catalog without any setup. That app key only reads the
+catalog and posts telemetry; `MAR_OTA_ADMIN_KEY` on the server is a separate
+secret required to upload files or publish packages.
+
 ## Publishing a release
 
 ```powershell
