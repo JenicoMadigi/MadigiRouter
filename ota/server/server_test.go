@@ -487,4 +487,14 @@ func TestDisableSignatureAndAdminUI(t *testing.T) {
 	if health.StatusCode != http.StatusOK {
 		t.Fatalf("healthz: %d", health.StatusCode)
 	}
+	root, err := http.Get(e.base + "/")
+	if err != nil {
+		t.Fatalf("root: %v", err)
+	}
+	defer root.Body.Close()
+	rootBody, _ := io.ReadAll(root.Body)
+	if root.StatusCode != http.StatusOK || !strings.Contains(string(rootBody), `"service":"mar-ota"`) ||
+		!strings.Contains(string(rootBody), protocol.AppServicePrefix) {
+		t.Fatalf("root must describe the service: %d %s", root.StatusCode, rootBody)
+	}
 }

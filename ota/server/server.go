@@ -104,6 +104,8 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}()
 	p := r.URL.Path
 	switch {
+	case p == "/":
+		s.handleRoot(w, r)
 	case p == "/healthz":
 		s.handleHealth(w, r)
 	case p == "/admin" || p == "/admin/":
@@ -135,6 +137,28 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	default:
 		s.fail(w, r, protocol.CodeNotFound)
 	}
+}
+
+// handleRoot answers a browser opening the service base URL (the URL the
+// client stores as its server) with what this service is and where its
+// endpoints and upload console live, instead of a bare 404.
+func (s *Server) handleRoot(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		s.fail(w, r, protocol.CodeMethodNotAllowed)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	_ = json.NewEncoder(w).Encode(map[string]any{
+		"ok":       true,
+		"service":  "mar-ota",
+		"about":    "MAR OTA service: upload a package and its metadata JSON, clients read the catalog and update themselves.",
+		"appApi":   protocol.AppServicePrefix,
+		"adminApi": protocol.AdminServicePrefix,
+		"health":   "/healthz",
+		"console":  "/admin/",
+		"time":     s.now().UTC().Format(time.RFC3339),
+	})
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
