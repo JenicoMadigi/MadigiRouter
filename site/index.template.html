@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAR · Madigi Router - AstrLink — 迈迪杰本地 AI 隐私网关</title>
+<meta name="description" content="MAR（Madigi Router - AstrLink）是迈迪杰基于 AstrLink 开源内核打造的本地 AI 隐私网关：发送给模型之前先在本机识别并脱敏敏感信息，支持 OpenAI Responses / Chat Completions / Anthropic Messages / Gemini 四协议，内置约 35.7 MiB 的 Guard 本地隐私模型，支持占位符本地还原。全站分层次解析工作原理、前后端模块、隐私保护原理与部署结构。">
+<meta name="theme-color" content="#05080F">
+<script src="../assets/js/theme-toggle.js"></script>
+<link rel="stylesheet" href="../assets/css/global-topbar.css">
+<link rel="icon" type="image/png" href="assets/mra-favicon.png">
+<link rel="apple-touch-icon" href="assets/mra-apple-touch.png">
+<link rel="stylesheet" href="assets/mra.css">
+<script src="assets/mra.js" defer></script>
+</head>
+<body data-topbar-prefix="../" data-topbar-current="MAR">
+
+<!-- 超级工作台系统顶栏（固定面包屑：超级工作台 › MAR） -->
+<div id="madigi-topbar"></div>
+
+<header class="topbar" id="topbar">
+  <div class="wrap in">
+    <a class="brand" href="#top" aria-label="MAR 首页">
+      <img class="mark" src="assets/mra-logo-256.png" alt="MAR 图标" width="40" height="40">
+      <span class="brand-word">
+        <span class="brand-name">MAR</span>
+        <span class="brand-sub">Madigi Router - AstrLink</span>
+      </span>
+    </a>
+    <nav class="links" aria-label="章节导航">
+      <a href="#architecture">分层架构</a>
+      <a href="#lifecycle">请求生命周期</a>
+      <a href="#privacy">隐私保护原理</a>
+      <a href="#frontend-backend">前后端模块</a>
+      <a href="#runtime">运行与部署</a>
+      <a href="#brand">品牌资产</a>
+      <a href="#download">下载</a>
+      <a class="sib" href="../MadigiEngine/">引擎</a>
+      <a class="sib" href="../MadigiRouter/">Router</a>
+      <a class="sib" href="../MadigiAgent/">Agent</a>
+      <a class="cta" href="../">超级工作台</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ════════════ HERO ════════════ -->
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="kicker"><i></i>MADIGI 三剑侠 · MAR · LOCAL PRIVACY GATEWAY</span>
+      <h1>本地隐私网关<br><em>MAR</em></h1>
+      <p class="lead">敏感信息在离开这台电脑之前，就已被识别、按策略处理；模型只看见占位符，Agent 照常拿到还原后的真实结果。整条链路——网关、隐私检测、脱敏与还原——全部跑在本机回环 <b>127.0.0.1</b>。</p>
+      <div class="actions">
+        <a class="btn primary" href="#download"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg>下载 MAR.exe 安装包</a>
+        <a class="btn" href="#architecture">查看分层架构<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+      </div>
+      <div class="meta">版本 MAR 1.0.2 · Madigi Router - AstrLink · 内核 AstrLink 0.3.20 (e617773) · Windows 10/11 x64 · Guard 本地模型 ≈ 35.7 MiB</div>
+    </div>
+    <aside class="hero-card" aria-label="MAR 运行概要">
+      <img class="product" src="assets/mra-logo-256.png" alt="MAR 应用图标" width="98" height="98">
+      <h3>MAR</h3>
+      <div class="tag">Madigi Router - AstrLink</div>
+      <div class="rows">
+        <div class="row"><span>当前版本</span><span>MAR 1.0.2</span></div>
+        <div class="row"><span>内核版本</span><span>AstrLink 0.3.20 · e617773</span></div>
+        <div class="row"><span>默认监听</span><span>127.0.0.1:8317</span></div>
+        <div class="row"><span>入口协议</span><span>4 种</span></div>
+        <div class="row"><span>敏感实体</span><span>10 类 · Guard int8 37.1 MB</span></div>
+        <div class="row"><span>云端检测调用</span><span>0 次</span></div>
+        <div class="row"><span>安装包</span><span>{{INSTALLER_FILE}}</span></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ════════════ 数字带 ════════════ -->
+<section class="stats" aria-label="源码规模">
+  <div class="wrap">
+    <div class="stat reveal"><i></i><b><span data-count="499322">499,322</span></b><span>行核心源码（不含测试）</span></div>
+    <div class="stat reveal"><i></i><b><span data-count="269628">269,628</span></b><span>行测试代码 · 先测后发</span></div>
+    <div class="stat reveal"><i></i><b><span data-count="52">52</span></b><span>个 Go 内部包 · 单进程网关</span></div>
+    <div class="stat reveal"><i></i><b><span data-count="37.1" data-decimals="1">37.1</span><small style="font-size:14px"> MB</small></b><span>Guard int8 模型体积（含外部权重）</span></div>
+  </div>
+</section>
+
+<!-- ════════════ 分层架构 ════════════ -->
+<section class="block" id="architecture">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-kicker">01 · LAYERED ARCHITECTURE</span>
+      <h2>五层分层结构，<em>每一层只做一件事</em></h2>
+      <p>从 Agent 的一次请求进入本机端口，到上游模型返回流式响应，MAR 把整条链路拆成职责清晰的五层：桌面宿主 → 界面 → 网关核心 → 隐私与本地模型 → 上游协议适配。层与层之间通过明确的契约（<code>contracts/</code>）通信，任意一层可被独立测试与替换。</p>
+    </div>
+
+    <div class="stack">
+      <article class="layer l1 reveal">
+        <span class="tag">L1 · 宿主层</span>
+        <div>
+          <h3 class="name">桌面宿主 <small>apps/desktop · Go + MyGo 0.9.0</small></h3>
+          <p>管理窗口、托盘、单实例、开机自启与系统凭据；拉起并守护 <code>astrlink-core</code> 子进程，向界面提供本地 IPC 桥。托盘图标实时反映网关状态（运行 / 被 CLI 读取 / 停止）。</p>
+        </div>
+        <div class="mods"><span class="mod">commands_*.go</span><span class="mod">internal/ui</span><span class="mod">internal/host</span><span class="mod">internal/prefs</span><span class="mod">internal/updates</span><span class="mod">internal/agents</span></div>
+      </article>
+
+      <article class="layer l2 reveal">
+        <span class="tag">L2 · 界面层</span>
+        <div>
+          <h3 class="name">React 界面 <small>apps/desktop/src · React 19 + TypeScript 7</small></h3>
+          <p>254 个根级 TS/TSX 模块、230 个组件文件，三语 i18n（简体中文 / English / 日本語）。实时请求轨迹、供应商与额度、隐私策略编辑、试运行、用量图表全部在 WebView2 内渲染，不直连外网。</p>
+        </div>
+        <div class="mods"><span class="mod">components/</span><span class="mod">i18n/</span><span class="mod">hooks/</span><span class="mod">toys/</span><span class="mod">styles/globals.css</span><span class="mod">native-host/</span></div>
+      </article>
+
+      <article class="layer l3 reveal">
+        <span class="tag">L3 · 核心层</span>
+        <div>
+          <h3 class="name">网关核心 <small>core/internal · Go 1.27.5</small></h3>
+          <p>单进程完成：入口接入与访问令牌校验、模型重定向路由、隐私策略执行、协议转换与流式转发、失败重试与供应商切换、SQLite 调用记录与费用估算、控制面 API（OpenAPI 契约）与插件宿主。</p>
+        </div>
+        <div class="mods"><span class="mod">ingress 27.5k</span><span class="mod">controlapi 13.8k</span><span class="mod">pluginhost 11.2k</span><span class="mod">plugin 10.6k</span><span class="mod">privacy 7.3k</span><span class="mod">storage</span><span class="mod">transport</span></div>
+      </article>
+
+      <article class="layer l4 reveal">
+        <span class="tag">L4 · 隐私层</span>
+        <div>
+          <h3 class="name">隐私与本地模型 <small>privacy / privacymodel / privacyworker + Rust workers</small></h3>
+          <p>规则引擎与本地神经网络双通道检测：正则与结构校验负责密钥、卡号等强模式；Guard 模型（ONNX）负责人名、地址、日期等上下文实体。策略动作 <code>allow / warn / block / redact</code>，占位符可逆派生、跨轮保持，响应流式还原。</p>
+        </div>
+        <div class="mods"><span class="mod">privacy-worker (Rust)</span><span class="mod">privacymodel 8.1k</span><span class="mod">privacyworker</span><span class="mod">audit data key</span><span class="mod">ONNX Runtime</span></div>
+      </article>
+
+      <article class="layer l5 reveal">
+        <span class="tag">L5 · 上游层</span>
+        <div>
+          <h3 class="name">上游与协议适配 <small>providerapi · subscription · accountauth · transport</small></h3>
+          <p>把四种入口协议翻译成各上游能理解的格式：OpenAI 按量付费、Coding Plan、Codex / Claude / Grok 订阅、New API 等兼容网关。支持出站代理（环境 / 系统 / 直连）、DNS 与 TLS 直通，以及网络代理模式切换。</p>
+        </div>
+        <div class="mods"><span class="mod">providerapi</span><span class="mod">relaykitbridge</span><span class="mod">subscription</span><span class="mod">codingplan</span><span class="mod">accountauth</span><span class="mod">claudeofficial</span><span class="mod">networkproxy</span></div>
+      </article>
+    </div>
+
+    <div class="flow-note reveal">
+      <b>数据流向</b>
+      <span>Agent 客户端 → <code>127.0.0.1:8317</code>（ingress）→ 路由与鉴权 → <b>本机隐私检测与脱敏</b> → transport → 上游 API → 流式返回 → <b>本机占位符还原</b> → Agent。网关与检测常驻本机；请求只发送到你自己配置的上游。</span>
+    </div>
+
+    <div class="protocols">
+      <div class="proto reveal"><b>OpenAI Responses</b><code>POST /v1/responses</code></div>
+      <div class="proto reveal"><b>OpenAI Chat Completions</b><code>POST /v1/chat/completions</code></div>
+      <div class="proto reveal"><b>Anthropic Messages</b><code>POST /v1/messages</code></div>
+      <div class="proto reveal"><b>Gemini GenerateContent</b><code>POST /v1beta/models/{model}:generateContent</code></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ 请求生命周期 ════════════ -->
+<section class="block dark" id="lifecycle">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-kicker">02 · REQUEST LIFECYCLE</span>
+      <h2>一次请求的 <em>八个阶段</em></h2>
+      <p>从访问令牌校验到流式响应还原，每一步都发生在你的电脑上（第 6、7 步与上游之间只传输已脱敏内容）。</p>
+    </div>
+
+    <div class="steps">
+      <div class="step reveal"><h3>入口接入 · 鉴权</h3><p><code>ingress</code> 监听本机回环端口，识别协议，校验访问令牌；不同 Agent 可分配独立令牌，单独撤销。</p><span class="arrow"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span></div>
+      <div class="step reveal"><h3>路由解析</h3><p>应用模型重定向规则，按优先级选择同时支持目标模型与当前协议的提供商；同一会话优先复用上次的提供商。</p><span class="arrow"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span></div>
+      <div class="step reveal"><h3>本地隐私检测</h3><p>规则引擎 + Guard 模型（Rust worker / ONNX Runtime）输出实体类别、字符跨度与置信度。</p><span class="arrow"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span></div>
+      <div class="step reveal"><h3>策略决策</h3><p><code>allow</code> 放行 · <code>warn</code> 提醒 · <code>block</code> 拦截 · <code>redact</code> 脱敏；可按实体类型、白名单与命中阈值细分。</p></div>
+      <div class="step reveal"><h3>占位符派生</h3><p>对每个「类别 + 值」派生稳定占位符：同一值在同一会话（乃至重启后）映射到同一占位符，保住上游前缀缓存。</p><span class="arrow"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span></div>
+      <div class="step reveal"><h3>转发与协议转换</h3><p><code>transport.forwarder</code> 按上游能力做协议转换，支持 SSE、WebSocket、请求体上限与出站代理；失败自动重试并切换提供商。</p><span class="arrow"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span></div>
+      <div class="step reveal"><h3>响应还原</h3><p><code>RestorePlaceholders</code> 与 <code>CarryRestorer</code> 在流式分块之间保持不变，把模型返回的占位符恢复为原文；含引号/反斜杠等需 JSON 转义的值会跳过还原以保证报文合法。</p><span class="arrow"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span></div>
+      <div class="step reveal"><h3>记录与用量</h3><p>SQLite 写入请求记录、上游尝试与错误原因（<b>正文捕获默认关闭</b>）；按提供商、模型、访问令牌统计用量与估算费用。</p></div>
+    </div>
+
+    <div class="seq reveal" role="img" aria-label="MAR 请求时序图：Agent → MAR 网关 → Guard 隐私引擎 → 上游 API">
+      <svg viewBox="0 0 820 440" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6f9bff"/></marker>
+          <marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9b8cff"/></marker>
+          <linearGradient id="lg" x1="0" x2="1"><stop stop-color="#6f9bff"/><stop offset=".5" stop-color="#2f6bff"/><stop offset="1" stop-color="#9b6bff"/></linearGradient>
+        </defs>
+        <!-- participants -->
+        <g font-size="12.5" font-weight="700" fill="#eaf2ff" text-anchor="middle">
+          <rect x="20" y="14" width="150" height="38" rx="12" fill="#12244d" stroke="#2f6bff" stroke-opacity=".55"/><text x="95" y="38">Agent 客户端</text>
+          <rect x="222" y="14" width="160" height="38" rx="12" fill="#12244d" stroke="#2f6bff" stroke-opacity=".55"/><text x="302" y="38">MAR 网关 (ingress)</text>
+          <rect x="430" y="14" width="160" height="38" rx="12" fill="#1d1840" stroke="#9b6bff" stroke-opacity=".6"/><text x="510" y="38">本地隐私引擎</text>
+          <rect x="640" y="14" width="160" height="38" rx="12" fill="#12244d" stroke="#9b8cff" stroke-opacity=".6"/><text x="720" y="38">上游模型 API</text>
+        </g>
+        <!-- lifelines -->
+        <g stroke="#5b7ec2" stroke-opacity=".45" stroke-dasharray="4 6" stroke-width="1.3">
+          <line x1="95" y1="52" x2="95" y2="428"/><line x1="302" y1="52" x2="302" y2="428"/><line x1="510" y1="52" x2="510" y2="428"/><line x1="720" y1="52" x2="720" y2="428"/>
+        </g>
+        <g font-size="11.5" fill="#cfe0ff" text-anchor="middle">
+          <!-- 1 -->
+          <line x1="95" y1="86" x2="300" y2="86" stroke="#6f9bff" stroke-width="1.8" marker-end="url(#ar)"/>
+          <text x="198" y="79">① POST /v1/chat/completions · Bearer 令牌</text>
+          <!-- 2 self -->
+          <rect x="228" y="100" width="148" height="30" rx="8" fill="#0e2450" stroke="#2f6bff" stroke-opacity=".6"/>
+          <text x="302" y="119">② 鉴权 · 模型重定向 · 选提供商</text>
+          <!-- 3 -->
+          <line x1="302" y1="160" x2="508" y2="160" stroke="#6f9bff" stroke-width="1.8" marker-end="url(#ar)"/>
+          <text x="405" y="153">③ 请求正文（仅本机）</text>
+          <!-- 4 -->
+          <line x1="510" y1="196" x2="304" y2="196" stroke="#9b8cff" stroke-width="1.8" marker-end="url(#arg)"/>
+          <text x="408" y="189" fill="#c7c8ff">④ 10 类实体 · 跨度 · 置信度</text>
+          <!-- 5 self -->
+          <rect x="226" y="212" width="152" height="46" rx="8" fill="#0e2450" stroke="#2f6bff" stroke-opacity=".6"/>
+          <text x="302" y="231">⑤ 策略 allow/warn/block/redact</text>
+          <text x="302" y="248">占位符派生（HMAC 稳定映射）</text>
+          <!-- 6 -->
+          <line x1="302" y1="290" x2="718" y2="290" stroke="#6f9bff" stroke-width="1.8" marker-end="url(#ar)"/>
+          <text x="510" y="283">⑥ 已脱敏请求：上游只看到占位符</text>
+          <!-- 7 -->
+          <line x1="720" y1="326" x2="304" y2="326" stroke="#9b8cff" stroke-width="1.8" marker-end="url(#arg)"/>
+          <text x="512" y="319" fill="#c7c8ff">⑦ SSE 流式响应（含占位符）</text>
+          <!-- 8 -->
+          <line x1="302" y1="364" x2="97" y2="364" stroke="#6f9bff" stroke-width="1.8" marker-end="url(#ar)"/>
+          <text x="198" y="357">⑧ 本地还原占位符 → Agent 拿到原文</text>
+          <!-- 9 -->
+          <rect x="228" y="378" width="148" height="30" rx="8" fill="#0e2450" stroke="#2f6bff" stroke-opacity=".6"/>
+          <text x="302" y="397">⑨ SQLite 记录 · 用量 · 费用估算</text>
+        </g>
+        <rect x="22" y="420" width="776" height="2" rx="1" fill="url(#lg)" opacity=".7"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ 隐私保护原理 ════════════ -->
+<section class="block" id="privacy">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-kicker">03 · PRIVACY ENGINEERING</span>
+      <h2>隐私保护原理：<em>先脱敏，再出门</em></h2>
+      <p>AstrLink 首创的本地隐私网关模型在 MAR 中完整保留：检测在本机、决策在本机、占位符派生在本机、还原也在本机。上游模型永远拿不到原文，也拿不到任何可逆推的映射密钥。</p>
+    </div>
+
+    <div class="privacy-grid">
+      <div>
+        <div class="pillar-row">
+          <div class="pillar reveal">
+            <div class="ico"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+            <h3>① 本机检测 · 双通道</h3>
+            <p><b>规则通道</b>：<code>privacy/regex.go</code> 用正则 + 结构校验（Luhn、IP 段、URL 形态）识别强模式密钥、银行卡、邮箱等，无需模型。<br><b>模型通道</b>：Guard 在 Rust worker 中经 ONNX Runtime 推理，识别姓名、地址、日期等上下文实体。模型不可用时请求被拒绝，<b>绝不静默跳过检测</b>。</p>
+          </div>
+          <div class="pillar reveal">
+            <div class="ico"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+            <h3>② 按策略处理 · 四档动作</h3>
+            <p>检测结果进入策略引擎：<code>allow</code> 放行、<code>warn</code> 提醒、<code>block</code> 拦截、<code>redact</code> 脱敏。可按实体类别逐项设置、维护白名单（例如允许内部域名），并可先跑<b>试运行（dry-run）</b>查看命中效果再用于日常请求。</p>
+          </div>
+          <div class="pillar reveal">
+            <div class="ico"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/></svg></div>
+            <h3>③ 可逆占位符 · HMAC 稳定派生</h3>
+            <p>占位符后缀 = HMAC(密钥, 类别 + 原文)，而非随机数：同一值在多轮对话中始终映射为同一占位符，上游前缀缓存不会因脱敏而失效；用 HMAC 而非裸哈希，邮箱/手机号无法被枚举还原。密钥由设备<b>审计数据密钥</b>经 HKDF 派生，重启后在 stand-in ledger 中持久化，历史消息回传时仍能匹配与还原。</p>
+          </div>
+          <div class="pillar reveal">
+            <div class="ico"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-3M4 4v4h4M4 13a8 8 0 0 0 14 3M20 20v-4h-4"/></svg></div>
+            <h3>④ 按需还原 · 流式跨块</h3>
+            <p>上游响应中的占位符在返回 Agent 之前由 <code>RestorePlaceholders</code> 还原为原文；<code>CarryRestorer</code> 处理被 SSE 分块切开的占位符。涉及思考签名 / 加密续传数据时走专门保护路径；需要 JSON 转义的值宁可不还原也不破坏报文。</p>
+          </div>
+        </div>
+
+        <h3 class="kind-title reveal">脱敏 → 上游 → 还原（示意）</h3>
+        <div class="placeholder-demo reveal">
+          <div class="pd-card"><span class="lbl">AGENT 发出 · 原文（仅本机可见）</span>我的邮箱 zhang.san@example.com，<br>卡号 6222 0212 3456 7890，<br>服务器 10.24.8.16。</div>
+          <svg class="pd-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+          <div class="pd-card"><span class="lbl">上游看到的 · 已脱敏</span>我的邮箱 <span class="ph">&lt;EMAIL_a91f3c…&gt;</span>，<br>卡号 <span class="ph">&lt;PAYMENT_CARD_5e7b02…&gt;</span>，<br>服务器 <span class="ph">&lt;IP_ADDRESS_19be44…&gt;</span>。</div>
+        </div>
+        <div class="flow-note reveal" style="margin-top:14px">
+          <b>回到 Agent 时</b>
+          <span>网关在本地把 <code>&lt;EMAIL_…&gt;</code> 等占位符还原为 <b>zhang.san@example.com</b>、<b>6222 0212 3456 7890</b>、<b>10.24.8.16</b>——模型完成了任务，却从未见过这些真实值。文中占位符为示意，实际后缀由本机密钥派生。</span>
+        </div>
+      </div>
+
+      <aside>
+        <div class="model-card reveal">
+          <span class="badge">BUILT-IN LOCAL MODEL · GUARD 0.1.3</span>
+          <h3>AstrLink Guard</h3>
+          <p class="sub">迈迪杰内嵌的紧凑型中英文隐私模型 · 面向提示词与代码微调</p>
+          <div class="model-ring">
+            <div class="num">37.1<small>MB · INT8 · ≈ 35.7 MiB</small></div>
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <defs><linearGradient id="mra-ring-lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6f9bff"/><stop offset=".5" stop-color="#2f6bff"/><stop offset="1" stop-color="#7aa5ff"/></linearGradient></defs>
+              <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="10"/>
+              <circle cx="50" cy="50" r="40" fill="none" stroke="url(#mra-ring-lg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+              <text x="50" y="46" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">10</text>
+              <text x="50" y="62" text-anchor="middle" font-size="9" fill="#9b8cff">类实体</text>
+            </svg>
+          </div>
+          <ul class="spec-list">
+            <li><span>int8 权重</span><b>model_int8.onnx 331 KB + .onnx_data 37.12 MB</b></li>
+            <li><span>fp16 权重</span><b>model_fp16_static512.onnx 75.46 MB · 定长 1×512</b></li>
+            <li><span>分词器</span><b>tokenizer.json 1.5 MB · pad id = 1</b></li>
+            <li><span>模型仓库</span><b>QuantumNous/astrlink-guard · v0.1.3</b></li>
+            <li><span>执行引擎</span><b>privacy-worker (Rust) → ONNX Runtime 1.31.0 DirectML</b></li>
+            <li><span>置信度阈值</span><b>≥ 0.80（低于时桌面端告警）</b></li>
+            <li><span>安装方式</span><b>应用内按需下载 / 本地导入 .onnx 或目录并校验校验和</b></li>
+          </ul>
+          <div class="kinds" style="margin-top:16px">
+            <span class="kind"><i style="background:#6f9bff"></i>邮箱 <code>email</code></span>
+            <span class="kind"><i style="background:#2f6bff"></i>电话 <code>phone</code></span>
+            <span class="kind"><i style="background:#9b6bff"></i>账号 <code>account</code></span>
+            <span class="kind"><i style="background:#7aa5ff"></i>银行卡 <code>payment_card</code></span>
+            <span class="kind"><i style="background:#34d399"></i>IP 地址 <code>ip_address</code></span>
+            <span class="kind"><i style="background:#6f9bff"></i>链接 <code>url</code></span>
+            <span class="kind"><i style="background:#f87171"></i>通用密钥 <code>common_secret</code></span>
+            <span class="kind"><i style="background:#2f6bff"></i>地址 <code>private_address</code></span>
+            <span class="kind"><i style="background:#9b6bff"></i>日期 <code>private_date</code></span>
+            <span class="kind"><i style="background:#7aa5ff"></i>姓名 <code>private_person</code></span>
+          </div>
+        </div>
+        <div class="guard-notes">
+          <div class="flow-note reveal" style="margin-top:0"><b>零静默失败</b><span>模型加载或推理失败时请求直接拒绝并给出错误记录，不会“跳过检测继续发”。</span></div>
+          <div class="flow-note reveal" style="margin-top:0"><b>本地模型可管可控</b><span>下载可暂停续传；取消或删除会移除安装记录与权重；被策略选用的模型需先取消选用才能删除。</span></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ 前后端 ════════════ -->
+<section class="block" id="frontend-backend">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-kicker">04 · FRONTEND × BACKEND</span>
+      <h2>前后端分界：<em>界面只管呈现，核心只管执行</em></h2>
+      <p>前端（React / TypeScript）只通过桌面宿主的本地 IPC 与受控的管理接口（<code>contracts/control-api.openapi.yaml</code>）读写状态；真正的推理流量走 Go 网关。即使界面关闭，隐藏到托盘后网关仍在运行。</p>
+    </div>
+
+    <div class="side-cards">
+      <article class="side-card reveal">
+        <header>
+          <span class="role">BACKEND · core/ + apps/*-worker · GO 1.27.5 &amp; RUST</span>
+          <h3>后端 · 网关核心与本地模型</h3>
+          <p>单进程网关 <code>astrlink-core</code>（52 个内部包）+ 两个 Rust 模型 worker，负责鉴权、路由、隐私、协议转换、记录与用量。</p>
+        </header>
+        <div class="body">
+          <div class="stack-chips">
+            <span>Go 1.27.5</span><span>modernc.org/sqlite</span><span>SQLite 持久化</span><span>Rust 1.88+ · ort 2.0.0-rc.15</span><span>ONNX Runtime 1.31.0 (DirectML)</span><span>OpenAPI 控制契约</span><span>RelayKit 协议桥</span>
+          </div>
+          <div class="mini-stats">
+            <div><b>52</b><span>Go 内部包</span></div>
+            <div><b>341,294</b><span>行 core 源码</span></div>
+            <div><b>10,054</b><span>行 Rust worker</span></div>
+          </div>
+          <div class="mod-list" aria-label="后端主要包与代码行数">
+            <div class="mod-row"><span class="mn">ingress</span><div class="bar"><i style="width:100%"></i></div><span class="val">27,522 行</span></div>
+            <div class="mod-row"><span class="mn">controlapi</span><div class="bar"><i style="width:50.3%"></i></div><span class="val">13,838 行</span></div>
+            <div class="mod-row"><span class="mn">pluginhost</span><div class="bar"><i style="width:40.8%"></i></div><span class="val">11,221 行</span></div>
+            <div class="mod-row"><span class="mn">plugin</span><div class="bar"><i style="width:38.4%"></i></div><span class="val">10,576 行</span></div>
+            <div class="mod-row"><span class="mn">privacymodel</span><div class="bar"><i style="width:29.6%"></i></div><span class="val">8,142 行</span></div>
+            <div class="mod-row"><span class="mn">privacy</span><div class="bar"><i style="width:26.7%"></i></div><span class="val">7,345 行</span></div>
+            <div class="mod-row"><span class="mn">accountauth</span><div class="bar"><i style="width:17.2%"></i></div><span class="val">4,732 行</span></div>
+            <div class="mod-row"><span class="mn">acprelay</span><div class="bar"><i style="width:16.5%"></i></div><span class="val">4,552 行</span></div>
+          </div>
+          <table class="pkg-table" aria-label="后端核心包文件数">
+            <thead><tr><th>Go 包（core/internal）</th><th style="text-align:right">源文件</th><th style="text-align:right">行数</th></tr></thead>
+            <tbody>
+              <tr><td>ingress</td><td style="text-align:right">66</td><td>27,522</td></tr>
+              <tr><td>controlapi</td><td style="text-align:right">51</td><td>13,838</td></tr>
+              <tr><td>pluginhost</td><td style="text-align:right">30</td><td>11,221</td></tr>
+              <tr><td>plugin</td><td style="text-align:right">34</td><td>10,576</td></tr>
+              <tr><td>privacymodel</td><td style="text-align:right">19</td><td>8,142</td></tr>
+              <tr><td>privacy</td><td style="text-align:right">29</td><td>7,345</td></tr>
+              <tr><td>accountauth</td><td style="text-align:right">20</td><td>4,732</td></tr>
+              <tr><td>acprelay</td><td style="text-align:right">19</td><td>4,552</td></tr>
+              <tr><td>taskplugin</td><td style="text-align:right">13</td><td>4,237</td></tr>
+              <tr><td>plugininstall</td><td style="text-align:right">12</td><td>3,962</td></tr>
+              <tr><td>subscription</td><td style="text-align:right">18</td><td>3,806</td></tr>
+              <tr><td>claudeofficial</td><td style="text-align:right">6</td><td>2,678</td></tr>
+            </tbody>
+          </table>
+          <p class="mod-note">其余 40 个包覆盖：访问令牌 accesstoken、凭据保险箱 secretstore、自动模型/分类 autoclassifier、定价 pricing、系统提示 systemprompt、图片压缩 imagecompress、网络代理 networkproxy、插件构建/安装/统计 plugin*、ACP 中继 acprelay、Claude/Vertex 订阅授权等。</p>
+        </div>
+      </article>
+
+      <article class="side-card fe reveal">
+        <header>
+          <span class="role">FRONTEND · apps/desktop/src · REACT 19 + TYPESCRIPT 7</span>
+          <h3>前端 · 桌面界面</h3>
+          <p>React 19 单页应用，经 Rsbuild 构建，运行在 WebView2 里；所有原生能力通过 <code>native-host/</code> 的类型化桥接调用。</p>
+        </header>
+        <div class="body">
+          <div class="stack-chips">
+            <span>React 19.2.8</span><span>TypeScript 7.0.2</span><span>Rsbuild 2.1.7</span><span>Tailwind CSS 4.3</span><span>Radix UI</span><span>motion 13</span><span>Recharts 3.10</span><span>Shiki 4.4</span><span>i18next 26</span><span>mygo-runtime 0.9</span>
+          </div>
+          <div class="mini-stats">
+            <div><b>254</b><span>根级模块</span></div>
+            <div><b>135,774</b><span>行根级 TS/TSX</span></div>
+            <div><b>3</b><span>界面语言</span></div>
+          </div>
+          <div class="mod-list" aria-label="前端目录与代码行数">
+            <div class="mod-row"><span class="mn">components/</span><div class="bar"><i style="width:100%"></i></div><span class="val">24,362 行</span></div>
+            <div class="mod-row"><span class="mn">i18n/</span><div class="bar"><i style="width:83.3%"></i></div><span class="val">20,290 行</span></div>
+            <div class="mod-row"><span class="mn">toys/</span><div class="bar"><i style="width:35%"></i></div><span class="val">8,534 行</span></div>
+            <div class="mod-row"><span class="mn">live-crew-art/</span><div class="bar"><i style="width:16.1%"></i></div><span class="val">3,921 行</span></div>
+            <div class="mod-row"><span class="mn">styles/</span><div class="bar"><i style="width:5.4%"></i></div><span class="val">1,318 行</span></div>
+            <div class="mod-row"><span class="mn">lib/</span><div class="bar"><i style="width:3%"></i></div><span class="val">735 行</span></div>
+            <div class="mod-row"><span class="mn">native-host/</span><div class="bar"><i style="width:2.9%"></i></div><span class="val">711 行</span></div>
+          </div>
+          <p class="mod-note">界面模块对应：实时请求（请求轨迹 / 会话上下文 / 工具调用）、API 提供商与额度、访问令牌、模型路由与重定向、安全策略与试运行、隐私模型管理、定价与用量图表、插件市场、设置中心（托盘面板 / 外观 / 网络代理）。品牌替换只改动了主题色板、Logo 与文案，未改动任何功能模块。</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="protocols" style="margin-top:22px">
+      <div class="proto reveal"><b>contracts/</b><code>12,895 行 · 控制 API 与协议能力契约</code></div>
+      <div class="proto reveal"><b>convo/</b><code>5,847 行 · 会话与用户轮次识别库</code></div>
+      <div class="proto reveal"><b>privacy-worker / classifier-worker</b><code>8,476 + 2,007 行 · 两个 Rust 模型推理进程</code></div>
+      <div class="proto reveal"><b>agent-bundle/</b><code>535 行 · 调试技能 / ACP 委托 / 脱敏占位符技能</code></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ 运行与部署 ════════════ -->
+<section class="block" id="runtime">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-kicker">05 · RUNTIME &amp; DEPLOYMENT</span>
+      <h2>一次安装，<em>四个进程各司其职</em></h2>
+      <p>MAR.exe 是独立的 Windows 桌面应用（MyGo 打包，NSIS 安装器）。启动后由桌面宿主拉起 Go 核心，核心再按需拉起两个 Rust worker；模型权重按需下载或从本地导入。</p>
+    </div>
+
+    <div class="proc-grid">
+      <div class="proc-tree reveal">
+        <div class="proc-node"><img src="assets/mra-logo-64.png" alt="">MAR.exe · 桌面宿主 (MyGo)</div>
+        <div class="proc-child">
+          <div class="proc-item">astrlink-core.exe <span>Go 网关 · 127.0.0.1:8317</span></div>
+          <div class="proc-item">astrlink-privacy-worker.exe <span>Rust · Guard 推理</span></div>
+          <div class="proc-item">astrlink-classifier-worker.exe <span>Rust · 路由分类</span></div>
+          <div class="proc-item">astrlink-cli.exe <span>命令行 · 诊断</span></div>
+          <div class="proc-item">astrlink-mcp <span>MCP 请求诊断工具</span></div>
+          <div class="proc-item">WebView2 <span>React 界面渲染</span></div>
+        </div>
+      </div>
+
+      <div class="deploy-cards">
+        <div class="deploy-card reveal"><div class="n"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m8 10 3 2-3 2M13 14h3"/></svg></div><div><h4>Go 核心 · 单二进制</h4><p><code>go build -trimpath ./cmd/astrlink-core</code>，版本号经 <code>-ldflags -X buildinfo.Version</code> 注入；SQLite（纯 Go 驱动，免 CGO）落盘在数据目录。</p></div></div>
+        <div class="deploy-card reveal"><div class="n"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></div><div><h4>两个 Rust 模型 worker</h4><p>privacy-worker 12 个模块（decoder / engine / manifest / patterns / pplx / priority / sensitive / span_contract / unicode …），classifier-worker 9 个模块；Windows 走 ONNX Runtime 1.31.0 + DirectML，macOS 走 1.23.2 / Core ML。</p></div></div>
+        <div class="deploy-card reveal"><div class="n"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg></div><div><h4>运行库随安装包落地</h4><p>DirectML.dll（约 18.5 MB）与 ONNX Runtime 许可声明随包分发；VC++ x64 14.44.35211.0 在安装时检测并静默补齐；支持 <code>/S</code> 静默安装与 <code>/UPDATE</code> 自更新协议。</p></div></div>
+        <div class="deploy-card reveal"><div class="n"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1.2"/></svg></div><div><h4>数据与密钥留在本机</h4><p>数据目录保存 SQLite、配置、凭据表与本地密钥 <code>local.key</code>；订阅授权使用系统凭据存储；请求正文捕获默认关闭，可按需开启后单独清理。</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ 品牌 ════════════ -->
+<section class="block" id="brand">
+  <div class="wrap brand-grid">
+    <div class="brand-showcase reveal">
+      <div class="asset dark-cell"><img src="assets/mra-logo-512.png" alt="MAR 应用图标"><b>应用图标</b><span>MAR.exe · 1024 网格 · 圆角 224 · 单线 R 符号 + 星链四芒星</span></div>
+      <div class="asset dark-cell"><div class="tray"><img src="assets/mra-tray-ready.png" alt="托盘就绪"><img src="assets/mra-tray-watched.png" alt="托盘被读取"><img src="assets/mra-tray-idle.png" alt="托盘停止"></div><b>Windows 托盘三态</b><span>运行 · 被 CLI 读取 · 已停止</span></div>
+      <div class="asset"><div class="tray"><img src="assets/mra-tray-mac-ready.png" alt="macOS 菜单栏模板"></div><b>macOS 菜单栏</b><span>18pt 模板字形 · 自动适配深浅色</span></div>
+      <div class="asset"><img src="assets/mra-logo-256.png" alt="快捷方式图标"><b>快捷方式 / 安装器</b><span>MAR.lnk · Madigi Router - AstrLink</span></div>
+    </div>
+    <div>
+      <div class="sec-head reveal" style="margin-bottom:18px">
+        <span class="sec-kicker">06 · BRAND SYSTEM</span>
+        <h2>三剑侠同规，<em>R 字网关星链贯穿全端</em></h2>
+        <p>与 MadigiEngine / MadigiRouter / MadigiAgent 同一套品牌图标规范：扁平圆角方块、白色单线符号（线宽 120 · 圆头端点）、四色产品色区分。MAR 专属符号是「R 字右腿延伸为星链轨道，末端接一颗四芒星节点」——既沿用路由网关的 R 元素，又以琥珀橙与星链末端区别于 MadigiRouter 的「青色 R 右腿分叉」。同一份母版派生应用图标、快捷方式、安装包、Windows 托盘三态、通知大图标、macOS 菜单栏模板与网页 favicon，客户端与官网不再各维护一套。</p>
+      </div>
+      <ul class="brand-list reveal">
+        <li>单一来源：<code>MadigiSuite/v2/tools/gen_brand_icons.py</code> 生成 <code>madigi-mar.svg</code> / 1024 PNG / ICO；<code>sync-branding.mjs</code> 与 <code>render-mra-site-assets.mjs</code> 分发到客户端、托盘、安装包与官网。</li>
+        <li>形态规范：1024 网格 · 底座 12..1012 · 圆角 224 · 纯色 <code>#F08C00</code>（琥珀橙）· 白色 R 单线符号 + 星链四芒星；禁止渐变、阴影、发光、3D 与 emoji。</li>
+        <li>命名：显示名 MAR（Madigi Router - AstrLink），可执行文件 MAR.exe，标识符 <code>com.madigi.mra</code>，URL 协议 <code>mar://</code>。</li>
+        <li>界面主题：浅色 <code>--primary #2F6BFF</code>、深色 <code>--primary-fill #2F6BFF</code>、聚焦环 <code>#7AA5FF</code>；深空蓝底 <code>#05080F</code> 与三剑侠一致。</li>
+      </ul>
+      <div class="swatches reveal">
+        <span class="swatch"><i style="background:#05080F;border:1px solid rgba(148,178,255,.3)"></i>#05080F 深空蓝</span>
+        <span class="swatch"><i style="background:#2F6BFF"></i>#2F6BFF 产品蓝</span>
+        <span class="swatch"><i style="background:#6F9BFF"></i>#6F9BFF 长春花蓝</span>
+        <span class="swatch"><i style="background:#F08C00"></i>#F08C00 星链橙（图标底座）</span>
+        <span class="swatch"><i style="background:#FFFFFF"></i>#FFFFFF 字母白</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ 下载 ════════════ -->
+<section class="block dark download" id="download">
+  <div class="wrap">
+    <div class="dl-card reveal">
+      <div>
+        <span class="eyebrow"><i></i>DOWNLOAD · WINDOWS 10/11 x64</span>
+        <h2>拿到你的 <em>MAR.exe</em><br>Madigi Router - AstrLink</h2>
+        <p>一比一还原 AstrLink 的全部功能：本地隐私保护、订阅与 API 统一接入、模型路由与故障切换、四协议入口、调用记录与用量统计。品牌与配色改为迈迪杰 MAR 体系。</p>
+        <div class="dl-actions">
+          <a class="btn primary" id="dl-installer" href="downloads/mar-setup.exe" download><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg>下载 MAR 安装包</a>
+          <a class="btn" href="../MadigiRouter/">MadigiRouter 官网</a>
+        </div>
+      </div>
+      <div class="dl-meta" aria-label="安装包信息">
+        <div><span>安装包</span><b>{{INSTALLER_FILE}}</b></div>
+        <div><span>版本</span><b>MAR 1.0.2 · 内核 AstrLink 0.3.20 (e617773)</b></div>
+        <div><span>体积</span><b>{{INSTALLER_SIZE}}</b></div>
+        <div><span>主程序</span><b>MAR.exe · {{EXE_SIZE}}</b></div>
+        <div><span>SHA-256</span><b>{{INSTALLER_SHA256}}</b></div>
+        <div><span>系统要求</span><b>Windows 10/11 x64 · WebView2 · 约 400 MB 磁盘</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap">
+    <div><b>MAR · Madigi Router - AstrLink</b> — 迈迪杰 · 本地 AI 隐私网关</div>
+    <div>基于 <a href="https://github.com/Calcium-Ion/AstrLink" rel="noopener">AstrLink</a>（Apache-2.0；RelayKit 依赖 AGPL-3.0）· 品牌与界面属 Madigi · <a href="../">返回超级工作台</a></div>
+  </div>
+</footer>
+<script src="../assets/js/global-topbar.js"></script>
+<script src="../assets/js/topbar-init.js"></script>
+</body>
+</html>

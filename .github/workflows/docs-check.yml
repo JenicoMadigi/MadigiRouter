@@ -1,0 +1,35 @@
+name: Documentation sync
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "README.md"
+      - "README.en.md"
+      - "docs/**"
+      - "scripts/sync-docs.mjs"
+      - "apps/desktop/package.json"
+      - ".github/workflows/docs-check.yml"
+  pull_request:
+    paths:
+      - "README.md"
+      - "README.en.md"
+      - "docs/**"
+      - "scripts/sync-docs.mjs"
+      - "apps/desktop/package.json"
+      - ".github/workflows/docs-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync-check:
+    name: Verify README and product docs are in sync
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check documentation sync
+        run: node scripts/sync-docs.mjs --check

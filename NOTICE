@@ -1,0 +1,25 @@
+MAR — Madigi Router - AstrLink
+Copyright 2026 Madigi
+
+This repository is a modified version of AstrLink
+(https://github.com/Calcium-Ion/AstrLink), originally licensed under the
+Apache License 2.0 (see LICENSE). Modifications by Madigi since 2026-12-23
+include: rebranding to MAR (Madigi Router - AstrLink), theme palette, product
+icons, tray assets, installer branding, simplified/traditional Chinese and
+English product documentation, and automated documentation/release tooling.
+Functional privacy protection, provider access, routing and protocol conversion
+modules remain those of AstrLink 0.3.20 (commit e617773).
+
+MAR is an independent product and is not affiliated with or endorsed by the
+AstrLink upstream maintainers or RelayKit's authors.
+
+Third-party components retain their own copyright notices and licenses under
+LICENSES/ and in their source files. In particular, core links RelayKit
+(https://github.com/QuantumNous/new-api/tree/main/relaykit), licensed under the
+GNU Affero General Public License v3.0 (LICENSES/AGPL-3.0.txt). Core with
+RelayKit is a combined program; when conveying it, the combined program must be
+licensed as a whole under AGPL-3.0 with the corresponding source obligations.
+See LICENSING.md for details.
+
+Corresponding source for this version: https://github.com/JenicoMadigi/MadigiRouter
+Official downloads: https://v1.pc.madigi.com/MRA/

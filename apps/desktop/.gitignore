@@ -1,0 +1,7 @@
+dist/
+node_modules/
+
+# MyGo: the programs build-sidecar stages, and mygo build and dev output.
+resources/*-*/
+build/
+.mygo/
