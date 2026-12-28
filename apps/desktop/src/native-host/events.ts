@@ -4,6 +4,7 @@ import { events } from "../mygo";
 // The events the Go host emits, under the names the frontend listens to.
 export const eventTable = {
   "app-update-status": events.appUpdateStatus,
+  "ota-status": events.otaStatus,
   "privacy-model-update": events.privacyModelUpdate,
   "provider-import": events.providerImport,
   "tray:navigate": events.trayNavigate,

@@ -26,9 +26,9 @@ type miniMaxConfig struct{}
 // miniMaxRoutes are each protocol's provider key, the name MiniMax Code
 // shows, and `api`.
 var miniMaxRoutes = []struct{ protocol, id, name, api string }{
-	{"openai.chat", "local-chat", "AstrLink", "openai-completions"},
-	{"openai.responses", "local-responses", "AstrLink Responses", "openai-responses"},
-	{"anthropic.messages", "local-anthropic", "AstrLink Anthropic", "anthropic-messages"},
+	{"openai.chat", "local-chat", "MadigiRouter", "openai-completions"},
+	{"openai.responses", "local-responses", "MadigiRouter Responses", "openai-responses"},
+	{"anthropic.messages", "local-anthropic", "MadigiRouter Anthropic", "anthropic-messages"},
 }
 
 const (

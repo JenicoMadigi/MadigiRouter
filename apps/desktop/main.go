@@ -28,6 +28,7 @@ func main() {
 	registerClientCommands(h, &catalog)
 	registerAgentCommands(h)
 	registerReleaseCommands(h)
+	registerOTACommands(h)
 	// The web view starts with the app; its signal handlers must not
 	// overflow goroutine stacks.
 	mygo.App.WhenReady(func() { sigstack.Keep(context.Background()) })

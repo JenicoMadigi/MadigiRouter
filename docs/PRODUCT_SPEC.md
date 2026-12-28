@@ -11,9 +11,9 @@
 | Latest update | 2026-12-26 |
 
 <!-- AUTO:OVERVIEW:START -->
-**Current version: v1.0.3** · Kernel: AstrLink 0.3.20 (e617773) · Latest release: 2026-12-28 · Official platform: Windows 10/11 x64
+**Current version: v1.0.4** · Kernel: AstrLink 0.3.20 (e617773) · Latest release: 2026-12-28 · Official platform: Windows 10/11 x64
 
-[![Version](https://img.shields.io/badge/version-v1.0.3-2F6BFF.svg)](docs/CHANGELOG.md) [![License](https://img.shields.io/badge/license-Apache--2.0%20%7C%20AGPL--3.0-F08C00.svg)](LICENSING.md) [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-05080F.svg)](#quick-start)
+[![Version](https://img.shields.io/badge/version-v1.0.4-2F6BFF.svg)](docs/CHANGELOG.md) [![License](https://img.shields.io/badge/license-Apache--2.0%20%7C%20AGPL--3.0-F08C00.svg)](LICENSING.md) [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-05080F.svg)](#quick-start)
 <!-- AUTO:OVERVIEW:END -->
 
 > This specification defines MAR's system boundaries, component responsibilities, interface contracts, data and privacy behaviors, performance and security requirements, and acceptance matrix. It is the common baseline for R&D, testing, release, and compliance review. See [Product Requirements Document (PRD)](PRD.md) for the requirement background and priority, and see [Architecture Design](ARCHITECTURE.md) for the implementation map.
@@ -111,12 +111,12 @@ MAR.exe (Desktop Host · MyGo)
 <!-- AUTO:STATS:START -->
 | Metric | Value |
 | --- | ---: |
-| Go source (non-test) | 233,504 lines |
-| TypeScript / TSX source (non-test) | 164,471 lines |
+| Go source (non-test) | 233,649 lines |
+| TypeScript / TSX source (non-test) | 165,498 lines |
 | Rust model workers | 9,893 lines |
 | Go internal packages (`core/internal`) | 52 |
-| Automated test code (Go / TS / TSX) | 267,057 lines |
-| Markdown documents | 40 |
+| Automated test code (Go / TS / TSX) | 267,386 lines |
+| Markdown documents | 41 |
 
 _Statistics are computed from the current source tree by `scripts/sync-docs.mjs` on every release._
 <!-- AUTO:STATS:END -->
@@ -153,6 +153,7 @@ _Statistics are computed from the current source tree by `scripts/sync-docs.mjs`
 | HOST-08 | Supports update checks, update prompts and override upgrades; upgrades retain user data and configurations |
 | HOST-09 | The installer is NSIS: supports `/S` silent installation and `/UPDATE` self-update protocol; detects and silently completes the VC++ x64 runtime library; distributes DirectML.dll (about 18.5 MB) and ONNX Runtime license statement with the package |
 | HOST-10 | Network: The system proxy is enabled by default, supports manual HTTP/HTTPS and SOCKS5, and does not support PAC/WPAD automatic proxy scripts; after modifying the port or proxy, you need to restart the gateway to take effect |
+| HOST-11 | Standalone OTA module (`ota/` Go module): follows the computer-manager OTA API (catalog JSON, verified download, documented `installationMethod`, `upgrade/app` report, heartbeat); keeps its own settings/state/downloads under `<userData>/ota` so AstrLink core changes do not touch it |
 
 ### 4.2 Interface layer (`apps/desktop/src`, L2)
 
@@ -418,11 +419,20 @@ Rules can be configured one by one by entity category, whitelists can be maintai
 | SQLite database, configuration, credential table, local key `local.key` | User data directory (managed by desktop host) |
 | Guard model weight | Model directory under user data directory (in-app download or local import) |
 | System-level credentials such as subscription authorization | Windows system credential storage |
+| OTA settings, state and verified downloads | `<userData>/ota/` (`settings.json`, `state.json`, `downloads/`, `staging/`, `logs/`) |
 
 ### Compatible with version 10.3
 
 - Application upgrades must preserve user data, configurations, tokens, and credentials; database migrations are managed by the core migration checklist (see `AGENTS.md` database migration rules).
 - The published migration version cannot be modified, only subsequent versions can be added.
+
+### 10.4 Standalone OTA module
+
+- `ota/protocol`, `ota/client`, `ota/server`, `ota/cmd/otad` and `ota/cmd/mar-ota` form a separate Go module with no dependency on the AstrLink core; the desktop host only builds the manager (`commands_ota.go`) and binds it as `OTA`.
+- The service implements the documented app-service (`/manager-app-service`: `system/time`, `config/app`, `catalog/driver`, `upgrade/app`, `upgrade/driver`, `device/heartbeat`, `feedback/record`, `oss/presignedUploadUrl`, `agent/oss/download/**`) and admin-service (`/manager-admin-service`: `oss/presignedUploadUrl`, `version/driver/upload`, `PUT /presignedUploadUrl`) endpoints with the documented envelope, business codes, `Accept-Language` messages and common headers (including `X-Api-Signature`).
+- Releases are published by uploading the package file (presigned `PUT`) and a metadata JSON (`version/driver/upload`) through `mar-ota publish` or the `/admin/` upload console; clients parse the catalog JSON, download with resume, verify `fileSize` and `checksum` (SHA-256), install by `installationMethod` (`powershell`, `exe`, `msi`, `bat`, `inf`, `manual`) and report the result through `upgrade/app`, retrying a queued report until delivered.
+- MAR application packages use `packageType: "app"`, `driverGroupId: "software-components"`, `driverVersion` = application version, and `*` as the wildcard for manufacturer/model/SKU/board in the catalog filter.
+- The OTA panel in About (`src/ota/OtaPanel.tsx`) shows phase, offered version, verified progress, installer confirmation, the last report and the service settings; the API key is masked in every snapshot.
 
 ---
 

@@ -16,6 +16,8 @@ import (
 var (
 	// AppUpdateStatus carries the update snapshot to the main window.
 	AppUpdateStatus = mygo.NewEvent[any]("app-update-status")
+	// OtaStatus carries the standalone OTA snapshot to the main window.
+	OtaStatus = mygo.NewEvent[any]("ota-status")
 	// PrivacyModelUpdate tells the main window of a new privacy model release.
 	PrivacyModelUpdate = mygo.NewEvent[any]("privacy-model-update")
 	// ProviderImport tells the main window an astrlink:// import is pending.

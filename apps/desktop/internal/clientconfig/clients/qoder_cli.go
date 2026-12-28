@@ -27,9 +27,9 @@ type qoderSettings struct{}
 // qoderRoutes are each protocol's provider id, the name Qoder shows,
 // `protocol`, and `authType`.
 var qoderRoutes = []struct{ protocol, id, name, kind, auth string }{
-	{"openai.chat", "local-chat", "AstrLink", "openai", "bearer"},
-	{"openai.responses", "local-responses", "AstrLink Responses", "openai-responses", "bearer"},
-	{"anthropic.messages", "local-anthropic", "AstrLink Anthropic", "anthropic", "api-key"},
+	{"openai.chat", "local-chat", "MadigiRouter", "openai", "bearer"},
+	{"openai.responses", "local-responses", "MadigiRouter Responses", "openai-responses", "bearer"},
+	{"anthropic.messages", "local-anthropic", "MadigiRouter Anthropic", "anthropic", "api-key"},
 }
 
 const (

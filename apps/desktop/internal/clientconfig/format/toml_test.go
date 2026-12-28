@@ -35,7 +35,7 @@ func writeCodex(t *testing.T, doc *TOMLDocument) {
 	doc.Set("model", "gpt-route")
 	provider := codexProvider(t, doc)
 	for _, kv := range [][2]string{
-		{"name", "AstrLink"},
+		{"name", "MadigiRouter"},
 		{"base_url", "http://127.0.0.1:18317/v1"},
 		{"wire_api", "responses"},
 		{"experimental_bearer_token", testToken},
@@ -84,7 +84,7 @@ func TestTOMLCodexKeepsCommentsAndOtherTables(t *testing.T) {
 	existing := "# user settings\nmodel = \"gpt-5\" # mine\napproval_policy = \"never\"\n\n[profiles.fast]\nmodel = \"o3\"\n\n[model_providers.other]\nname = \"Other\"\n"
 	doc := parseTOML(t, existing)
 	writeCodex(t, doc)
-	want := "# user settings\nmodel = \"gpt-route\" # mine\napproval_policy = \"never\"\nmodel_provider = \"astrlink\"\n\n[profiles.fast]\nmodel = \"o3\"\n\n[model_providers.other]\nname = \"Other\"\n\n[model_providers.astrlink]\nname = \"AstrLink\"\nbase_url = \"http://127.0.0.1:18317/v1\"\nwire_api = \"responses\"\nexperimental_bearer_token = \"" + testToken + "\"\nhttp_headers = { x-openai-actor-authorization = \"codex-imagegen\" }\n"
+	want := "# user settings\nmodel = \"gpt-route\" # mine\napproval_policy = \"never\"\nmodel_provider = \"astrlink\"\n\n[profiles.fast]\nmodel = \"o3\"\n\n[model_providers.other]\nname = \"Other\"\n\n[model_providers.astrlink]\nname = \"MadigiRouter\"\nbase_url = \"http://127.0.0.1:18317/v1\"\nwire_api = \"responses\"\nexperimental_bearer_token = \"" + testToken + "\"\nhttp_headers = { x-openai-actor-authorization = \"codex-imagegen\" }\n"
 	written := doc.Render()
 	if written != want {
 		t.Fatalf("written:\n%q\nwant:\n%q", written, want)
@@ -99,7 +99,7 @@ func TestTOMLCodexKeepsCommentsAndOtherTables(t *testing.T) {
 func TestTOMLCodexNewFile(t *testing.T) {
 	doc := parseTOML(t, "")
 	writeCodex(t, doc)
-	want := "model_provider = \"astrlink\"\nmodel = \"gpt-route\"\n\n[model_providers.astrlink]\nname = \"AstrLink\"\nbase_url = \"http://127.0.0.1:18317/v1\"\nwire_api = \"responses\"\nexperimental_bearer_token = \"" + testToken + "\"\nhttp_headers = { x-openai-actor-authorization = \"codex-imagegen\" }\n"
+	want := "model_provider = \"astrlink\"\nmodel = \"gpt-route\"\n\n[model_providers.astrlink]\nname = \"MadigiRouter\"\nbase_url = \"http://127.0.0.1:18317/v1\"\nwire_api = \"responses\"\nexperimental_bearer_token = \"" + testToken + "\"\nhttp_headers = { x-openai-actor-authorization = \"codex-imagegen\" }\n"
 	written := doc.Render()
 	if written != want {
 		t.Fatalf("written:\n%q\nwant:\n%q", written, want)

@@ -12,6 +12,16 @@ This document records changes to each official version of MAR. The format refers
 - Privacy policy scene templates and import and export.
 - Views of usage and cost trends, breakdown of latency and failure rates.
 
+## [1.0.4] - 2026-12-28
+
+### Description
+
+- Standalone OTA module for MAR (ota/ Go module, independent of the AstrLink core)
+- Documented computer-manager OTA API: app-service catalog/config/time/heartbeat/feedback/upgrade reports, admin presigned upload and package metadata JSON, response envelope, business codes and signed common headers
+- OTA client: catalog check, resumable verified download, documented installation methods, upgrade report with persistent retry, heartbeat and scheduler; settings and state under <userData>/ota
+- otad service with /admin/ upload console and mar-ota publish CLI; About page OTA panel in English, Simplified Chinese and Japanese
+- Website template and OTA module documentation updated; OTA service deployable behind a path prefix of the official site
+
 ## [1.0.3] - 2026-12-28
 
 ### Publish products
@@ -60,7 +70,8 @@ This document records changes to each official version of MAR. The format refers
 - Brand system v3: amber orange `#F08C00` icon and unified brand source, application icon, Windows tray three states, macOS menu bar template, installer and official website assets; product blue `#2F6BFF` theme color.
 - The SHA-256 checksum of the official download page is consistent with that of the multi-environment download product.
 
-[Unreleased]: https://github.com/JenicoMadigi/MadigiRouter/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/JenicoMadigi/MadigiRouter/compare/v1.0.4...HEAD
+[1.0.4]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.0.4
 [1.0.3]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.0.3
 [1.0.2]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.0.2
 [1.0.1]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.0.1

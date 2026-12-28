@@ -108,7 +108,7 @@ func (kiloCode) DesiredKeys(connection *cc.Connection, details cc.Catalog) []cc.
 	}
 	for _, kv := range [][2]string{
 		{"npm", "@ai-sdk/openai-compatible"},
-		{"name", "AstrLink"},
+		{"name", "MadigiRouter"},
 		{"options.baseURL", KiloCode.BaseURL(connection.Origin)},
 		{"options.apiKey", connection.Token},
 	} {

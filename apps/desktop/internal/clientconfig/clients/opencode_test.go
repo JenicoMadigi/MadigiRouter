@@ -21,7 +21,7 @@ func TestOpenCodeGetsAProviderWithEveryListedModel(t *testing.T) {
 		"model": "astrlink/oc-route",
 		"provider": {"astrlink": {
 			"npm": "@ai-sdk/openai-compatible",
-			"name": "AstrLink",
+			"name": "MadigiRouter",
 			"options": {"baseURL": "http://127.0.0.1:18317/v1", "apiKey": "` + token + `"},
 			"models": {
 				"oc-route": {"name": "oc-route", "limit": {"context": 400000, "output": 64000}},

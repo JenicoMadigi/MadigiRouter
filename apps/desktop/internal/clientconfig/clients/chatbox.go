@@ -34,9 +34,9 @@ type chatboxConfig struct{}
 // chatboxRoutes are each protocol's provider id, the name Chatbox shows,
 // and `type`.
 var chatboxRoutes = []struct{ protocol, id, name, kind string }{
-	{"openai.chat", "local-chat", "AstrLink", "openai"},
-	{"openai.responses", "local-responses", "AstrLink Responses", "openai-responses"},
-	{"anthropic.messages", "local-anthropic", "AstrLink Anthropic", "claude"},
+	{"openai.chat", "local-chat", "MadigiRouter", "openai"},
+	{"openai.responses", "local-responses", "MadigiRouter Responses", "openai-responses"},
+	{"anthropic.messages", "local-anthropic", "MadigiRouter Anthropic", "claude"},
 }
 
 const (

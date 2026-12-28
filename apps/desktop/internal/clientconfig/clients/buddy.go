@@ -19,9 +19,12 @@ import (
 const (
 	// buddyVendor is the group the entries show under in the clients'
 	// model pickers. Never part of a model request.
-	buddyVendor  = "AstrLink"
-	buddyEntries = "models"
-	buddyAllowed = "availableModels"
+	buddyVendor = "MadigiRouter"
+	// buddyLegacyVendor matches pre-rename entries so a rewrite replaces
+	// them instead of leaving duplicates.
+	buddyLegacyVendor = "AstrLink"
+	buddyEntries      = "models"
+	buddyAllowed      = "availableModels"
 )
 
 // buddyEfforts are the reasoning efforts an entry may list, in the
@@ -160,7 +163,7 @@ func buddyCurrentModels(config *cc.Config, file int) cc.CurrentModels {
 	var ids []string
 	for _, item := range list {
 		entry, _ := item.(map[string]any)
-		if vendor, _ := entry["vendor"].(string); vendor != buddyVendor {
+		if vendor, _ := entry["vendor"].(string); vendor != buddyVendor && vendor != buddyLegacyVendor {
 			continue
 		}
 		if id, ok := entry["id"].(string); ok {

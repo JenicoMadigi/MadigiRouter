@@ -30,7 +30,10 @@ type vscodeLanguageModels struct{}
 const (
 	// vscodeGroupKey is AstrLink's group, without the `settings` VS Code
 	// keeps in it.
-	vscodeGroupKey = "AstrLink"
+	vscodeGroupKey = "MadigiRouter"
+	// vscodeLegacyGroupKey matches pre-rename groups so a rewrite replaces
+	// them instead of leaving duplicates.
+	vscodeLegacyGroupKey = "AstrLink"
 	vscodeVendor   = "customendpoint"
 	// VS Code's own defaults for a model of unknown size.
 	vscodeDefaultInput  = 128_000
@@ -40,7 +43,7 @@ const (
 func vscodeOurs(group any) bool {
 	vendor, _ := field(group, "vendor")
 	name, _ := field(group, "name")
-	return vendor == vscodeVendor && name == vscodeGroupKey
+	return vendor == vscodeVendor && (name == vscodeGroupKey || name == vscodeLegacyGroupKey)
 }
 
 func vscodeRank(name string) int {

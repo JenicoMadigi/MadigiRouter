@@ -33,12 +33,12 @@ func TestQoderCLIWritesAProviderPerProtocolAndTheStartupModel(t *testing.T) {
 	want := `{
 	  "providers": {
 	    "local-chat": {
-	      "type": "openai-compatible", "displayName": "AstrLink", "protocol": "openai",
+	      "type": "openai-compatible", "displayName": "MadigiRouter", "protocol": "openai",
 	      "authType": "bearer", "baseUrl": "` + origin + `/v1", "apiKey": "` + token + `",
 	      "model": "deepseek-v4",
 	      "models": [{"model": "deepseek-v4", "capabilities": {"tools": true}}]},
 	    "local-anthropic": {
-	      "type": "openai-compatible", "displayName": "AstrLink Anthropic", "protocol": "anthropic",
+	      "type": "openai-compatible", "displayName": "MadigiRouter Anthropic", "protocol": "anthropic",
 	      "authType": "api-key", "baseUrl": "` + origin + `/v1", "apiKey": "` + token + `",
 	      "model": "claude-sonnet-5",
 	      "models": [{

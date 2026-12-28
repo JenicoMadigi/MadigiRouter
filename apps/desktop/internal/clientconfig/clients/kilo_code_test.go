@@ -37,7 +37,7 @@ func TestKiloWritesOneProviderWithEachModelsSDK(t *testing.T) {
 		"model":   "local-gateway/gpt-5.5",
 		"provider": map[string]any{"local-gateway": map[string]any{
 			"npm":     "@ai-sdk/openai-compatible",
-			"name":    "AstrLink",
+			"name":    "MadigiRouter",
 			"options": map[string]any{"baseURL": origin + "/v1", "apiKey": token},
 			"models": map[string]any{
 				"claude-sonnet-5": map[string]any{"name": "claude-sonnet-5", "provider": map[string]any{"npm": "@ai-sdk/anthropic"}},

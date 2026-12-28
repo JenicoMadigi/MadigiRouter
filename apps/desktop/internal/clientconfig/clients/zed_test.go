@@ -45,14 +45,14 @@ func TestZedWritesAProviderPerKindAndAsksForAPastePerAddress(t *testing.T) {
 	}
 	want := map[string]any{
 		"language_models": map[string]any{
-			"openai_compatible": map[string]any{"AstrLink": map[string]any{
+			"openai_compatible": map[string]any{"MadigiRouter": map[string]any{
 				"api_url": origin + "/v1",
 				"available_models": []any{
 					map[string]any{"name": "gpt-5.5", "max_tokens": number(400_000), "max_output_tokens": number(128_000), "capabilities": capabilities(false)},
 					map[string]any{"name": "deepseek-v4", "max_tokens": number(128_000), "capabilities": capabilities(true)},
 				},
 			}},
-			"anthropic_compatible": map[string]any{"AstrLink Anthropic": map[string]any{
+			"anthropic_compatible": map[string]any{"MadigiRouter Anthropic": map[string]any{
 				"api_url": origin,
 				"available_models": []any{
 					map[string]any{"name": "claude-sonnet-5", "max_tokens": number(200_000), "max_output_tokens": number(32_000),
@@ -60,7 +60,7 @@ func TestZedWritesAProviderPerKindAndAsksForAPastePerAddress(t *testing.T) {
 				},
 			}},
 		},
-		"agent": map[string]any{"default_model": map[string]any{"provider": "AstrLink", "model": "gpt-5.5"}},
+		"agent": map[string]any{"default_model": map[string]any{"provider": "MadigiRouter", "model": "gpt-5.5"}},
 	}
 	if got := zedFileValue(t, home); !reflect.DeepEqual(got, want) {
 		t.Fatalf("%v", got)
@@ -69,7 +69,7 @@ func TestZedWritesAProviderPerKindAndAsksForAPastePerAddress(t *testing.T) {
 	if status.State != cc.Configured || *status.Models.Model != "gpt-5.5" || status.PasteSinceUnix == nil {
 		t.Fatalf("%+v", status)
 	}
-	sameStrings(t, status.PasteInto, "AstrLink", "AstrLink Anthropic")
+	sameStrings(t, status.PasteInto, "MadigiRouter", "MadigiRouter Anthropic")
 	since := *status.PasteSinceUnix
 
 	// Another model keeps the pasted token; another port does not.
@@ -93,8 +93,8 @@ func TestZedWritesAProviderPerKindAndAsksForAPastePerAddress(t *testing.T) {
 	}
 	syncAt(t, home, "http://127.0.0.1:9000/")
 	synced := zedFileValue(t, home)
-	if at(synced, "language_models", "openai_compatible", "AstrLink", "api_url") != "http://127.0.0.1:9000/v1" ||
-		at(synced, "language_models", "anthropic_compatible", "AstrLink Anthropic", "api_url") != "http://127.0.0.1:9000" {
+	if at(synced, "language_models", "openai_compatible", "MadigiRouter", "api_url") != "http://127.0.0.1:9000/v1" ||
+		at(synced, "language_models", "anthropic_compatible", "MadigiRouter Anthropic", "api_url") != "http://127.0.0.1:9000" {
 		t.Fatalf("%v", synced)
 	}
 	status = statusOf(t, home, Zed, "http://127.0.0.1:9000")
@@ -121,12 +121,12 @@ func TestZedLeavesZedsProvidersAndPutsTheModelBack(t *testing.T) {
 	sameStrings(t, askedKeys(asked), "agent.default_model")
 	writeAt(t, home, Zed, chosen, true)
 	written := zedFileValue(t, home)
-	if at(written, "language_models", "openai", "api_url") != "https://api.openai.com/v1" || at(written, "agent", "default_model", "provider") != "AstrLink" {
+	if at(written, "language_models", "openai", "api_url") != "https://api.openai.com/v1" || at(written, "agent", "default_model", "provider") != "MadigiRouter" {
 		t.Fatalf("%v", written)
 	}
 	status := statusOf(t, home, Zed, origin)
 	sameStrings(t, status.Notes, "overridden")
-	sameStrings(t, status.PasteInto, "AstrLink")
+	sameStrings(t, status.PasteInto, "MadigiRouter")
 
 	removeAt(t, home, Zed)
 	restored, _ := readFile(t, zedFile(home))
@@ -163,8 +163,8 @@ func TestZedDerivesImagesFromModelInput(t *testing.T) {
 	written := zedFileValue(t, home)
 	gotImages := map[string]any{}
 	for _, provider := range []struct{ kind, id string }{
-		{"anthropic_compatible", "AstrLink Anthropic"},
-		{"openai_compatible", "AstrLink"},
+		{"anthropic_compatible", "MadigiRouter Anthropic"},
+		{"openai_compatible", "MadigiRouter"},
 	} {
 		entries := at(written, "language_models", provider.kind, provider.id, "available_models").([]any)
 		for _, item := range entries {

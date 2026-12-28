@@ -39,14 +39,14 @@ func TestGooseWritesAProviderPerEngineAndTheActiveOne(t *testing.T) {
 	if asked := writePlace(t, home, place(Goose), chosen, details, false); asked != nil {
 		t.Fatalf("%+v", asked)
 	}
-	openai := gooseShared("local_gateway", "openai", "AstrLink", origin+"/v1", []any{
+	openai := gooseShared("local_gateway", "openai", "MadigiRouter", origin+"/v1", []any{
 		map[string]any{"name": "gpt-5.5", "context_limit": number(400_000), "reasoning": true},
 		map[string]any{"name": "deepseek-v4", "context_limit": number(128_000)},
 	})
 	if got := gooseProviderValue(t, home, "local_gateway"); !reflect.DeepEqual(got, any(openai)) {
 		t.Fatalf("%v", got)
 	}
-	anthropic := gooseShared("local_gateway_anthropic", "anthropic", "AstrLink Anthropic", origin, []any{
+	anthropic := gooseShared("local_gateway_anthropic", "anthropic", "MadigiRouter Anthropic", origin, []any{
 		map[string]any{"name": "claude-sonnet-5", "context_limit": number(128_000)},
 	})
 	if got := gooseProviderValue(t, home, "local_gateway_anthropic"); !reflect.DeepEqual(got, any(anthropic)) {
@@ -60,7 +60,7 @@ func TestGooseWritesAProviderPerEngineAndTheActiveOne(t *testing.T) {
 	if status.State != cc.Configured || *status.Models.Model != "claude-sonnet-5" || status.PasteSinceUnix == nil {
 		t.Fatalf("%+v", status)
 	}
-	sameStrings(t, status.PasteInto, "AstrLink")
+	sameStrings(t, status.PasteInto, "MadigiRouter")
 	since := *status.PasteSinceUnix
 
 	// The keychain entry does not name the port.

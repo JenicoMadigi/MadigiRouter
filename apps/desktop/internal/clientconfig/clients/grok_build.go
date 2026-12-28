@@ -29,7 +29,10 @@ type grokConfig struct{}
 const (
 	// grokEntryPrefix is `model.<id>`: one model's table, as JSON.
 	grokEntryPrefix = "model."
-	grokMark        = "AstrLink"
+	grokMark        = "MadigiRouter"
+	// grokLegacyMark matches what releases before the MadigiRouter rename
+	// wrote, so a rewrite still recognizes and replaces those entries.
+	grokLegacyMark  = "AstrLink"
 	grokDefaultKey  = "models.default"
 	grokTitleKey    = "models.session_summary"
 	// grokAnthropicOutput: what Grok sends as `max_tokens` to an
@@ -162,7 +165,7 @@ func grokOwnedEntries(config *cc.Config) []grokOwned {
 	for _, id := range models.Names() {
 		value, _ := format.TOMLJSON(models.Get(id))
 		entry, _ := value.(map[string]any)
-		if mark, _ := entry["description"].(string); mark == grokMark {
+		if mark, _ := entry["description"].(string); mark == grokMark || mark == grokLegacyMark {
 			owned = append(owned, grokOwned{id, entry})
 		}
 	}

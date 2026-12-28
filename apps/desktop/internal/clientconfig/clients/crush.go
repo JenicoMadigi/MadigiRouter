@@ -167,7 +167,7 @@ func (crush) DesiredKeys(connection *cc.Connection, details cc.Catalog) []cc.Set
 			continue
 		}
 		provider := map[string]any{
-			"name":     "AstrLink",
+			"name":     "MadigiRouter",
 			"type":     route.kind,
 			"base_url": crushProviderURL(route.kind, connection.Origin),
 			"api_key":  connection.Token,

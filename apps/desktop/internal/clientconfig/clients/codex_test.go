@@ -30,7 +30,7 @@ func TestCodexConfigKeepsCommentsAndOtherTables(t *testing.T) {
 	existing := "# user settings\nmodel = \"gpt-5\" # mine\napproval_policy = \"never\"\n\n[profiles.fast]\nmodel = \"o3\"\n\n[model_providers.other]\nname = \"Other\"\n"
 	plan := planWrite(t, Codex, texts(existing, missing), connection(codexModels()), nil)
 	sameStrings(t, plan.Conflicts, "model")
-	want := "# user settings\nmodel = \"gpt-route\" # mine\napproval_policy = \"never\"\nmodel_provider = \"astrlink\"\nmodel_catalog_json = \"astrlink-model-catalog.json\"\n\n[profiles.fast]\nmodel = \"o3\"\n\n[model_providers.other]\nname = \"Other\"\n\n[model_providers.astrlink]\nname = \"AstrLink\"\nbase_url = \"http://127.0.0.1:18317/v1\"\nwire_api = \"responses\"\nexperimental_bearer_token = \"astr_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0\"\nhttp_headers = { x-openai-actor-authorization = \"codex-imagegen\" }\n"
+	want := "# user settings\nmodel = \"gpt-route\" # mine\napproval_policy = \"never\"\nmodel_provider = \"astrlink\"\nmodel_catalog_json = \"astrlink-model-catalog.json\"\n\n[profiles.fast]\nmodel = \"o3\"\n\n[model_providers.other]\nname = \"Other\"\n\n[model_providers.astrlink]\nname = \"MadigiRouter\"\nbase_url = \"http://127.0.0.1:18317/v1\"\nwire_api = \"responses\"\nexperimental_bearer_token = \"astr_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0\"\nhttp_headers = { x-openai-actor-authorization = \"codex-imagegen\" }\n"
 	if plan.Contents[0] != want {
 		t.Fatalf("%q", plan.Contents[0])
 	}
@@ -45,7 +45,7 @@ func TestCodexConfigKeepsCommentsAndOtherTables(t *testing.T) {
 
 func TestCodexConfigIsCreatedWithoutAuthSettings(t *testing.T) {
 	plan := planWrite(t, Codex, texts(missing, missing), connection(codexModels()), nil)
-	want := "model_provider = \"astrlink\"\nmodel = \"gpt-route\"\nmodel_catalog_json = \"astrlink-model-catalog.json\"\n\n[model_providers.astrlink]\nname = \"AstrLink\"\nbase_url = \"http://127.0.0.1:18317/v1\"\nwire_api = \"responses\"\nexperimental_bearer_token = \"astr_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0\"\nhttp_headers = { x-openai-actor-authorization = \"codex-imagegen\" }\n"
+	want := "model_provider = \"astrlink\"\nmodel = \"gpt-route\"\nmodel_catalog_json = \"astrlink-model-catalog.json\"\n\n[model_providers.astrlink]\nname = \"MadigiRouter\"\nbase_url = \"http://127.0.0.1:18317/v1\"\nwire_api = \"responses\"\nexperimental_bearer_token = \"astr_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0\"\nhttp_headers = { x-openai-actor-authorization = \"codex-imagegen\" }\n"
 	if plan.Contents[0] != want {
 		t.Fatalf("%q", plan.Contents[0])
 	}

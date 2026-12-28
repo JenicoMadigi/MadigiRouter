@@ -39,8 +39,8 @@ type gooseProvider struct {
 }
 
 var (
-	gooseOpenAI    = gooseProvider{"local_gateway", "openai", "AstrLink"}
-	gooseAnthropic = gooseProvider{"local_gateway_anthropic", "anthropic", "AstrLink Anthropic"}
+	gooseOpenAI    = gooseProvider{"local_gateway", "openai", "MadigiRouter"}
+	gooseAnthropic = gooseProvider{"local_gateway_anthropic", "anthropic", "MadigiRouter Anthropic"}
 	gooseProviders = []gooseProvider{gooseOpenAI, gooseAnthropic}
 )
 

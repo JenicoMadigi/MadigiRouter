@@ -132,7 +132,7 @@ func (codex) DesiredKeys(connection *cc.Connection, details cc.Catalog) []cc.Set
 	// The display name is local UI; a reserved ID or the name "OpenAI"
 	// would make Codex treat this as its built-in provider.
 	for _, kv := range [][2]string{
-		{"name", "AstrLink"},
+		{"name", "MadigiRouter"},
 		{"base_url", Codex.BaseURL(connection.Origin)},
 		{"wire_api", "responses"},
 		{"experimental_bearer_token", connection.Token},

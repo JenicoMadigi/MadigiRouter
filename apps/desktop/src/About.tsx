@@ -30,6 +30,7 @@ import { ScrollWorkspace } from "@/components/ScrollWorkspace";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "./PageHeader";
 import { LocalClientUpdates } from "./LocalClientUpdates";
+import { OtaPanel } from "./ota/OtaPanel";
 import { openExternalURL } from "./bridge";
 import {
   checkAppUpdate,
@@ -217,7 +218,9 @@ export function About({
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => void open("http://superwork.madigi.com/MRA/")}
+                    onClick={() =>
+                      void open("http://superwork.madigi.com/MRA/")
+                    }
                   >
                     {t("about.project")}
                     <ArrowUpRight aria-hidden="true" />
@@ -549,6 +552,7 @@ export function About({
               ) : null}
             </div>
           </Panel>
+          <OtaPanel />
           <LocalClientUpdates compact={Boolean(snapshot.release)} />
         </div>
       </ScrollWorkspace>

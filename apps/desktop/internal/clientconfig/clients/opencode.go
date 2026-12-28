@@ -108,7 +108,7 @@ func (openCode) DesiredKeys(connection *cc.Connection, details cc.Catalog) []cc.
 	// The display name is local UI in OpenCode's model picker.
 	for _, kv := range [][2]string{
 		{"npm", "@ai-sdk/openai-compatible"},
-		{"name", "AstrLink"},
+		{"name", "MadigiRouter"},
 		{"options.baseURL", OpenCode.BaseURL(connection.Origin)},
 		{"options.apiKey", connection.Token},
 	} {

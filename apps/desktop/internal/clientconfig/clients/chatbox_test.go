@@ -34,8 +34,8 @@ func TestChatboxAddsAProviderPerProtocolToTheFileChatboxMade(t *testing.T) {
 	}
 	written := readJSON(t, chatboxPath(home))
 	if got := at(written, "settings", "customProviders"); !reflect.DeepEqual(got, decode(t, `[
-	  {"id": "local-chat", "name": "AstrLink", "type": "openai", "isCustom": true},
-	  {"id": "local-anthropic", "name": "AstrLink Anthropic", "type": "claude", "isCustom": true}]`)) {
+	  {"id": "local-chat", "name": "MadigiRouter", "type": "openai", "isCustom": true},
+	  {"id": "local-anthropic", "name": "MadigiRouter Anthropic", "type": "claude", "isCustom": true}]`)) {
 		t.Fatalf("%v", got)
 	}
 	if got := at(written, "settings", "providers", "local-anthropic"); !reflect.DeepEqual(got, decode(t, `{

@@ -52,7 +52,7 @@ func TestVSCodeWritesOneGroupWithTheDefaultFirst(t *testing.T) {
 	}
 	bearer := "Bearer " + token
 	want := []any{map[string]any{
-		"name":   "AstrLink",
+		"name":   "MadigiRouter",
 		"vendor": "customendpoint",
 		"models": []any{
 			map[string]any{"id": "gpt-5.5", "name": "gpt-5.5", "url": origin + "/v1/responses",
@@ -120,7 +120,7 @@ func TestVSCodeAddsItsGroupAfterTheUsersAndTakesItOutAgain(t *testing.T) {
 		t.Fatalf("%+v", asked)
 	}
 	written := vscodeRead(t, home).([]any)
-	if at(written[0], "name") != "My vLLM" || at(written[1], "name") != "AstrLink" {
+	if at(written[0], "name") != "My vLLM" || at(written[1], "name") != "MadigiRouter" {
 		t.Fatalf("%v", written)
 	}
 

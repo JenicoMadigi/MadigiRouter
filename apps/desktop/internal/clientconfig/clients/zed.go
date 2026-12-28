@@ -29,8 +29,8 @@ type zedSettings struct{}
 type zedProvider struct{ kind, id string }
 
 var (
-	zedOpenAI    = zedProvider{"openai_compatible", "AstrLink"}
-	zedAnthropic = zedProvider{"anthropic_compatible", "AstrLink Anthropic"}
+	zedOpenAI    = zedProvider{"openai_compatible", "MadigiRouter"}
+	zedAnthropic = zedProvider{"anthropic_compatible", "MadigiRouter Anthropic"}
 	zedProviders = []zedProvider{zedOpenAI, zedAnthropic}
 	// zedLayers are keys a user's settings can set `agent` and
 	// `language_models` under too.

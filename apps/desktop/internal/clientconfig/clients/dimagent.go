@@ -167,7 +167,7 @@ func (dimAgent) DesiredKeys(connection *cc.Connection, details cc.Catalog) []cc.
 			})
 		}
 		provider := map[string]any{
-			"displayName": "AstrLink (" + route.driver + ")", "driverKind": route.driver,
+			"displayName": "MadigiRouter (" + route.driver + ")", "driverKind": route.driver,
 			"baseUrl": dimAgentAddress(route.protocol, connection.Origin),
 			"auth":    map[string]any{"type": "api_key", "headerName": "Authorization", "prefix": "Bearer "},
 			"headers": map[string]any{"User-Agent": "DimAgent"}, "models": entries, "enabled": true,

@@ -28,9 +28,9 @@ type zCodeProviderConfig struct{}
 // zCodeRoutes are each protocol's provider id, the name ZCode shows, and
 // `api.type`.
 var zCodeRoutes = []struct{ protocol, id, name, kind string }{
-	{"openai.chat", "local-chat", "AstrLink", "openai-chat-completions"},
-	{"openai.responses", "local-responses", "AstrLink Responses", "openai-responses"},
-	{"anthropic.messages", "local-anthropic", "AstrLink Anthropic", "anthropic-messages"},
+	{"openai.chat", "local-chat", "MadigiRouter", "openai-chat-completions"},
+	{"openai.responses", "local-responses", "MadigiRouter Responses", "openai-responses"},
+	{"anthropic.messages", "local-anthropic", "MadigiRouter Anthropic", "anthropic-messages"},
 }
 
 const (

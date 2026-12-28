@@ -34,9 +34,9 @@ type deepSeekHarness struct{}
 type dshRoute struct{ protocol, name, api, display string }
 
 var dshRoutes = []dshRoute{
-	{"openai.chat", "astrlink-chat", "openai-completions", "AstrLink (OpenAI Chat)"},
-	{"anthropic.messages", "astrlink-anthropic", "anthropic-messages", "AstrLink (Anthropic)"},
-	{"openai.responses", "astrlink-responses", "openai-responses", "AstrLink (Responses)"},
+	{"openai.chat", "astrlink-chat", "openai-completions", "MadigiRouter (OpenAI Chat)"},
+	{"anthropic.messages", "astrlink-anthropic", "anthropic-messages", "MadigiRouter (Anthropic)"},
+	{"openai.responses", "astrlink-responses", "openai-responses", "MadigiRouter (Responses)"},
 }
 
 // dshRouteFields are the properties of a route AstrLink writes, in the

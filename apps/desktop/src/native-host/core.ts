@@ -6,6 +6,7 @@ import { isMyGo } from "mygo-runtime";
 import { agentsCommands } from "./commands-agents";
 import { clientsCommands } from "./commands-clients";
 import { coreCommands } from "./commands-core";
+import { otaCommands } from "./commands-ota";
 import { pluginsCommands } from "./commands-plugins";
 import { releaseCommands } from "./commands-release";
 import { windowCommands } from "./commands-window";
@@ -17,6 +18,7 @@ export const commandTable: CommandTable = {
   ...clientsCommands,
   ...agentsCommands,
   ...releaseCommands,
+  ...otaCommands,
   ...pluginsCommands,
 };
 

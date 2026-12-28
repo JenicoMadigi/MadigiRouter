@@ -29,7 +29,8 @@
 - Pull up and guard `astrlink-core`, pull up Rust workers on demand; provide local IPC bridges (`internal/control`, `internal/core`, `internal/devreload`, etc.) to the interface.
 - The tray icon reflects the gateway status in real time: running / read by CLI / stopped.
 - Update management (`internal/updates`), client configuration (`internal/clientconfig`), Agent diagnostic skills installation (`internal/agents`).
-- Entry files: `main.go`, `commands_*.go` (agents/clients/core/plugins/release/window), `mygo.config.ts`.
+- Standalone OTA (`ota/` Go module + `internal/ota` + `src/ota/`): its own protocol, client and service, independent of the AstrLink core; see [ota/README.md](../ota/README.md).
+- Entry files: `main.go`, `commands_*.go` (agents/clients/core/ota/plugins/release/window), `mygo.config.ts`.
 
 ### L2 interface layer · `apps/desktop/src` (React 19.2.8 + TypeScript 7.0.2)
 
@@ -180,6 +181,7 @@ Naming convention: display name `MAR` (`Madigi Router - AstrLink`), executable f
 | Protocol capabilities | `contracts/protocol-capabilities.schema.json` describes upstream capabilities and drives conversion | Contract documents |
 | Agent Skills | `agent-bundle/` (ACP Delegate, AstrLink Debug, Redaction Placeholders) | Each `SKILL.md` |
 | Documentation and Release | `scripts/sync-docs.mjs` + `scripts/publish-github.ps1` + `docs/RELEASE.md` | [Release Process](RELEASE.md) |
+| OTA | Standalone Go module `ota/` (protocol, client, service, CLI) wired by `commands_ota.go` and `src/ota/` | [OTA module](../ota/README.md) |
 
 ---
 

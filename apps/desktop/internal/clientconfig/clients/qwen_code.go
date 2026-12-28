@@ -77,7 +77,7 @@ func qwenEntry(id, list, origin, wire string, details cc.Catalog) map[string]any
 	entry := map[string]any{
 		"id":          id,
 		"name":        id,
-		"description": "AstrLink",
+		"description": "MadigiRouter",
 		"baseUrl":     qwenEntryURL(list, origin),
 		"envKey":      qwenKeyName,
 	}

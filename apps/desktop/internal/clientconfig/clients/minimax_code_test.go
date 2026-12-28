@@ -24,7 +24,7 @@ func TestMiniMaxCodeWritesAProviderPerProtocolAndTheDefault(t *testing.T) {
 	}
 	want := `custom_provider:
   local-chat:
-    name: AstrLink
+    name: MadigiRouter
     kind: custom
     enabled: true
     api: openai-completions
@@ -36,7 +36,7 @@ func TestMiniMaxCodeWritesAProviderPerProtocolAndTheDefault(t *testing.T) {
         name: deepseek-v4
         enabled: true
   local-responses:
-    name: "AstrLink Responses"
+    name: "MadigiRouter Responses"
     kind: custom
     enabled: true
     api: openai-responses
@@ -56,7 +56,7 @@ func TestMiniMaxCodeWritesAProviderPerProtocolAndTheDefault(t *testing.T) {
           context: 400000
           output: 16384
   local-anthropic:
-    name: "AstrLink Anthropic"
+    name: "MadigiRouter Anthropic"
     kind: custom
     enabled: true
     api: anthropic-messages

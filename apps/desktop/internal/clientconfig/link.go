@@ -66,13 +66,13 @@ func cherryStudio(protocol, origin, token string) (string, bool) {
 	var id, name, kind string
 	switch protocol {
 	case "openai.chat":
-		id, name, kind = "astrlink", "AstrLink", "openai"
+		id, name, kind = "astrlink", "MadigiRouter", "openai"
 	case "openai.responses":
-		id, name, kind = "astrlink-responses", "AstrLink Responses", "openai-response"
+		id, name, kind = "astrlink-responses", "MadigiRouter Responses", "openai-response"
 	case "anthropic.messages":
-		id, name, kind = "astrlink-anthropic", "AstrLink Anthropic", "anthropic"
+		id, name, kind = "astrlink-anthropic", "MadigiRouter Anthropic", "anthropic"
 	case "google.generate_content":
-		id, name, kind = "astrlink-gemini", "AstrLink Gemini", "gemini"
+		id, name, kind = "astrlink-gemini", "MadigiRouter Gemini", "gemini"
 	default:
 		return "", false
 	}
@@ -93,6 +93,6 @@ func aionUI(protocol, origin, token string) (string, bool) {
 	default:
 		return "", false
 	}
-	json := format.Encode(format.Object{{Key: "platform", Value: platform}, {Key: "base_url", Value: baseURL}, {Key: "api_key", Value: token}, {Key: "name", Value: "AstrLink"}})
+	json := format.Encode(format.Object{{Key: "platform", Value: platform}, {Key: "base_url", Value: baseURL}, {Key: "api_key", Value: token}, {Key: "name", Value: "MadigiRouter"}})
 	return "aionui://provider/add?v=1&data=" + encodeLinkData(json), true
 }

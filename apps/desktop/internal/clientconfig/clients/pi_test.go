@@ -48,7 +48,7 @@ func piList(t *testing.T, text string) any {
 func TestPiEndpointsAndStartupModelAreWrittenToTwoFiles(t *testing.T) {
 	plan := planWrite(t, Pi, texts(missing, missing), connection(piRoute()), nil)
 	sameStrings(t, plan.Conflicts)
-	sameJSON(t, plan.Contents[0], `{"providers": {"astrlink": {"name": "AstrLink", "baseUrl": "http://127.0.0.1:18317/v1", "api": "openai-responses", "apiKey": "`+token+`", "models": [{"id": "pi-route"}]}}}`)
+	sameJSON(t, plan.Contents[0], `{"providers": {"astrlink": {"name": "MadigiRouter", "baseUrl": "http://127.0.0.1:18317/v1", "api": "openai-responses", "apiKey": "`+token+`", "models": [{"id": "pi-route"}]}}}`)
 	sameJSON(t, plan.Contents[1], `{"defaultProvider": "astrlink", "defaultModel": "pi-route"}`)
 	if strings.Contains(plan.Contents[1], token) || !plan.Record.CreatedFile || plan.Record.BaseURL != "http://127.0.0.1:18317/v1" {
 		t.Fatalf("%+v", plan.Record)
@@ -157,7 +157,7 @@ func TestPiDisablesStrictToolsOnlyForRejectedGeminiRoutes(t *testing.T) {
 	details := cc.Catalog{"pi-route": {GeminiValidatedRejected: true}, "gemini-4-neon": {GeminiValidatedRejected: true}}
 	plan := planWriteWith(t, Pi, texts(missing, missing), conn, details, nil)
 	sameJSON(t, plan.Contents[0], `{"providers":{"astrlink":{
-		"name":"AstrLink","api":"google-generative-ai","baseUrl":"`+origin+`/v1beta","apiKey":"`+token+`",
+		"name":"MadigiRouter","api":"google-generative-ai","baseUrl":"`+origin+`/v1beta","apiKey":"`+token+`",
 		"models":[
 			{"id":"pi-route","compat":{"supportsStrictMode":false}},
 			{"id":"unknown"},
@@ -227,7 +227,7 @@ func TestPiSyncChangesOnlyManagedModelURLsInAnEditedList(t *testing.T) {
 	conn.Protocols = map[string]string{"managed.v2": "anthropic.messages", "custom": "google.generate_content"}
 	plan := planWrite(t, Pi, texts(missing, missing), conn, nil)
 	// Include a new model using the old gateway and move another to a custom URL.
-	const modelsFile = `{"providers":{"astrlink":{"name":"AstrLink","api":"openai-responses","apiKey":"` + token + `","baseUrl":"%GATEWAY%/v1","models":[
+	const modelsFile = `{"providers":{"astrlink":{"name":"MadigiRouter","api":"openai-responses","apiKey":"` + token + `","baseUrl":"%GATEWAY%/v1","models":[
 		{"id":"custom","api":"google-generative-ai","baseUrl":"http://localhost:1234/v1beta"},
 		{"id":"new","api":"anthropic-messages","baseUrl":"` + origin + `"},
 		{"id":"managed.v2", /* keep this comment */ "api":"anthropic-messages","baseUrl":"%GATEWAY%"},

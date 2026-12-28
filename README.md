@@ -20,9 +20,9 @@
 </p>
 
 <!-- AUTO:OVERVIEW:START -->
-**Current version: v1.0.3** · Kernel: AstrLink 0.3.20 (e617773) · Latest release: 2026-12-28 · Official platform: Windows 10/11 x64
+**Current version: v1.0.4** · Kernel: AstrLink 0.3.20 (e617773) · Latest release: 2026-12-28 · Official platform: Windows 10/11 x64
 
-[![Version](https://img.shields.io/badge/version-v1.0.3-2F6BFF.svg)](docs/CHANGELOG.md) [![License](https://img.shields.io/badge/license-Apache--2.0%20%7C%20AGPL--3.0-F08C00.svg)](LICENSING.md) [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-05080F.svg)](#quick-start)
+[![Version](https://img.shields.io/badge/version-v1.0.4-2F6BFF.svg)](docs/CHANGELOG.md) [![License](https://img.shields.io/badge/license-Apache--2.0%20%7C%20AGPL--3.0-F08C00.svg)](LICENSING.md) [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-05080F.svg)](#quick-start)
 <!-- AUTO:OVERVIEW:END -->
 
 ---
@@ -263,6 +263,7 @@ For details see [CONTRIBUTING.md](CONTRIBUTING.md), the [Release Guide](docs/REL
 | `apps/desktop` | React 19 + TypeScript desktop UI and Go (MyGo) host, tray, installers and build scripts |
 | `apps/desktop/src` | Front-end source: components, i18n (English / Simplified Chinese / Japanese), hooks, native bridge, styles |
 | `apps/desktop/internal` | Go host modules: keystore, prefs, updates, host, control, agents and more |
+| `ota` | Standalone OTA Go module: documented OTA protocol, client, service (`otad`) and release CLI (`mar-ota`) — see [ota/README.md](ota/README.md) |
 | `apps/privacy-worker` | Rust privacy model inference worker (Guard, ONNX Runtime) |
 | `apps/classifier-worker` | Rust route-classification model inference worker |
 | `core` | Go gateway core `astrlink-core`, CLI `astrlink-cli` and 52 internal packages |
@@ -302,12 +303,12 @@ For details see [CONTRIBUTING.md](CONTRIBUTING.md), the [Release Guide](docs/REL
 <!-- AUTO:STATS:START -->
 | Metric | Value |
 | --- | ---: |
-| Go source (non-test) | 233,504 lines |
-| TypeScript / TSX source (non-test) | 164,471 lines |
+| Go source (non-test) | 233,649 lines |
+| TypeScript / TSX source (non-test) | 165,498 lines |
 | Rust model workers | 9,893 lines |
 | Go internal packages (`core/internal`) | 52 |
-| Automated test code (Go / TS / TSX) | 267,057 lines |
-| Markdown documents | 40 |
+| Automated test code (Go / TS / TSX) | 267,386 lines |
+| Markdown documents | 41 |
 
 _Statistics are computed from the current source tree by `scripts/sync-docs.mjs` on every release._
 <!-- AUTO:STATS:END -->
@@ -315,11 +316,11 @@ _Statistics are computed from the current source tree by `scripts/sync-docs.mjs`
 ## Versioning and releases
 
 <!-- AUTO:RELEASE:START -->
-**Current release: v1.0.3 (2026-12-28)**
+**Current release: v1.0.4 (2026-12-28)**
 
 - Version source of truth: `apps/desktop/package.json`
 - Release history: [docs/CHANGELOG.md](docs/CHANGELOG.md)
-- Source tag: `v1.0.3`
+- Source tag: `v1.0.4`
 - Release automation: [scripts/publish-github.ps1](scripts/publish-github.ps1) · [scripts/sync-docs.mjs](scripts/sync-docs.mjs) · [docs/RELEASE.md](docs/RELEASE.md)
 - Official downloads: <https://v1.pc.madigi.com/MRA/>
 <!-- AUTO:RELEASE:END -->

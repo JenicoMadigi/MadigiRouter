@@ -74,14 +74,14 @@ func TestDSHWritesARoutePerProtocolIntoTheFactoryPatch(t *testing.T) {
   config:
     providers:
       astrlink-chat:
-        displayName: AstrLink (OpenAI Chat)
+        displayName: MadigiRouter (OpenAI Chat)
         apiKeyEnv: ASTRLINK_WEB_API_KEY
         api: openai-completions
         baseURL: ` + origin + `/v1
         models:
           - id: deepseek-v4-pro
       astrlink-anthropic:
-        displayName: AstrLink (Anthropic)
+        displayName: MadigiRouter (Anthropic)
         apiKeyEnv: ASTRLINK_WEB_API_KEY
         api: anthropic-messages
         baseURL: ` + origin + `
@@ -91,7 +91,7 @@ func TestDSHWritesARoutePerProtocolIntoTheFactoryPatch(t *testing.T) {
             maxTokens: 64000
             reasoningEfforts: {low: low, medium: medium, high: high, max: max}
       astrlink-responses:
-        displayName: AstrLink (Responses)
+        displayName: MadigiRouter (Responses)
         apiKeyEnv: ASTRLINK_WEB_API_KEY
         api: openai-responses
         baseURL: ` + origin + `/v1

@@ -34,8 +34,8 @@ func TestZCodeWritesAProviderPerProtocolAndARulePerModel(t *testing.T) {
   "config": {
     "providerOrder": ["local-chat", "local-anthropic"],
     "providerConfigRules": {"providerRules": [
-      ` + zCodeProvider("local-chat", "AstrLink", "openai-chat-completions", `["deepseek-v4"]`) + `,
-      ` + zCodeProvider("local-anthropic", "AstrLink Anthropic", "anthropic-messages", `["claude-sonnet-5"]`) + `
+      ` + zCodeProvider("local-chat", "MadigiRouter", "openai-chat-completions", `["deepseek-v4"]`) + `,
+      ` + zCodeProvider("local-anthropic", "MadigiRouter Anthropic", "anthropic-messages", `["claude-sonnet-5"]`) + `
     ]},
     "modelConfigRules": {
       "providerModelRules": [

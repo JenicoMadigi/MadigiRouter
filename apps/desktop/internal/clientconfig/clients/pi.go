@@ -230,7 +230,7 @@ func (pi) DesiredKeys(connection *cc.Connection, details cc.Catalog) []cc.Settin
 	provider := piFormatFor(connection.DefaultProtocol)
 	// The display name is local UI in Pi's model picker.
 	for _, kv := range [][2]string{
-		{"name", "AstrLink"},
+		{"name", "MadigiRouter"},
 		{"baseUrl", connection.Origin + provider.path},
 		{"api", provider.api},
 		{"apiKey", connection.Token},

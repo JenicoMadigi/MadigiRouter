@@ -557,6 +557,15 @@ export interface HitRect {
   click?: boolean;
 }
 
+/** View masks the serial number for the UI. */
+export interface IdentityView {
+  system_manufacturer: string;
+  system_model: string;
+  system_sku: string;
+  base_board_product: string;
+  serial_number_set: boolean;
+}
+
 /** InferenceListen is which network interfaces the inference port answers. */
 export type InferenceListen = "loopback" | "all_interfaces";
 
@@ -645,6 +654,30 @@ export interface Models {
   defaultProtocol?: string;
   /** ModelProtocols overrides the default gateway protocol for individual models. */
   modelProtocols?: Record<string, string>;
+}
+
+/** OTAStatus is the complete OTA state the UI renders. */
+export interface OTAStatus {
+  revision: number;
+  app_name: string;
+  current_version: string;
+  platform: string;
+  arch: string;
+  install_supported: boolean;
+  configured: boolean;
+  settings: SettingsView;
+  identity: IdentityView;
+  phase: string;
+  release: UpdateRelease | null;
+  downloaded_bytes: number;
+  total_bytes: number;
+  last_checked_at: string | null;
+  server_time_skew_seconds: number | null;
+  last_heartbeat_at: string | null;
+  last_report: ReportRecord | null;
+  error_code: string;
+  error_detail: string;
+  updated_at: string;
 }
 
 /**
@@ -907,6 +940,15 @@ export interface ReleaseInfo {
   url: string;
 }
 
+/** ReportRecord is the last upgrade report and whether it was delivered. */
+export interface ReportRecord {
+  at: string;
+  version: string;
+  result: boolean;
+  description: string;
+  delivered: boolean;
+}
+
 /**
  * Route is how a system-proxy-aware client reaches one gateway address:
  * "direct" when the system proxy does not apply, "proxied" when requests
@@ -960,6 +1002,22 @@ export interface SettingsSnapshot {
   data_backups: DataBackupFile[];
   /** LocalKeyStorage is nil before the first Core start. */
   local_key_storage: LocalKeyStorage | null;
+}
+
+/**
+ * SettingsView is the snapshot form of Settings: the API key never leaves
+ * the host, only whether it is set and its last characters.
+ */
+export interface SettingsView {
+  server_url: string;
+  app_id: string;
+  api_key_set: boolean;
+  api_key_hint: string;
+  auto_check: boolean;
+  auto_download: boolean;
+  language: string;
+  env: string;
+  share_serial: boolean;
 }
 
 export interface Share {
@@ -1163,6 +1221,28 @@ export interface UpdatePreferences {
    * download site instead of GitHub.
    */
   official_mirror: boolean;
+}
+
+/**
+ * UpdateRelease is the catalog package offered to this installation, in the form
+ * the UI and the persisted state use.
+ */
+export interface UpdateRelease {
+  version: string;
+  date: string;
+  display_name: string;
+  driver_group_id: string;
+  package_type: string;
+  package_identity: string;
+  installation_method: string;
+  entry_file: string;
+  command_args: string;
+  file_url: string;
+  file_size: number;
+  check_sum: string;
+  system_model: string;
+  system_sku: string;
+  base_board_product: string;
 }
 
 /** UpdateSnapshot is the update state About shows (app-update-status). */
@@ -2413,12 +2493,46 @@ export const Release = {
   },
 } as const;
 
+/** OTA is the service bound by mygo (`OTA` in src/mygo.ts). */
+export const OTA = {
+  /** Check asks the OTA service for an update now. */
+  check(): Promise<OTAStatus> {
+    return call("OTA.Check");
+  },
+  /** Download fetches and verifies the offered update. */
+  download(): Promise<OTAStatus> {
+    return call("OTA.Download");
+  },
+  /** Heartbeat sends the device heartbeat now. */
+  heartbeat(): Promise<OTAStatus> {
+    return call("OTA.Heartbeat");
+  },
+  /** Install runs the installer of the verified update in the background. */
+  install(): Promise<OTAStatus> {
+    return call("OTA.Install");
+  },
+  /** Report retries delivery of an upgrade result that is still queued. */
+  report(): Promise<OTAStatus> {
+    return call("OTA.Report");
+  },
+  /** SaveSettings stores the OTA panel's settings. */
+  saveSettings(input: unknown): Promise<OTAStatus> {
+    return call("OTA.SaveSettings", input);
+  },
+  /** Status is the current OTA state. */
+  status(): Promise<OTAStatus> {
+    return call("OTA.Status");
+  },
+} as const;
+
 // ---- Events ----
 
 /** Events sent by the Go side. Subscribe with `events.name.on(listener)`. */
 export const events = {
   /** AppUpdateStatus carries the update snapshot to the main window. */
   appUpdateStatus: event<unknown>("app-update-status"),
+  /** OtaStatus carries the standalone OTA snapshot to the main window. */
+  otaStatus: event<unknown>("ota-status"),
   /** PrivacyModelUpdate tells the main window of a new privacy model release. */
   privacyModelUpdate: event<unknown>("privacy-model-update"),
   /** ProviderImport tells the main window an astrlink:// import is pending. */

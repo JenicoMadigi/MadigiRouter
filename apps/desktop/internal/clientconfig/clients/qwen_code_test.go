@@ -25,7 +25,7 @@ func readQwen(t *testing.T, home agents.Home) any {
 }
 
 func qwenEntryOf(id, url string) map[string]any {
-	return map[string]any{"id": id, "name": id, "description": "AstrLink", "baseUrl": url, "envKey": "ASTRLINK_QWEN_API_KEY"}
+	return map[string]any{"id": id, "name": id, "description": "MadigiRouter", "baseUrl": url, "envKey": "ASTRLINK_QWEN_API_KEY"}
 }
 
 func TestQwenWritesEachModelIntoItsProtocolsList(t *testing.T) {

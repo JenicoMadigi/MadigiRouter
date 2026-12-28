@@ -36,7 +36,7 @@ func TestGrokWritesATablePerModelWithItsOwnKey(t *testing.T) {
 	checks := []struct{ got, want any }{
 		{at(written, "models", "default"), "claude-sonnet-5"},
 		{at(written, "models", "session_summary"), "claude-sonnet-5"},
-		{at(claude, "description"), "AstrLink"},
+		{at(claude, "description"), "MadigiRouter"},
 		{at(claude, "api_backend"), "messages"},
 		{at(claude, "base_url"), origin + "/v1"},
 		{at(claude, "api_key"), token},
@@ -86,7 +86,7 @@ func TestGrokAsksBeforeReplacingTheUsersModelAndDefaultAndPutsThemBack(t *testin
 		t.Fatal(text)
 	}
 	written := grokRead(t, home)
-	if at(written, "model", "glm-5", "api_key") != token || at(written, "model", "glm-5", "description") != "AstrLink" ||
+	if at(written, "model", "glm-5", "api_key") != token || at(written, "model", "glm-5", "description") != "MadigiRouter" ||
 		at(written, "ui", "screen_mode") != "minimal" {
 		t.Fatal(text)
 	}

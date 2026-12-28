@@ -29,11 +29,11 @@ func gptDetails() cc.Catalog {
 }
 
 func chatEntry(id, origin string) string {
-	return `{"id": "` + id + `", "name": "` + id + `", "vendor": "AstrLink", "url": "` + origin + `/v1/chat/completions", "apiKey": "` + token + `"}`
+	return `{"id": "` + id + `", "name": "` + id + `", "vendor": "MadigiRouter", "url": "` + origin + `/v1/chat/completions", "apiKey": "` + token + `"}`
 }
 
 func responsesEntry(origin string) string {
-	return `{"id": "` + gpt + `", "name": "` + gpt + `", "vendor": "AstrLink", "url": "` + origin + `/v1", "api": "openai-responses", "apiKey": "` + token + `",
+	return `{"id": "` + gpt + `", "name": "` + gpt + `", "vendor": "MadigiRouter", "url": "` + origin + `/v1", "api": "openai-responses", "apiKey": "` + token + `",
 		"maxInputTokens": 400000, "maxOutputTokens": 128000, "supportsReasoning": true, "reasoning": {"supportedEfforts": ["low", "medium", "high", "xhigh"]}}`
 }
 

@@ -10,6 +10,7 @@ ignore (
 )
 
 require (
+	github.com/JenicoMadigi/MadigiRouter/ota v0.0.0
 	github.com/QuantumNous/astrlink/core v0.0.0
 	github.com/ebitengine/purego v0.11.1
 	github.com/egoist/mygo v0.9.0
@@ -37,6 +38,7 @@ require (
 // core and convo are developed in this repository. core's own replace of
 // convo does not apply to a module that requires core, so it is repeated.
 replace (
+	github.com/JenicoMadigi/MadigiRouter/ota => ../../ota
 	github.com/QuantumNous/astrlink/convo => ../../convo
 	github.com/QuantumNous/astrlink/core => ../../core
 )
