@@ -12,6 +12,19 @@ This document records changes to each official version of MAR. The format refers
 - Privacy policy scene templates and import and export.
 - Views of usage and cost trends, breakdown of latency and failure rates.
 
+## [1.0.3] - 2026-12-28
+
+### Publish products
+
+| Artifact | Size (bytes) | SHA-256 |
+| --- | ---: | --- |
+| `mar-setup-1.0.3-amd64.exe` | 108,692,058 | `35474b3c489ad17e8026bc31e12a7f4d129e5bc73ed2385b85b68ae180845a99` |
+
+### Description
+
+- Fixed deleting a Claude Code subscription failing with `503 account_credential_store_unavailable`: cancelling or timing out an npm-shimmed `claude auth login` left the real CLI child process running in (and locking) the account's config directory. The CLI process tree is now killed on cancel, stop and timeout (Windows job object / Unix process group).
+- Delete errors now distinguish a genuinely unavailable secure credential store (`account_credential_store_unavailable`, 503) from other subscription cleanup failures (`service_delete_failed`, 500).
+
 ## [1.0.2] - 2026-12-24
 
 ### Publish products
@@ -47,7 +60,8 @@ This document records changes to each official version of MAR. The format refers
 - Brand system v3: amber orange `#F08C00` icon and unified brand source, application icon, Windows tray three states, macOS menu bar template, installer and official website assets; product blue `#2F6BFF` theme color.
 - The SHA-256 checksum of the official download page is consistent with that of the multi-environment download product.
 
-[Unreleased]: https://github.com/JenicoMadigi/MadigiRouter/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/JenicoMadigi/MadigiRouter/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.0.3
 [1.0.2]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.0.2
 [1.0.1]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.0.1
 [1.0.0]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.0.0

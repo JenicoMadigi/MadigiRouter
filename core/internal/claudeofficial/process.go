@@ -81,6 +81,9 @@ type process struct {
 	// models are the models the CLI offers, from its initialize reply.
 	models  []string
 	command *exec.Cmd
+	// stopTree kills the command and every process it started; the CLI may
+	// be an npm .cmd shim whose child is the real process.
+	stopTree func()
 	stdin   io.WriteCloser
 	writeMu sync.Mutex
 	exited  chan struct{}
@@ -194,9 +197,11 @@ func startProcess(ctx context.Context, spec spawnSpec, onExit func(*process)) (*
 	for _, item := range spec.Request.Tools {
 		current.tools[item.MCPName] = true
 	}
-	if err := command.Start(); err != nil {
+	stopTree, err := claudecli.StartProcessTree(command)
+	if err != nil {
 		return nil, fmt.Errorf("start claude: %w", err)
 	}
+	current.stopTree = stopTree
 	// From here read closes the tunnel when the process exits.
 	started = true
 	go current.read(stdout)
@@ -466,7 +471,9 @@ func (current *process) stop() {
 	current.stopping = true
 	current.mu.Unlock()
 	_ = current.stdin.Close()
-	if current.command.Process != nil {
+	if current.stopTree != nil {
+		current.stopTree()
+	} else if current.command.Process != nil {
 		_ = current.command.Process.Kill()
 	}
 }
@@ -483,6 +490,9 @@ func (current *process) read(stdout io.Reader) {
 		}
 	}
 	waitErr := current.command.Wait()
+	if current.stopTree != nil {
+		current.stopTree()
+	}
 	if current.tunnel != nil {
 		_ = current.tunnel.Close()
 	}

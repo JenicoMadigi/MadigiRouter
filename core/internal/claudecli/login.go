@@ -110,7 +110,7 @@ func (logins *Logins) Begin(ctx context.Context, id contract.ServiceID) (contrac
 			_ = tunnel.Close()
 		}
 	}()
-	command := exec.CommandContext(runCtx, binary.Path, "auth", "login", "--claudeai")
+	command := exec.Command(binary.Path, "auth", "login", "--claudeai")
 	env := withEnv(LoginEnv(logins.accounts.Environ, logins.accounts.Layout.Home(), configDir), tunnel.Env())
 	command.Env = AddPathDir(env, dirOf(binary.Path))
 	command.Dir = configDir
@@ -122,10 +122,18 @@ func (logins *Logins) Begin(ctx context.Context, id contract.ServiceID) (contrac
 		cancel()
 		return contract.AuthorizationSession{}, err
 	}
-	if err := command.Start(); err != nil {
+	stopProcess, err := StartProcessTree(command)
+	if err != nil {
 		cancel()
 		return contract.AuthorizationSession{}, fmt.Errorf("start claude auth login: %w", err)
 	}
+	// runCtx also ends when the login finishes or is cancelled; closing the
+	// process tree there stops the real CLI behind a .cmd shim, which would
+	// otherwise keep running in (and lock) the account's config directory.
+	go func() {
+		<-runCtx.Done()
+		stopProcess()
+	}()
 	now := logins.now().UTC()
 	current := &login{
 		session: contract.AuthorizationSession{

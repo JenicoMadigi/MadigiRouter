@@ -601,7 +601,11 @@ func (handler *Handler) deleteService(writer http.ResponseWriter, request *http.
 			return
 		}
 		if err := handler.subscriptions.CleanupCredentialsForDelete(request.Context(), id); err != nil {
-			writeError(writer, http.StatusServiceUnavailable, accountauth.ErrCodeStoreUnavailable, "secure account credential store is unavailable")
+			if errors.Is(err, subscription.ErrCredentialUnavailable) || errors.Is(err, accountauth.ErrCredentialStoreUnavailable) {
+				writeError(writer, http.StatusServiceUnavailable, accountauth.ErrCodeStoreUnavailable, "secure account credential store is unavailable")
+			} else {
+				writeError(writer, http.StatusInternalServerError, "service_delete_failed", "the subscription account could not be cleaned up; close Claude Code if it is still running and try again")
+			}
 			return
 		}
 	}

@@ -52,7 +52,9 @@ func (accounts Accounts) Tunnel(id contract.ServiceID) (*Tunnel, error) {
 }
 
 // command prepares an account command; stop closes its tunnel once the
-// command has ended.
+// command has ended. Callers run it with runCommandTree, which kills the
+// process tree — the claude CLI may be an npm .cmd shim with a child of its
+// own — when the context ends.
 func (accounts Accounts) command(ctx context.Context, id contract.ServiceID, configDir string, args ...string) (*exec.Cmd, func(), error) {
 	binary, err := accounts.Locator.Find(ctx)
 	if err != nil {
@@ -62,7 +64,7 @@ func (accounts Accounts) command(ctx context.Context, id contract.ServiceID, con
 	if err != nil {
 		return nil, nil, err
 	}
-	command := exec.CommandContext(ctx, binary.Path, args...)
+	command := exec.Command(binary.Path, args...)
 	env := withEnv(LoginEnv(accounts.Environ, accounts.Layout.Home(), configDir), tunnel.Env())
 	command.Env = AddPathDir(env, dirOf(binary.Path))
 	command.Dir = configDir
@@ -80,7 +82,7 @@ func (accounts Accounts) Status(ctx context.Context, id contract.ServiceID, conf
 	defer stop()
 	var stdout bytes.Buffer
 	command.Stdout = &stdout
-	runErr := command.Run()
+	runErr := runCommandTree(ctx, command)
 	status, parseErr := ParseStatus(stdout.Bytes())
 	if parseErr != nil {
 		if runErr != nil {
@@ -102,7 +104,7 @@ func (accounts Accounts) Logout(ctx context.Context, id contract.ServiceID, conf
 		return err
 	}
 	defer stop()
-	if err := command.Run(); err != nil {
+	if err := runCommandTree(ctx, command); err != nil {
 		var exitErr *exec.ExitError
 		if errors.As(err, &exitErr) {
 			// Logging out a signed-out directory fails harmlessly.
