@@ -12,6 +12,16 @@ This document records changes to each official version of MAR. The format follow
 - Privacy policy scene templates and import and export.
 - Views of usage and cost trends, breakdown of latency and failure rates.
 
+## [1.1.0] - 2026-12-29
+
+### Description
+
+- Official releases now cover three platforms: Windows 10/11 x64, macOS 13.4+ Intel x64 and Linux Ubuntu 22.04+ x64
+- Added `.github/workflows/fork-unix-package.yml`, which builds native macOS Intel (`x86_64`) DMG and `.app.zip` packages on an Intel macOS runner and Ubuntu 22.04 `.deb` and `.tar.gz` packages on an Ubuntu 22.04 runner, and verifies architectures, package dependencies and the glibc 2.35 baseline
+- Linux Debian package now requires `libc6 (>= 2.35)` so it installs on Ubuntu 22.04 and newer; verified by installing the package and health-checking the packaged Core on Ubuntu 22.04
+- macOS Intel packages are ad-hoc signed and not notarized; right-click → Open on first launch
+- Official website download page now lists Windows, macOS Intel and Linux packages with sizes and SHA-256 checksums; Windows installer rebuilt as 1.1.0 alongside the new macOS and Linux packages
+
 ## [1.0.5] - 2026-12-28
 
 ### Description
@@ -79,7 +89,8 @@ This document records changes to each official version of MAR. The format follow
 - Brand system v3: amber orange `#F08C00` icon and unified brand source, application icon, Windows tray three states, macOS menu bar template, installer and official website assets; product blue `#2F6BFF` theme color.
 - The SHA-256 checksum of the official download page is consistent with that of the multi-environment download product.
 
-[Unreleased]: https://github.com/JenicoMadigi/MadigiRouter/compare/v1.0.5...HEAD
+[Unreleased]: https://github.com/JenicoMadigi/MadigiRouter/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.1.0
 [1.0.5]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.0.5
 [1.0.4]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.0.4
 [1.0.3]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.0.3
