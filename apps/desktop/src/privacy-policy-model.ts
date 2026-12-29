@@ -18,7 +18,8 @@ export type CanonicalPrivacyKind =
   | "common_secret"
   | "private_address"
   | "private_date"
-  | "private_person";
+  | "private_person"
+  | "cn_id_card";
 export type PrivacyRegexDetectorKind =
   | "email"
   | "phone"
@@ -26,7 +27,8 @@ export type PrivacyRegexDetectorKind =
   | "payment_card"
   | "ip_address"
   | "url"
-  | "common_secret";
+  | "common_secret"
+  | "cn_id_card";
 
 export const PRIVACY_REGEX_DETECTOR_KINDS: readonly PrivacyRegexDetectorKind[] =
   [
@@ -37,6 +39,7 @@ export const PRIVACY_REGEX_DETECTOR_KINDS: readonly PrivacyRegexDetectorKind[] =
     "ip_address",
     "url",
     "common_secret",
+    "cn_id_card",
   ];
 
 /**
@@ -111,6 +114,7 @@ export const PRIVACY_KINDS: readonly CanonicalPrivacyKind[] = [
   "private_person",
   "private_address",
   "private_date",
+  "cn_id_card",
 ];
 
 /**
@@ -129,6 +133,7 @@ export const PLACEHOLDER_STYLE_LOCKED_KINDS: ReadonlySet<CanonicalPrivacyKind> =
     "private_person",
     "private_address",
     "private_date",
+    "cn_id_card",
   ]);
 
 export interface PrivacyKindRule {
@@ -449,6 +454,7 @@ const canonicalKinds = new Set<CanonicalPrivacyKind>([
   "private_address",
   "private_date",
   "private_person",
+  "cn_id_card",
 ]);
 const regexDetectorKinds = new Set<PrivacyRegexDetectorKind>(
   PRIVACY_REGEX_DETECTOR_KINDS,

@@ -55,6 +55,7 @@ const (
 	CanonicalKindAddress      CanonicalKind = "private_address"
 	CanonicalKindDate         CanonicalKind = "private_date"
 	CanonicalKindPerson       CanonicalKind = "private_person"
+	CanonicalKindCnIDCard     CanonicalKind = "cn_id_card"
 )
 
 var (
@@ -148,7 +149,7 @@ func (kind CanonicalKind) Valid() bool {
 	case CanonicalKindEmail, CanonicalKindPhone, CanonicalKindAccount,
 		CanonicalKindPaymentCard, CanonicalKindIPAddress, CanonicalKindURL,
 		CanonicalKindCommonSecret, CanonicalKindAddress, CanonicalKindDate,
-		CanonicalKindPerson:
+		CanonicalKindPerson, CanonicalKindCnIDCard:
 		return true
 	default:
 		return false

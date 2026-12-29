@@ -17,13 +17,14 @@ one.
 | Person name   | `<PRIVATE_PERSON_…>`         | none                          |
 | Address       | `<PRIVATE_ADDRESS_…>`        | none                          |
 | Date          | `<PRIVATE_DATE_…>`           | none                          |
+| Resident ID   | `<PRIVATE_CN_ID_CARD_…>`     | none                          |
 
 ## Markers
 
 - The angle brackets belong to the marker. Copy `<`, the name, the suffix, and
   `>` together.
-- Secrets, phone numbers, card and account numbers, person names, addresses, and
-  dates are always markers.
+- Secrets, phone numbers, card and account numbers, person names, addresses,
+  dates, and resident identity card numbers are always markers.
 - A secret marker can cover a key name together with its value, for example a
   whole `password=…` assignment. Keep the marker where it is and edit around it.
 

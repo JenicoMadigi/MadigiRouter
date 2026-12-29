@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"time"
 	"unicode"
 
 	"github.com/QuantumNous/astrlink/core/contract"
@@ -152,9 +153,26 @@ func builtinRegexDefinitions() []builtinRegexDefinition {
 			validate: validPhone,
 		},
 		{
+			// Mainland China mobile numbers are written as eleven digits with
+			// no separators, which the international pattern never matched.
+			// Optional +86 / 86 prefixes and common separators are accepted.
+			kind:     KindPhone,
+			pattern:  `(?:\+?86[ .-]?)?1[3-9][0-9]{9}`,
+			validate: validMainlandMobile,
+			boundary: validPhoneBoundary,
+		},
+		{
 			kind:     KindPhone,
 			pattern:  `(?:\([0-9]{2,4}\)[- .]?|\b[0-9]{2,4}[-.])[0-9]{3,4}[-.][0-9]{3,4}\b`,
 			validate: validPhone,
+		},
+		{
+			// Resident identity card numbers are checksum-validated, so this
+			// rule has very few false positives and runs in every mode.
+			kind:     KindCnIDCard,
+			pattern:  `\b[1-8][0-9]{16}[0-9Xx]\b`,
+			validate: validCnIDCard,
+			boundary: validCnIDCardBoundary,
 		},
 		{
 			kind:     KindURL,
@@ -169,6 +187,12 @@ func builtinRegexDefinitions() []builtinRegexDefinition {
 		{
 			kind:     KindIPAddress,
 			pattern:  `(?:[0-9A-Fa-f]{0,4}:){2,7}[0-9A-Fa-f]{0,4}`,
+			validate: validIPv6Address,
+			boundary: validIPv6Boundary,
+		},
+		{
+			kind:     KindIPAddress,
+			pattern:  `(?:[0-9A-Fa-f]{0,4}:){1,6}[0-9]{1,3}(?:\.[0-9]{1,3}){3}`,
 			validate: validIPv6Address,
 			boundary: validIPv6Boundary,
 		},
@@ -323,6 +347,18 @@ func validPaymentCard(value string) bool {
 	if len(digits) < 13 || len(digits) > 19 || allSameByte(digits) {
 		return false
 	}
+	if validLuhn(digits) {
+		return true
+	}
+	// Synthetic numbers in tests, order references copied from a checkout
+	// page, and cards transcribed with one wrong digit fail the checksum but
+	// still carry a card shape. UnionPay's 62 prefix with 16-19 digits is
+	// specific enough to keep without the checksum; other prefixes keep
+	// requiring it so SVG coordinates and dotted decimals stay untouched.
+	return strings.HasPrefix(string(digits), "62") && len(digits) >= 16
+}
+
+func validLuhn(digits []byte) bool {
 	sum := 0
 	parity := len(digits) % 2
 	for index, digit := range digits {
@@ -397,6 +433,72 @@ func validEmailBoundary(value string, _, end int) bool {
 func validPhone(value string) bool {
 	digits := decimalDigits(value)
 	return len(digits) >= 10 && len(digits) <= 15 && !allSameByte(digits)
+}
+
+func validMainlandMobile(value string) bool {
+	digits := decimalDigits(value)
+	if len(digits) == 13 && digits[0] == '8' && digits[1] == '6' {
+		digits = digits[2:]
+	}
+	return len(digits) == 11 && digits[0] == '1' && digits[1] >= '3' && digits[1] <= '9' &&
+		!allSameByte(digits)
+}
+
+// validPhoneBoundary keeps a mainland mobile rule from matching a slice of a
+// longer number, identifier, or decimal.
+func validPhoneBoundary(value string, start, end int) bool {
+	if start > 0 && isIdentifierOrColon(value[start-1]) {
+		return false
+	}
+	return end >= len(value) || !isIdentifierOrColon(value[end])
+}
+
+var cnIDCardWeights = [17]int{7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2}
+
+const cnIDCardCheckChars = "10X98765432"
+
+// validCnIDCard checks the shape, birth date, and GB 11643-1999 check digit of
+// a resident identity card number. All 17 body characters must be digits.
+func validCnIDCard(value string) bool {
+	if len(value) != 18 {
+		return false
+	}
+	sum := 0
+	for index := 0; index < 17; index++ {
+		if value[index] < '0' || value[index] > '9' {
+			return false
+		}
+		sum += int(value[index]-'0') * cnIDCardWeights[index]
+	}
+	if value[17] >= 'a' && value[17] <= 'x' {
+		// lowercase x is the only letter form the check accepts
+	} else if value[17] != 'X' && (value[17] < '0' || value[17] > '9') {
+		return false
+	}
+	check := value[17]
+	if check == 'x' {
+		check = 'X'
+	}
+	if check != cnIDCardCheckChars[sum%11] {
+		return false
+	}
+	year := int(value[6]-'0')*1000 + int(value[7]-'0')*100 + int(value[8]-'0')*10 + int(value[9]-'0')
+	month := int(value[10]-'0')*10 + int(value[11]-'0')
+	day := int(value[12]-'0')*10 + int(value[13]-'0')
+	if year < 1900 || month < 1 || month > 12 || day < 1 || day > 31 {
+		return false
+	}
+	// time.Date normalizes an impossible day such as 0230; comparing the day
+	// back rejects it.
+	parsed := time.Date(year, time.Month(month), day, 0, 0, 0, 0, time.UTC)
+	return parsed.Year() == year && int(parsed.Month()) == month && parsed.Day() == day
+}
+
+func validCnIDCardBoundary(value string, start, end int) bool {
+	if start > 0 && isIdentifierOrColon(value[start-1]) {
+		return false
+	}
+	return end >= len(value) || !isIdentifierOrColon(value[end])
 }
 
 func validContextAccount(value string) bool {

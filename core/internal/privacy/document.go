@@ -744,6 +744,8 @@ func replacementFor(kind Kind) string {
 		return "<PRIVATE_DATE>"
 	case KindPerson:
 		return "<PRIVATE_PERSON>"
+	case KindCnIDCard:
+		return "<PRIVATE_CN_ID_CARD>"
 	default:
 		// A custom kind names itself, so each one keeps a marker of its own:
 		// custom_org becomes <PRIVATE_CUSTOM_ORG>.
@@ -787,6 +789,8 @@ func kindPriority(kind Kind) int {
 		return 80
 	case KindPerson:
 		return 70
+	case KindCnIDCard:
+		return 650
 	default:
 		// A custom kind yields to every built-in one where their spans
 		// overlap, so a credential inside a custom match stays a secret.

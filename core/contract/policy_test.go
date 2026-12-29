@@ -169,7 +169,7 @@ func TestPolicyRegexRuleAcceptsValueGroups(t *testing.T) {
 	}
 }
 
-func TestDefaultKindRulesCoverEveryKindAndEnableOnlySecrets(t *testing.T) {
+func TestDefaultKindRulesCoverEveryKindAndEnableOnlySecretsAndNationalIDs(t *testing.T) {
 	rules := DefaultPrivacyKindRules()
 	if len(rules) != len(PrivacyKinds()) {
 		t.Fatalf("kind rules = %#v", rules)
@@ -188,7 +188,7 @@ func TestDefaultKindRulesCoverEveryKindAndEnableOnlySecrets(t *testing.T) {
 		if rule.Style != wantStyle {
 			t.Fatalf("kind %q default style = %q", rule.Kind, rule.Style)
 		}
-		if wantEnabled := rule.Kind == "common_secret"; rule.Enabled != wantEnabled {
+		if wantEnabled := rule.Kind == "common_secret" || rule.Kind == "cn_id_card"; rule.Enabled != wantEnabled {
 			t.Fatalf("kind %q default enabled = %v", rule.Kind, rule.Enabled)
 		}
 		if !rule.Notify {

@@ -24,6 +24,7 @@ var privacyKinds = []string{
 	"private_person",
 	"private_address",
 	"private_date",
+	"cn_id_card",
 }
 
 // placeholderStyleLockedKinds are kinds whose placeholder shape is a safety
@@ -36,6 +37,7 @@ var placeholderStyleLockedKinds = []string{
 	"private_person",
 	"private_address",
 	"private_date",
+	"cn_id_card",
 }
 
 // customPrivacyKindPattern is Core's contract.IsCustomPrivacyKind: a prefix
@@ -1430,7 +1432,7 @@ func validateLabelMapping(value any) error {
 func validateCanonicalPrivacyKind(value any) error {
 	switch kind, _ := asString(value); kind {
 	case "email", "phone", "account", "payment_card", "ip_address", "url", "common_secret",
-		"private_address", "private_date", "private_person":
+		"private_address", "private_date", "private_person", "cn_id_card":
 		return nil
 	}
 	return errors.New("privacy model canonical label kind is invalid")

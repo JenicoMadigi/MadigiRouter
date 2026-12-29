@@ -119,13 +119,29 @@ func (engine *Engine) Inspect(ctx context.Context, policy Policy, protocol contr
 		}
 		detector = custom
 	}
-	findings, err := detector.Detect(ctx, DetectInput{
+	detectInput := DetectInput{
 		Protocol:             protocol,
 		ExpectedLocalModelID: policy.LocalModelID,
 		Segments:             segments,
-	})
+	}
+	findings, err := detector.Detect(ctx, detectInput)
 	if err != nil {
 		return Result{}, normalizeDetectorError(ctx, err)
+	}
+	if policy.Mode == ModeLocalModel {
+		// The local model has no Chinese resident identity card label, and a
+		// model-only pass would forward a checksum-valid number verbatim. Pair
+		// every model pass with the deterministic checksum rule; it is high
+		// precision, and its findings carry confidence 1.
+		supplemental, supplementalErr := engine.regexDetector.Detect(ctx, detectInput)
+		if supplementalErr != nil {
+			return Result{}, normalizeDetectorError(ctx, supplementalErr)
+		}
+		for _, finding := range supplemental {
+			if finding.Kind == KindCnIDCard {
+				findings = append(findings, finding)
+			}
+		}
 	}
 	findings, err = normalizeFindings(findings, segments)
 	if err != nil {
@@ -393,7 +409,8 @@ func validMinConfidence(value float64) bool {
 func validKind(kind Kind) bool {
 	switch kind {
 	case KindEmail, KindPhone, KindAccount, KindPaymentCard,
-		KindIPAddress, KindURL, KindCommonSecret, KindAddress, KindDate, KindPerson:
+		KindIPAddress, KindURL, KindCommonSecret, KindAddress, KindDate, KindPerson,
+		KindCnIDCard:
 		return true
 	default:
 		return contract.IsCustomPrivacyKind(string(kind))

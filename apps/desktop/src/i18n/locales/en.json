@@ -2314,6 +2314,7 @@
     "private_address": "Private address",
     "private_date": "Private date",
     "private_person": "Person name",
+    "cn_id_card": "Chinese resident ID",
     "unknown": "Other",
     "natural": "Reserved-domain stand-in",
     "token": "Token placeholder",

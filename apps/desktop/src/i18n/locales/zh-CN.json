@@ -2314,6 +2314,7 @@
     "private_address": "私人地址",
     "private_date": "私人日期",
     "private_person": "人名",
+    "cn_id_card": "中国居民身份证号",
     "unknown": "其他",
     "natural": "保留域假值",
     "token": "标记占位符",

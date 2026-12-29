@@ -2314,6 +2314,7 @@
     "private_address": "私用の住所",
     "private_date": "私用の日付",
     "private_person": "人名",
+    "cn_id_card": "中国居民身分証番号",
     "unknown": "その他",
     "natural": "予約ドメインのマスク値",
     "token": "トークンプレースホルダー",

@@ -19,6 +19,7 @@ var privacyHitKindOrder = []contract.CanonicalKind{
 	contract.CanonicalKindAddress,
 	contract.CanonicalKindDate,
 	contract.CanonicalKindPerson,
+	contract.CanonicalKindCnIDCard,
 }
 
 // privacyRestoreSummaryText renders the restore event. Tool-argument restores

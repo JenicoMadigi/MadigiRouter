@@ -152,6 +152,7 @@ const privacyTokenKinds: Array<[string, PrivacyKind]> = [
   ["PHONE", "phone"],
   ["DATE", "private_date"],
   ["URL", "url"],
+  ["CN_ID_CARD", "cn_id_card"],
 ];
 
 export interface PrivacyHitGroup {

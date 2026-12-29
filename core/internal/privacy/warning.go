@@ -50,6 +50,7 @@ func warningKindCounts(findings []Finding) []WarningKindCount {
 		KindAddress,
 		KindDate,
 		KindPerson,
+		KindCnIDCard,
 	}
 	result := make([]WarningKindCount, 0, len(counts))
 	for _, kind := range order {

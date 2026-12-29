@@ -11,7 +11,7 @@
 | Latest update | 2026-12-26 |
 
 <!-- AUTO:OVERVIEW:START -->
-**Current version: v1.1.0** · Kernel: AstrLink 0.3.20 (e617773) · Latest release: 2026-12-29 · Official platforms: Windows 10/11 x64 · macOS 13.4+ Intel x64 · Linux Ubuntu 22.04+ x64
+**Current version: v1.1.1** · Kernel: AstrLink 0.3.20 (e617773) · Latest release: 2026-12-29 · Official platforms: Windows 10/11 x64 · macOS 13.4+ Intel x64 · Linux Ubuntu 22.04+ x64
 <!-- AUTO:OVERVIEW:END -->
 
 > This specification defines MAR's system boundaries, component responsibilities, interface contracts, data and privacy behaviors, performance and security requirements, and acceptance matrix. It is the common baseline for R&D, testing, release, and compliance review. See [Product Requirements Document (PRD)](PRD.md) for the requirement background and priority, and see [Architecture Design](ARCHITECTURE.md) for the implementation map.
@@ -109,11 +109,11 @@ MAR.exe (Desktop Host · MyGo)
 <!-- AUTO:STATS:START -->
 | Metric | Value |
 | --- | ---: |
-| Go source (non-test) | 233,662 lines |
-| TypeScript / TSX source (non-test) | 165,498 lines |
+| Go source (non-test) | 233,797 lines |
+| TypeScript / TSX source (non-test) | 165,509 lines |
 | Rust model workers | 9,893 lines |
 | Go internal packages (`core/internal`) | 52 |
-| Automated test code (Go / TS / TSX) | 267,386 lines |
+| Automated test code (Go / TS / TSX) | 267,481 lines |
 | Markdown documents | 41 |
 
 _Statistics are computed from the current source tree by `scripts/sync-docs.mjs` on every release._
@@ -257,20 +257,21 @@ Policy engine: by category/whitelist/threshold → allow | warn | block | redact
 Response flow → RestorePlaceholders / CarryRestorer → Original text returned to client
 ```
 
-### 6.2 Entity categories (10 categories)
+### 6.2 Entity categories (11 categories)
 
 | Serial number | Category | Identifier | Main detection channel |
 | --- | --- | --- | --- |
 | 1 | Email | `email` | Rules + Model |
-| 2 | Phone | `phone` | Rules + Model |
+| 2 | Phone | `phone` | Rules (including mainland 11-digit mobile numbers) + Model |
 | 3 | Account | `account` | Rules + Model |
-| 4 | Bank Card | `payment_card` | Rules (Luhn) + Model |
+| 4 | Bank Card | `payment_card` | Rules (Luhn or UnionPay `62`-prefix shape) + Model |
 | 5 | IP address | `ip_address` | Rules (IP segment) + model |
 | 6 | Link | `url` | Rules (URL form) + model |
 | 7 | Common Key | `common_secret` | Rules + Model |
 | 8 | Address | `private_address` | Model (Context) |
 | 9 | Date | `private_date` | Model (Context) |
 | 10 | Name | `private_person` | Model (Context) |
+| 11 | Chinese resident ID | `cn_id_card` | Rules (GB 11643-1999 check digit and birth date) + deterministic supplement in local-model mode |
 
 ### 6.3 Strategic Actions
 

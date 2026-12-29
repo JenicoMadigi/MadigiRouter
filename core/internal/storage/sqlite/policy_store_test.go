@@ -215,6 +215,15 @@ WHERE id = 'policy_privacy_default'`,
 func previousDefaultKindRulesJSON(t *testing.T) json.RawMessage {
 	t.Helper()
 	rules := contract.DefaultPrivacyKindRules()
+	// This helper rebuilds the rule list older builds stored, before the
+	// cn_id_card kind existed. Loading a policy fills that kind in.
+	filtered := rules[:0]
+	for _, rule := range rules {
+		if rule.Kind != "cn_id_card" {
+			filtered = append(filtered, rule)
+		}
+	}
+	rules = filtered
 	for index := range rules {
 		switch rules[index].Kind {
 		case "url", "ip_address", "private_date":

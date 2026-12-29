@@ -6886,9 +6886,10 @@ components:
       description: >
         Per-kind detection switch, placeholder shape, and warning notification.
         url, ip_address, and private_date ship disabled because they are the
-        dominant false-positive sources for coding agents. common_secret,
+        dominant false-positive sources for coding agents. common_secret and
+        cn_id_card (GB 11643-1999 checksum-validated) ship enabled.
         payment_card, account, phone, private_person, private_address, and
-        private_date are rejected with any style other than token; models
+        private_date and cn_id_card are rejected with any style other than token; models
         regroup, truncate, or remark on stand-in numbers in ways restoration
         cannot follow. A rule for a custom kind also declares that kind, at
         most 32 per policy; it always uses token placeholders, such as
@@ -6944,6 +6945,7 @@ components:
         - private_person
         - private_address
         - private_date
+        - cn_id_card
     PrivacyCustomKind:
       type: string
       maxLength: 40

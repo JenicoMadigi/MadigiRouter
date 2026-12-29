@@ -35,6 +35,7 @@ var warningKindOrder = []string{
 	"private_address",
 	"private_date",
 	"private_person",
+	"cn_id_card",
 }
 
 // unknownWarningKind stands in for a kind from a newer Core.

@@ -12,6 +12,12 @@ This document records changes to each official version of MAR. The format follow
 - Privacy policy scene templates and import and export.
 - Views of usage and cost trends, breakdown of latency and failure rates.
 
+## [1.1.1] - 2026-12-29
+
+### Description
+
+- Privacy protection hardening: added the built-in cn_id_card kind (GB 11643-1999 check digit and birth date), enabled by default and auto-filled into existing policies on load, with token-only restoration markers. Local-model mode now pairs the Guard model with the deterministic identity-card rule so a model miss cannot forward a valid ID in plaintext. Built-in regex now covers mainland 11-digit mobile numbers, UnionPay 62-prefix 16-19 digit cards, and IPv4-mapped IPv6. Desktop UI, i18n, audit summaries, OpenAPI and docs were updated.
+
 ## [1.1.0] - 2026-12-29
 
 ### Description
@@ -89,7 +95,8 @@ This document records changes to each official version of MAR. The format follow
 - Brand system v3: amber orange `#F08C00` icon and unified brand source, application icon, Windows tray three states, macOS menu bar template, installer and official website assets; product blue `#2F6BFF` theme color.
 - The SHA-256 checksum of the official download page is consistent with that of the multi-environment download product.
 
-[Unreleased]: https://github.com/JenicoMadigi/MadigiRouter/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/JenicoMadigi/MadigiRouter/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.1.1
 [1.1.0]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.1.0
 [1.0.5]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.0.5
 [1.0.4]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.0.4

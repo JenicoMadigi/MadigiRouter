@@ -137,6 +137,7 @@ func PrivacyKinds() []string {
 		"private_person",
 		"private_address",
 		"private_date",
+		"cn_id_card",
 	}
 }
 
@@ -203,7 +204,7 @@ func validCustomKindLabel(label string) bool {
 func PlaceholderStyleLocked(kind string) bool {
 	switch kind {
 	case "common_secret", "private_person", "private_address", "private_date",
-		"phone", "payment_card", "account":
+		"phone", "payment_card", "account", "cn_id_card":
 		return true
 	default:
 		return IsCustomPrivacyKind(kind)
@@ -212,9 +213,11 @@ func PlaceholderStyleLocked(kind string) bool {
 
 // DefaultPrivacyKindRules seeds one rule per kind.
 //
-// Only common_secret is enabled. A leaked credential can be used by whoever
-// reads it, and its shapes are distinctive enough to find with few false
-// alarms. Names, contact details, numbers, and addresses are everywhere in a
+// Only common_secret and cn_id_card are enabled. A leaked credential can be
+// used by whoever reads it, and its shapes are distinctive enough to find with
+// few false alarms. A checksum-valid Chinese resident identity number is a
+// government identifier whose exposure cannot be undone. Names, contact
+// details, numbers, and addresses are everywhere in a
 // coding agent's prompts as test data, documentation, and log lines, so each
 // of those kinds is one switch away instead of on. Every kind notifies.
 func DefaultPrivacyKindRules() []PolicyKindRule {
@@ -224,7 +227,8 @@ func DefaultPrivacyKindRules() []PolicyKindRule {
 		if PlaceholderStyleLocked(kind) {
 			style = PlaceholderStyleToken
 		}
-		rules = append(rules, PolicyKindRule{Kind: kind, Enabled: kind == "common_secret", Style: style, Notify: true})
+		enabled := kind == "common_secret" || kind == "cn_id_card"
+		rules = append(rules, PolicyKindRule{Kind: kind, Enabled: enabled, Style: style, Notify: true})
 	}
 	return rules
 }
@@ -362,6 +366,7 @@ func RegexDetectorKinds() []string {
 		"ip_address",
 		"url",
 		"common_secret",
+		"cn_id_card",
 	}
 }
 

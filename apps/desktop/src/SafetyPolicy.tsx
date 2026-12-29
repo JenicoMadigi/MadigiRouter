@@ -409,6 +409,7 @@ const CANONICAL_KIND_VALUES: readonly CanonicalPrivacyKind[] = [
   "private_address",
   "private_date",
   "private_person",
+  "cn_id_card",
 ];
 
 function canonicalKindOptions(): ReadonlyArray<{
@@ -467,6 +468,7 @@ function placeholderStyleLockReason(
     case "payment_card":
     case "account":
     case "phone":
+    case "cn_id_card":
       return i18n.t("safety.numberLock");
     default:
       return undefined;

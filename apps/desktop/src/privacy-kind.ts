@@ -15,6 +15,7 @@ export const PRIVACY_KIND_ORDER = [
   "private_address",
   "private_date",
   "private_person",
+  "cn_id_card",
   "unknown",
 ] as const;
 

@@ -20,7 +20,7 @@
 </p>
 
 <!-- AUTO:OVERVIEW:START -->
-**Current version: v1.1.0** · Kernel: AstrLink 0.3.20 (e617773) · Latest release: 2026-12-29 · Official platforms: Windows 10/11 x64 · macOS 13.4+ Intel x64 · Linux Ubuntu 22.04+ x64
+**Current version: v1.1.1** · Kernel: AstrLink 0.3.20 (e617773) · Latest release: 2026-12-29 · Official platforms: Windows 10/11 x64 · macOS 13.4+ Intel x64 · Linux Ubuntu 22.04+ x64
 <!-- AUTO:OVERVIEW:END -->
 
 ---
@@ -128,12 +128,12 @@ Typical request lifecycle:
 
 | Channel | Implementation | Sensitive patterns | Model required |
 | --- | --- | --- | --- |
-| Rules | `core/internal/privacy` (regular expressions + structural checks such as Luhn, IP ranges and URL shapes) | High-confidence secrets, payment cards, email addresses and more | No, works out of the box |
+| Rules | `core/internal/privacy` (regular expressions + structural checks such as Luhn, GB 11643 check digits, IP ranges and URL shapes) | High-confidence secrets, payment cards, email addresses, mainland mobile numbers, Chinese resident ID numbers and more | No, works out of the box |
 | Model | `privacy-worker` (Rust) + ONNX Runtime + Guard local privacy model | Contextual entities such as names, addresses and dates | Yes, downloaded in-app or imported locally |
 
-The Guard local model is embedded by Madigi as `AstrLink Guard` (model repository `QuantumNous/astrlink-guard` `v0.1.3`): a compact Chinese/English privacy model fine-tuned for prompts and code, with about 37.1 MB of INT8 weights (`model_int8.onnx` 331 KB + `.onnx_data` 37.12 MB), 10 entity classes and a confidence threshold of ≥ 0.80 (the desktop app warns below that threshold).
+The Guard local model is embedded by Madigi as `AstrLink Guard` (model repository `QuantumNous/astrlink-guard` `v0.1.3`): a compact Chinese/English privacy model fine-tuned for prompts and code, with about 37.1 MB of INT8 weights (`model_int8.onnx` 331 KB + `.onnx_data` 37.12 MB), 10 contextual entity classes and a confidence threshold of ≥ 0.80 (the desktop app warns below that threshold). Every local-model pass is also paired with the deterministic Chinese resident ID rule, so a model miss cannot forward a checksum-valid identity number.
 
-### Ten sensitive entity classes
+### Eleven sensitive entity classes
 
 | Category | Identifier | Category | Identifier |
 | --- | --- | --- | --- |
@@ -142,6 +142,9 @@ The Guard local model is embedded by Madigi as `AstrLink Guard` (model repositor
 | IP address | `ip_address` | URL | `url` |
 | Common secret | `common_secret` | Private address | `private_address` |
 | Date | `private_date` | Person | `private_person` |
+| Chinese resident ID | `cn_id_card` | | |
+
+`cn_id_card` validates the GB 11643-1999 check digit and birth date. It runs in both rule and local-model modes and ships enabled. Mainland mobile numbers (`phone`) and UnionPay `62`-prefix cards (`payment_card`) are also recognized by the built-in rule channel.
 
 ### Four policy actions
 
@@ -301,11 +304,11 @@ For details see [CONTRIBUTING.md](CONTRIBUTING.md), the [Release Guide](docs/REL
 <!-- AUTO:STATS:START -->
 | Metric | Value |
 | --- | ---: |
-| Go source (non-test) | 233,662 lines |
-| TypeScript / TSX source (non-test) | 165,498 lines |
+| Go source (non-test) | 233,797 lines |
+| TypeScript / TSX source (non-test) | 165,509 lines |
 | Rust model workers | 9,893 lines |
 | Go internal packages (`core/internal`) | 52 |
-| Automated test code (Go / TS / TSX) | 267,386 lines |
+| Automated test code (Go / TS / TSX) | 267,481 lines |
 | Markdown documents | 41 |
 
 _Statistics are computed from the current source tree by `scripts/sync-docs.mjs` on every release._
@@ -314,11 +317,11 @@ _Statistics are computed from the current source tree by `scripts/sync-docs.mjs`
 ## Versioning and releases
 
 <!-- AUTO:RELEASE:START -->
-**Current release: v1.1.0 (2026-12-29)**
+**Current release: v1.1.1 (2026-12-29)**
 
 - Version source of truth: `apps/desktop/package.json`
 - Release history: [docs/CHANGELOG.md](docs/CHANGELOG.md)
-- Source tag: `v1.1.0`
+- Source tag: `v1.1.1`
 - Release automation: [scripts/publish-github.ps1](scripts/publish-github.ps1) · [scripts/sync-docs.mjs](scripts/sync-docs.mjs) · [docs/RELEASE.md](docs/RELEASE.md)
 - Official downloads: [GitHub Releases](https://github.com/JenicoMadigi/MadigiRouter/releases)
 <!-- AUTO:RELEASE:END -->

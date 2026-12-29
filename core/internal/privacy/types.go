@@ -121,6 +121,7 @@ const (
 	KindAddress      Kind = "private_address"
 	KindDate         Kind = "private_date"
 	KindPerson       Kind = "private_person"
+	KindCnIDCard     Kind = "cn_id_card"
 )
 
 type Segment struct {

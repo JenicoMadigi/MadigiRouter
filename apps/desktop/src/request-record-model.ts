@@ -1153,6 +1153,7 @@ const privacyHitKinds = new Set([
   "private_address",
   "private_date",
   "private_person",
+  "cn_id_card",
 ]);
 
 function parsePrivacyRestore(
