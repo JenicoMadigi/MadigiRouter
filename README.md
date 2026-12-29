@@ -44,15 +44,15 @@
 
 ## Screenshots
 
-These screenshots show the MAR desktop interface in **English**, using simulated accounts, usage, costs and request content. Click any image to view it at full size.
+These screenshots are captured from the running MAR desktop application (`MAR.exe`) in **English**, using simulated accounts, usage, costs and request content. Click any image to view it at full size.
 
-| Live requests · light theme | Live requests · dark theme |
+| Request records · light theme | Request records · dark theme |
 | --- | --- |
-| [![Live requests in the light theme](assets/screenshots/requests-light.en.jpg)](assets/screenshots/requests-light.en.jpg) | [![Live requests in the dark theme](assets/screenshots/requests-dark.en.jpg)](assets/screenshots/requests-dark.en.jpg) |
+| [![Request records in the light theme](assets/screenshots/requests-light.en.jpg)](assets/screenshots/requests-light.en.jpg) | [![Request records in the dark theme](assets/screenshots/requests-dark.en.jpg)](assets/screenshots/requests-dark.en.jpg) |
 | **Overview** | **API providers** |
-| [![Overview with simulated usage and cost data](assets/screenshots/overview.en.jpg)](assets/screenshots/overview.en.jpg) | [![API providers with accounts, quotas, costs and performance](assets/screenshots/providers.en.jpg)](assets/screenshots/providers.en.jpg) |
+| [![Overview with simulated usage and cost data](assets/screenshots/overview.en.jpg)](assets/screenshots/overview.en.jpg) | [![API providers with connection status, costs and performance](assets/screenshots/providers.en.jpg)](assets/screenshots/providers.en.jpg) |
 | **On-device privacy protection** | **Request details** |
-| [![Local privacy detection, redaction policies and response restoration settings](assets/screenshots/privacy.en.jpg)](assets/screenshots/privacy.en.jpg) | [![Agent conversation with expanded tool calls and performance statistics](assets/screenshots/request-detail.en.jpg)](assets/screenshots/request-detail.en.jpg) |
+| [![Local privacy detection, redaction policies and response restoration settings](assets/screenshots/privacy.en.jpg)](assets/screenshots/privacy.en.jpg) | [![Request details with conversation turns and performance statistics](assets/screenshots/request-detail.en.jpg)](assets/screenshots/request-detail.en.jpg) |
 
 Compact window: [requests-compact.en.jpg](assets/screenshots/requests-compact.en.jpg).
 
