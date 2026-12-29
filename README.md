@@ -21,8 +21,6 @@
 
 <!-- AUTO:OVERVIEW:START -->
 **Current version: v1.0.5** · Kernel: AstrLink 0.3.20 (e617773) · Latest release: 2026-12-28 · Official platform: Windows 10/11 x64
-
-[![Version](https://img.shields.io/badge/version-v1.0.5-2F6BFF.svg)](docs/CHANGELOG.md) [![License](https://img.shields.io/badge/license-Apache--2.0%20%7C%20AGPL--3.0-F08C00.svg)](LICENSING.md) [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-05080F.svg)](#quick-start)
 <!-- AUTO:OVERVIEW:END -->
 
 ---
@@ -185,7 +183,7 @@ Server 10.24.8.16                 →   <IP_ADDRESS_19be44…>               →
 
 ### Install and first run
 
-1. Download the latest `mar-setup-<version>-amd64.exe` from <https://v1.pc.madigi.com/MRA/> and install it. The current official build is `mar-setup-1.0.2-amd64.exe` (108,656,357 bytes, SHA-256 `36ae7a5d709c00c5e3ed9d25c29043187cce52455e86861602aa385e634a510b`).
+1. Download the latest `mar-setup-<version>-amd64.exe` from [GitHub Releases](https://github.com/JenicoMadigi/MadigiRouter/releases/latest) and install it. The current official build is `mar-setup-1.0.2-amd64.exe` (108,656,357 bytes, SHA-256 `36ae7a5d709c00c5e3ed9d25c29043187cce52455e86861602aa385e634a510b`).
 2. Launch **MAR** and add API providers or connect subscription accounts (Codex / Claude / Grok), API keys, Coding Plans or compatible gateways.
 3. Create an access token. Assigning one token per agent client is recommended for auditing and revocation.
 4. Point your client's API Base URL to `http://127.0.0.1:8317`, use the access token as a Bearer token, and choose a compatible protocol:
@@ -308,7 +306,7 @@ For details see [CONTRIBUTING.md](CONTRIBUTING.md), the [Release Guide](docs/REL
 | Rust model workers | 9,893 lines |
 | Go internal packages (`core/internal`) | 52 |
 | Automated test code (Go / TS / TSX) | 267,386 lines |
-| Markdown documents | 41 |
+| Markdown documents | 40 |
 
 _Statistics are computed from the current source tree by `scripts/sync-docs.mjs` on every release._
 <!-- AUTO:STATS:END -->
@@ -322,7 +320,7 @@ _Statistics are computed from the current source tree by `scripts/sync-docs.mjs`
 - Release history: [docs/CHANGELOG.md](docs/CHANGELOG.md)
 - Source tag: `v1.0.5`
 - Release automation: [scripts/publish-github.ps1](scripts/publish-github.ps1) · [scripts/sync-docs.mjs](scripts/sync-docs.mjs) · [docs/RELEASE.md](docs/RELEASE.md)
-- Official downloads: <https://v1.pc.madigi.com/MRA/>
+- Official downloads: [GitHub Releases](https://github.com/JenicoMadigi/MadigiRouter/releases)
 <!-- AUTO:RELEASE:END -->
 
 Every iteration is published with one command that bumps the version, updates the changelog, regenerates documentation, commits, tags, pushes source to GitHub and creates a GitHub Release:

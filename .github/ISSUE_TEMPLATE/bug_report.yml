@@ -16,8 +16,8 @@ body:
       label: must read before submitting
       description: GitHub's markdown description will not enter the issue after submission. The text will be written in this section, please do not delete or clear it.
       value: |
-        - Documentation: https://github.com/Calcium-Ion/AstrLink/tree/main/docs/guides
-        - Development and Verification Guide: https://github.com/Calcium-Ion/AstrLink/blob/main/CONTRIBUTING.md
+        - Documentation: https://github.com/JenicoMadigi/MadigiRouter/tree/main/docs/guides
+        - Development and Verification Guide: https://github.com/JenicoMadigi/MadigiRouter/blob/main/CONTRIBUTING.md
         - Please state the facts and evidence in concise language. Large sections of AI text that have not been manually filtered must not be directly pasted into the Issue text or subsequent comments.
         - Warning: Issues that delete this template, delete section titles, or arbitrarily clear content may be closed directly; those who submit large sections of AI text without manual filtering multiple times, or who repeatedly submit malicious submissions, may be blocked. Issues/PRs submitted based on AI batch scanning results will not be accepted, and the submitter will be blocked directly.
         - Requests, logs, and screenshots must be desensitized first to remove API Keys, OAuth tokens, cookies, private prompts, and personal information.
@@ -58,9 +58,9 @@ body:
     attributes:
       label: Submit confirmation
       options:
-        - label: "**Non-duplicate issue:** I have searched for existing [Issues](https://github.com/Calcium-Ion/AstrLink/issues?q=is%3Aissue) and confirmed that there are currently no similar issues."
+        - label: "**Non-duplicate issue:** I have searched for existing [Issues](https://github.com/JenicoMadigi/MadigiRouter/issues?q=is%3Aissue) and confirmed that there are currently no similar issues."
           required: true
-        - label: "**Read before submitting:** I have fully read the "Read before submitting" above, and have checked [document](https://github.com/Calcium-Ion/AstrLink/tree/main/docs/guides) and project README to confirm that this is not a usage, configuration or access issue."
+        - label: "**Read before submitting:** I have fully read the "Read before submitting" above, and have checked [document](https://github.com/JenicoMadigi/MadigiRouter/tree/main/docs/guides) and project README to confirm that this is not a usage, configuration or access issue."
           required: true
         - label: "**Supported versions:** I have provided an accurate version number or commit (not `latest` or `unknown`) and confirmed that the problem can be reproduced in an unmodified, supported version of this repository."
           required: true

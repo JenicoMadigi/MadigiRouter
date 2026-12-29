@@ -71,15 +71,9 @@ Independent inbound protocols like Converse. Other structures and fields added b
 
 ## Relevant protocol information
 
-- [OpenAI Inference Description](https://developers.openai.com/api/docs/guides/reasoning): How encrypted inference content is used in subsequent calls.
-- [Anthropic Thought Block Retention Requirements] (https://platform.claude.com/docs/en/build-with-claude/thinking#preserving-thinking-blocks): Completely return the Thought Block, signature and hidden thought data.
-- [Google Think Signature Instructions](https://ai.google.dev/gemini-api/docs/thinking#signatures): Signature and subsequent postback requirements in the response fragment.
-- [Google Gen AI Python types][google-genai-types]: `thought_signature` in SDK
-  field.
-- [Google ADK Compatible Implementation](https://github.com/google/adk-python/blob/main/src/google/adk/models/lite_llm.py): Chat
-  Completions signature and reflection blocks in compatible formats.
-- [OpenRouter inference details](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens): `reasoning.encrypted`
-  and `reasoning.text` definition.
-
-[google-genai-types]:
-  https://github.com/googleapis/python-genai/blob/main/google/genai/types.py
+- OpenAI inference documentation: how encrypted reasoning content is used in subsequent calls.
+- Anthropic thinking-block retention requirements: return the thinking block, signature and hidden thinking data unchanged.
+- Google Gemini thought-signature instructions: signature and replay requirements in response fragments.
+- [Google Gen AI Python types](https://github.com/googleapis/python-genai/blob/main/google/genai/types.py): the `thought_signature` field in the SDK.
+- [Google ADK compatible implementation](https://github.com/google/adk-python/blob/main/src/google/adk/models/lite_llm.py): chat Completions signature and reasoning blocks in compatible formats.
+- OpenRouter reasoning details: `reasoning.encrypted` and `reasoning.text` definitions.

@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Documentation/Documentation
-    url: https://github.com/Calcium-Ion/AstrLink/tree/main/docs/guides
+    url: https://github.com/JenicoMadigi/MadigiRouter/tree/main/docs/guides
     about: Please check the documentation before submitting an issue to confirm that the existing instructions cannot solve your problem.
   - name: Participate in development / Contributing
-    url: https://github.com/Calcium-Ion/AstrLink/blob/main/CONTRIBUTING.md
+    url: https://github.com/JenicoMadigi/MadigiRouter/blob/main/CONTRIBUTING.md
     about: For development environment, source code running and change verification, please refer to the contribution guide.

@@ -46,7 +46,7 @@ English template: `.github/PULL_REQUEST_TEMPLATE/en.md`
 ## ✅ Check items before submission / Checklist
 
 - [ ] **Manual confirmation:** I have reviewed and refined the full text and am responsible for its accuracy and completeness; large sections of AI text that have not been manually filtered are not pasted in the main text and subsequent comments.
-- [ ] **Non-duplicate submission:** I have searched for the existing [Issues](https://github.com/Calcium-Ion/AstrLink/issues) and [PRs](https://github.com/Calcium-Ion/AstrLink/pulls) to confirm that they are not duplicate submissions.
+- [ ] **Non-duplicate submission:** I have searched for the existing [Issues](https://github.com/JenicoMadigi/MadigiRouter/issues) and [PRs](https://github.com/JenicoMadigi/MadigiRouter/pulls) to confirm that they are not duplicate submissions.
 - [ ] **New function associated with Issue:** If this PR is marked as `New feature`, I have associated the corresponding Issue; if there is no Issue yet, I have created it myself.
 - [ ] **Pre-communication:** If the changes are major or involve directional changes, we have communicated with the maintainer in the associated Issue and reached an agreement.
 - [ ] **Scope Focus:** This PR is a focused change and does not contain extraneous code.

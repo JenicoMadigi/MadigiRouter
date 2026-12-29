@@ -610,7 +610,7 @@ export const meta = {
     {
       id: "acme",
       name: "Acme AI",
-      baseUrl: "https://api.acme.example/v1",
+      baseUrl: "http://127.0.0.1:8787/v1",
       auth: "bearer",
       protocols: { "openai.chat": { stream: true } },
       convert: true,

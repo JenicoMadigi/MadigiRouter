@@ -57,18 +57,18 @@ The manufacturer does not need to fill in the API address by default: in **API a
 Just select the site where the account is located. You only need to select it when accessing through a reverse proxy or other regions.
 **Custom Address** and fill it out. The authentication method is also determined by the default, only the **Custom** type needs to be selected.| Manufacturer | Domestic Site / Official Address | International Site | Model List |
 |---------------- | -------------------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------- |
-| OpenAI | `https://api.openai.com/v1` | — | Pull or add manually |
-| Anthropic | `https://api.anthropic.com` | — | Pull or add manually |
+| OpenAI | `Built-in official address` | — | Pull or add manually |
+| Anthropic | `Built-in official address` | — | Pull or add manually |
 | Vertex AI | Automatically generate official addresses by project area | — | Official directory or add manually |
-| Gemini | `https://generativelanguage.googleapis.com` | — | Pull or add manually |
-| DeepSeek | `https://api.deepseek.com/v1` | — | Pull or add manually |
-| Qianwen (Hundred Refinements) | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` | Manual Add |
-| Kimi (Moonshot) | `https://api.moonshot.cn/v1` | `https://api.moonshot.ai/v1` | Pull or add manually |
-| GLM | `https://open.bigmodel.cn/api/paas/v4` | `https://api.z.ai/api/paas/v4` | Manually added |
-| MiniMax | `https://api.minimax.cn/v1` | `https://api.minimax.io/v1` | Pull or add manually |
-| Doubao (Volcano Ark) | `https://ark.cn-beijing.volces.com/api/v3` | — | Manually add model ID or inference access point ID starting with `ep-` |
-| xAI (Grok) | `https://api.x.ai/v1` | — | Pull or add manually |
-| OpenCode Zen | `https://opencode.ai/inference/v1` | — | Pull or add manually |
+| Gemini | `Built-in official address` | — | Pull or add manually |
+| DeepSeek | `Built-in official address` | — | Pull or add manually |
+| Qianwen (Hundred Refinements) | `Built-in official address` | `Built-in official address` | Manual Add |
+| Kimi (Moonshot) | `Built-in official address` | `Built-in official address` | Pull or add manually |
+| GLM | `Built-in official address` | `Built-in official address` | Manually added |
+| MiniMax | `Built-in official address` | `Built-in official address` | Pull or add manually |
+| Doubao (Volcano Ark) | `Built-in official address` | — | Manually add model ID or inference access point ID starting with `ep-` |
+| xAI (Grok) | `Built-in official address` | — | Pull or add manually |
+| OpenCode Zen | `Built-in official address` | — | Pull or add manually |
 
 Whether the "pull" is successful depends on whether the provider supports the model discovery interface and whether the account has permissions. When it cannot be pulled, please add it manually by the actual model ID in the console.
 
@@ -84,7 +84,7 @@ Select **Vertex AI**, use Google
 Cloud service account JSON is connected to Gemini, Claude and OpenAI compatible conversation models, supporting ordinary replies, streaming replies and tool calls.
 
 1. Enable billing and Vertex AI in your Google Cloud project
-   API, grant the required permissions to the service account, and activate the model to be used. For details, see [Service Account Authentication] (https://cloud.google.com/vertex-ai/docs/authentication).
+   API, grant the required permissions to the service account, and activate the model to be used. For details, see the Google Cloud service-account authentication documentation.
 2. Paste the service account JSON or select the JSON file and check the project ID and region. After identification, the account and key items are displayed, and the private key content is hidden. Region default
    `global`, please fill in according to the model support range; the API address is automatically generated, and custom domain names are not supported. You can continue to use the saved key when editing, click "Replace" and enter a new key.
 3. Pull or add the model manually, check the entry protocol, save and test. What is pulled is the official catalog, which does not mean that the project has activated the model or that there are available quotas in the region; if the model cannot be found, it can be added manually.
@@ -124,10 +124,10 @@ ADC, self-deployed model endpoints, Embedding, or independent image/audio/video 
 
 | API provider | Domestic site / official address | International site | Native entrance protocol |
 | ------------------- | ------------------------------------------------ | ------------------------------------------------ | -------------------------------------------------------- |
-| OpenCode Go | `https://opencode.ai/inference/go/v1` | — | Select Responses, Anthropic Messages, Chat, or Gemini by model |
-| Kimi Coding | `https://api.kimi.ai/coding` | — | Responses, Anthropic Messages, Chat, Models |
-| GLM Coding Plan | `https://open.bigmodel.cn/api/coding/paas/v4` | `https://api.z.ai/api/coding/paas/v4` | Responses, Anthropic Messages, Chat |
-| MiniMax Coding Plan | `https://api.minimax.cn/v1` | `https://api.minimax.io/v1` | Responses, Anthropic Messages, Chat, Models |
+| OpenCode Go | `Built-in official address` | — | Select Responses, Anthropic Messages, Chat, or Gemini by model |
+| Kimi Coding | `Built-in official address` | — | Responses, Anthropic Messages, Chat, Models |
+| GLM Coding Plan | `Built-in official address` | `Built-in official address` | Responses, Anthropic Messages, Chat |
+| MiniMax Coding Plan | `Built-in official address` | `Built-in official address` | Responses, Anthropic Messages, Chat, Models |
 
 After selecting a site, you can use all the native protocols of the subscription, and AstrLink will switch to the path corresponding to the manufacturer according to the requested protocol. Saved Vendor Claude
 Code addresses (such as `…/anthropic`) are also valid. Chat requests for GLM Coding Plan are always sent to

@@ -169,8 +169,6 @@ const fmt = (n) => nf.format(n);
 function overviewBlock() {
   return [
     `**Current version: v${version}** · Kernel: ${KERNEL.name} ${KERNEL.version} (${KERNEL.commit}) · Latest release: ${latest.date} · Official platform: Windows 10/11 x64`,
-    "",
-    `[![Version](https://img.shields.io/badge/version-v${version}-2F6BFF.svg)](docs/CHANGELOG.md) [![License](https://img.shields.io/badge/license-Apache--2.0%20%7C%20AGPL--3.0-F08C00.svg)](LICENSING.md) [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-05080F.svg)](#quick-start)`,
   ].join("\n");
 }
 
@@ -197,7 +195,7 @@ function releaseBlock() {
     "- Release history: [docs/CHANGELOG.md](docs/CHANGELOG.md)",
     `- Source tag: \`v${version}\``,
     "- Release automation: [scripts/publish-github.ps1](scripts/publish-github.ps1) · [scripts/sync-docs.mjs](scripts/sync-docs.mjs) · [docs/RELEASE.md](docs/RELEASE.md)",
-    "- Official downloads: <https://v1.pc.madigi.com/MRA/>",
+    "- Official downloads: [GitHub Releases](https://github.com/JenicoMadigi/MadigiRouter/releases)",
   ].join("\n");
 }
 

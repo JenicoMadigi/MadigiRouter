@@ -67,4 +67,4 @@ Not within the security scope of this warehouse (please contact the correspondin
 
 ## Versions and Updates
 
-Security fixes are rolled into the latest 1.0.x version and are noted in [docs/CHANGELOG.md](docs/CHANGELOG.md). It is strongly recommended that users only obtain the installation package from the official channel <https://v1.pc.madigi.com/MRA/> or this warehouse Releases, and check SHA-256.
+Security fixes are rolled into the latest 1.0.x version and are noted in [docs/CHANGELOG.md](docs/CHANGELOG.md). It is strongly recommended that users only obtain the installation package from this repository's [GitHub Releases](https://github.com/JenicoMadigi/MadigiRouter/releases), and check SHA-256.

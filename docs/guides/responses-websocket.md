@@ -102,5 +102,4 @@ Compatible with the nested message format used by older clients, that is, placin
 
 HTTP-only `stream`, `stream_options`, and `background` fields are not forwarded to upstream.
 
-For details of the agreement, see
-[OpenAI WebSocket Mode Description] (https://developers.openai.com/api/docs/guides/websocket-mode), provider configuration fields see [Control Interface Definition] (../../contracts/control-api.openapi.yaml).
+For protocol details, see the OpenAI WebSocket mode documentation. Provider configuration fields are described in [Control Interface Definition](../../contracts/control-api.openapi.yaml).

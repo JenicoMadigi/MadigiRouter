@@ -145,8 +145,8 @@ first run; afterwards the OTA panel in About (Settings) owns it.
 ```powershell
 cd ota
 go run ./cmd/otad -addr 127.0.0.1:8090 -data ./ota-data `
-  -public-url https://ota.example.com -app-id MAR -api-key <key> `
-  -site-url https://superwork.madigi.com/MRA/
+  -public-url http://127.0.0.1:8090 -app-id MAR -api-key <key> `
+  -site-url http://127.0.0.1:8090/
 ```
 
 Flags fall back to `MAR_OTA_ADDR`, `MAR_OTA_DATA`, `MAR_OTA_PUBLIC_URL`,
@@ -156,27 +156,17 @@ self-contained upload console: it presigns with WebCrypto-signed admin requests,
 PUTs the chosen file, fills `filePath`, `fileSize` and `checkSum` automatically,
 publishes the metadata JSON and previews the catalog a client receives.
 
-### Deployment behind a path prefix (superwork.madigi.com/MRA/)
+### Deployment behind a path prefix
 
-The production service runs as the `jenico` user on 182.16.16.21, loopback
-only, and is published through a small PHP proxy because that user cannot edit
-the host's nginx configuration:
+The service signs the documented endpoint path only, so it can be exposed
+behind a reverse proxy that mounts it under a path prefix, for example
+`http://127.0.0.1:8090/ota/`. In that setup set `MAR_OTA_SITE_URL` to the site
+root, set `MAR_OTA_PUBLIC_URL` to the proxy URL used by clients and downloads,
+and configure the desktop client's `server_url` to the same proxy URL.
+`client.Client.endpointPath` strips the base path of `BaseURL` for absolute
+download URLs.
 
-| Item | Location |
-| --- | --- |
-| `otad` (linux/amd64) | `/home/jenico/ota/otad`, data `/home/jenico/ota-data` |
-| Environment (`MAR_OTA_APP_ID`, `MAR_OTA_API_KEY`, `MAR_OTA_SITE_URL`) | `/home/jenico/ota/otad.env` (0600) |
-| Keepalive | `ota/deploy/start-otad.sh` from cron (`@reboot` and every 2 minutes) |
-| Proxy | `ota/deploy/superwork-proxy.php` → `/home/jenico/www/MRA/ota/index.php` |
-
-The client's `server_url` is then
-`http://superwork.madigi.com/MRA/ota/index.php` (or `https://`), and
-`MAR_OTA_PUBLIC_URL` is the same value so download and presigned upload URLs
-come back through the proxy. Signatures cover the documented endpoint path,
-not the proxy prefix; `client.Client.endpointPath` strips the base path of
-`BaseURL` for absolute download URLs.
-
-The desktop app ships this URL as its default OTA service (`commands_ota.go`,
+The desktop app ships with a preconfigured OTA service (`commands_ota.go`,
 `defaultOTAServerURL` / `defaultOTAAppID` / `defaultOTAApiKey`), so a fresh
 install checks the catalog without any setup. That app key only reads the
 catalog and posts telemetry; `MAR_OTA_ADMIN_KEY` on the server is a separate
@@ -185,10 +175,10 @@ secret required to upload files or publish packages.
 ## Publishing a release
 
 ```powershell
-go run ./cmd/mar-ota publish -server https://ota.example.com -app-id MAR -api-key <key> `
+go run ./cmd/mar-ota publish -server http://127.0.0.1:8090 -app-id MAR -api-key <key> `
   -file mar-setup-1.0.4-amd64.exe -version 1.0.4 -date 2026-12-26 `
   -method exe -entry-file mar-setup-1.0.4-amd64.exe -args /S
-go run ./cmd/mar-ota catalog -server https://ota.example.com -app-id MAR -api-key <key> `
+go run ./cmd/mar-ota catalog -server http://127.0.0.1:8090 -app-id MAR -api-key <key> `
   -manufacturer LENOVO -model 82XX
 ```
 

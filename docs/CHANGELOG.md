@@ -1,6 +1,6 @@
 # Changelog
 
-This document records changes to each official version of MAR. The format refers to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the version number follows [Semantic Version](https://semver.org/).
+This document records changes to each official version of MAR. The format follows Keep a Changelog, and the version number follows Semantic Versioning.
 
 > The publishing process will automatically write a new version entry at the top of this document; please do not delete the history manually. Each version of the official Windows installation package, SHA-256 and source code tags must correspond one-to-one.
 
@@ -17,8 +17,8 @@ This document records changes to each official version of MAR. The format refers
 ### Description
 
 - Preconfigured default MAR OTA service so OTA works out of the box
-- Desktop app now defaults OTA settings to http://superwork.madigi.com/MRA/ota/index.php with the public MAR app key (catalog read + telemetry only); publishing packages still requires the separate admin key held by the service operator
-- OTA client signatures now cover the documented endpoint path only, so the service can live behind a path-prefixing reverse proxy (superwork /MRA/ota/index.php); covered by a new client test
+- Desktop app now ships with the default MAR OTA service preconfigured with the public MAR app key (catalog read + telemetry only); publishing packages still requires the separate admin key held by the service operator
+- OTA client signatures now cover the documented endpoint path only, so the service can live behind a path-prefixing reverse proxy (for example `/MRA/ota/index.php`); covered by a new client test
 - Official site template and OTA deployment notes updated for the proxied service and release 1.0.5
 
 ## [1.0.4] - 2026-12-28

@@ -1,6 +1,6 @@
 # Animated Icons
 
-AstrLink's UI icons come from [lucide-animated](https://lucide-animated.com/) by
+AstrLink's UI icons come from lucide-animated by
 pqoqubbw, under the included MIT [LICENSE](./LICENSE). The selected official
 registry components were imported on 2026-09-18. Each file links to its source.
 
