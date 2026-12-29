@@ -1,0 +1,243 @@
+name: Fork Unix packages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-unix-package-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ASTRLINK_CI_NO_REMOTE_MODELS: "1"
+  ASTRLINK_CI_SYNTHETIC_MODELS_ONLY: "1"
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  linux:
+    name: Build Linux x64 (Ubuntu 22.04)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/desktop/go.mod
+          cache-dependency-path: |
+            apps/desktop/go.mod
+            apps/desktop/go.sum
+            core/go.mod
+            core/go.sum
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.3.14
+          no-cache: true
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+        with:
+          toolchain: stable
+      - name: Install Linux desktop build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev \
+            gsettings-desktop-schemas dpkg-dev pkg-config desktop-file-utils \
+            xvfb xauth
+      - name: Install frontend dependencies
+        run: bun install --frozen-lockfile
+      - name: Reject production model artifacts
+        run: bun ../../scripts/check-no-production-models.mjs
+      - name: Stage Core and worker sidecars
+        run: bun run sidecar:build
+      - name: Build Linux packages
+        run: bun scripts/mygo.mjs build
+      - name: Inspect package and verify Ubuntu 22.04 compatibility
+        run: |
+          set -euo pipefail
+          ls -la build/linux-amd64
+          shopt -s nullglob
+          debs=(build/linux-amd64/*.deb)
+          archives=(build/linux-amd64/*.tar.gz)
+          test "${#debs[@]}" -eq 1
+          test "${#archives[@]}" -eq 1
+          deb="${debs[0]}"
+          test "$(dpkg-deb --field "$deb" Architecture)" = amd64
+          dependencies="$(dpkg-deb --field "$deb" Depends)"
+          echo "Depends: $dependencies"
+          [[ "$dependencies" == *"libc6 (>= 2.35)"* ]]
+          root="$RUNNER_TEMP/mar-deb-root"
+          rm -rf "$root"
+          dpkg-deb -x "$deb" "$root"
+          python3 - "$root" <<'PY'
+          import os, re, subprocess, sys
+          root = sys.argv[1]
+          limit = {"GLIBC": (2, 35), "GLIBCXX": (3, 4, 30)}
+          checked = 0
+          for base, _, files in os.walk(root):
+              for name in files:
+                  path = os.path.join(base, name)
+                  if os.path.islink(path):
+                      continue
+                  try:
+                      kind = subprocess.check_output(["file", "-b", path], text=True)
+                  except Exception:
+                      continue
+                  if "ELF" not in kind:
+                      continue
+                  checked += 1
+                  info = subprocess.check_output(["readelf", "--version-info", path], text=True, stderr=subprocess.STDOUT)
+                  for namespace, cap in limit.items():
+                      required = [tuple(map(int, v.split("."))) for v in re.findall(rf"\b{namespace}_([0-9]+(?:\.[0-9]+)+)", info)]
+                      if required:
+                          newest = max(required)
+                          if newest > cap:
+                              raise SystemExit(f"{path} requires {namespace}_{'.'.join(map(str, newest))} > {cap}")
+          if checked == 0:
+              raise SystemExit("No ELF binaries found in the Debian package")
+          print(f"Checked {checked} ELF binaries: GLIBC <= 2.35, GLIBCXX <= 3.4.30")
+          PY
+          sudo apt-get install -y --no-install-recommends "$deb"
+          package_name="$(dpkg-deb --field "$deb" Package)"
+          dpkg -L "$package_name" | sed -n '1,80p'
+      - name: Smoke-test installed Core and sidecars
+        run: |
+          set -euo pipefail
+          package_name="$(dpkg-deb --field build/linux-amd64/*.deb Package)"
+          core="$(dpkg -L "$package_name" | grep '/bin/astrlink-core$' | head -n 1)"
+          cli="$(dirname "$core")/astrlink-cli"
+          test -x "$core"
+          test -x "$cli"
+          "$cli" --help | grep -q "Usage: astrlink"
+          python3 - "$core" <<'PY'
+          import json, selectors, subprocess, sys, urllib.request, os
+          core = sys.argv[1]
+          env = dict(os.environ, ASTRLINK_CI_NO_REMOTE_MODELS="1", ASTRLINK_CI_SYNTHETIC_MODELS_ONLY="1")
+          process = subprocess.Popen([core, "--inference-listen", "127.0.0.1:0", "--control-listen", "127.0.0.1:0"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+          try:
+              with selectors.DefaultSelector() as selector:
+                  selector.register(process.stdout, selectors.EVENT_READ)
+                  if not selector.select(timeout=30):
+                      raise SystemExit("Core did not report ready within 30 seconds")
+                  ready = json.loads(process.stdout.readline())
+              if ready.get("event") != "ready":
+                  raise SystemExit(f"Invalid Core startup event: {ready}")
+              client = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+              with client.open(ready["control_url"].rstrip("/") + "/control/v1/health", timeout=10) as response:
+                  health = json.load(response)
+              if health.get("status") != "ok":
+                  raise SystemExit(f"Core health failed: {health}")
+              print("Installed Core health:", health.get("status"))
+              process.terminate()
+              if process.wait(timeout=10) != 0:
+                  raise SystemExit("Core did not shut down cleanly")
+          finally:
+              if process.poll() is None:
+                  process.kill()
+                  process.wait(timeout=10)
+          PY
+      - name: Upload Linux packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MAR-Linux-x64
+          path: |
+            apps/desktop/build/linux-amd64/*.deb
+            apps/desktop/build/linux-amd64/*.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+
+  macos-intel:
+    name: Build macOS Intel x64
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/desktop
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "13.4"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/desktop/go.mod
+          cache-dependency-path: |
+            apps/desktop/go.mod
+            apps/desktop/go.sum
+            core/go.mod
+            core/go.sum
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.3.14
+          no-cache: true
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+        with:
+          toolchain: stable
+      - name: Check runner architecture
+        run: test "$(uname -m)" = "x86_64"
+      - name: Install frontend dependencies
+        run: bun install --frozen-lockfile
+      - name: Reject production model artifacts
+        run: bun ../../scripts/check-no-production-models.mjs
+      - name: Stage Core and worker sidecars
+        run: bun run sidecar:build
+      - name: Build unsigned macOS Intel app and DMG
+        run: |
+          for attempt in 1 2 3; do
+            if bun scripts/mygo.mjs build; then
+              exit 0
+            fi
+            echo "::warning::macOS packaging failed on attempt $attempt"
+            sleep 10
+          done
+          exit 1
+      - name: Package and verify Intel binaries
+        run: |
+          set -euo pipefail
+          ls -la build/darwin-amd64
+          shopt -s nullglob
+          images=(build/darwin-amd64/*.dmg)
+          apps=(build/darwin-amd64/*.app)
+          test "${#images[@]}" -eq 1
+          test "${#apps[@]}" -eq 1
+          app="${apps[0]}"
+          hdiutil verify "${images[0]}"
+          while IFS= read -r -d '' file; do
+            if file -b "$file" | grep -q 'Mach-O'; then
+              archs="$(lipo -archs "$file")"
+              test "$archs" = "x86_64" || { echo "Wrong architecture for $file: $archs"; exit 1; }
+            fi
+          done < <(find "$app" -type f -print0)
+          codesign --verify --deep --strict "$app"
+          version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")"
+          minimum="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$app/Contents/Info.plist")"
+          echo "Bundle version=$version minimumSystemVersion=$minimum"
+          test "$minimum" = "13.4"
+          mount_dir="$RUNNER_TEMP/mar-dmg"
+          rm -rf "$mount_dir"
+          mkdir -p "$mount_dir"
+          hdiutil attach "${images[0]}" -readonly -nobrowse -mountpoint "$mount_dir"
+          trap 'hdiutil detach "$mount_dir"' EXIT
+          test -d "$mount_dir/$(basename "$app")"
+          mkdir -p package
+          cp "${images[0]}" package/
+          ditto -c -k --sequesterRsrc --keepParent "$app" "package/MAR-${version}-macOS-x64.app.zip"
+          (cd package && shasum -a 256 ./* > SHA256SUMS)
+          cat package/SHA256SUMS
+      - name: Upload macOS Intel packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MAR-macOS-x64
+          path: |
+            apps/desktop/package/*
+          if-no-files-found: error
+          retention-days: 14

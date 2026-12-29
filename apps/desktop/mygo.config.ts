@@ -79,7 +79,7 @@ export default defineConfig(({ command }) => {
       depends: {
         deb: [
           "libayatana-appindicator3-1",
-          "libc6 (>= 2.36)",
+          "libc6 (>= 2.35)",
           "libstdc++6 (>= 12)",
           "libgcc-s1",
         ],
