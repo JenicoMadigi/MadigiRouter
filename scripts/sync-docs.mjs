@@ -168,7 +168,7 @@ const fmt = (n) => nf.format(n);
 
 function overviewBlock() {
   return [
-    `**Current version: v${version}** · Kernel: ${KERNEL.name} ${KERNEL.version} (${KERNEL.commit}) · Latest release: ${latest.date} · Official platform: Windows 10/11 x64`,
+    `**Current version: v${version}** · Kernel: ${KERNEL.name} ${KERNEL.version} (${KERNEL.commit}) · Latest release: ${latest.date} · Official platforms: Windows 10/11 x64 · macOS 13.4+ Intel x64 · Linux Ubuntu 22.04+ x64`,
   ].join("\n");
 }
 

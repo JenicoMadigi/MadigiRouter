@@ -22,7 +22,7 @@
 
 ### 1.1 Document Scope
 
-This specification covers the MAR desktop application (official release of Windows 10/11 x64) and its native gateway, local model worker, control plane contract and upstream adaptation; the cross-platform source code path (macOS/Linux) is reserved as an upstream compatibility capability and does not fall within the current official release acceptance scope.
+This specification covers the MAR desktop application (official releases for Windows 10/11 x64, macOS 13.4+ Intel x64 and Linux Ubuntu 22.04+ x64) and its native gateway, local model worker, control plane contract and upstream adaptation.
 
 ### 1.2 Normative terms
 
@@ -57,7 +57,7 @@ This specification covers the MAR desktop application (official release of Windo
 | Kernel Source | AstrLink `0.3.20` (`e617773`) |
 | Brand colors | Icon base amber orange `#F08C00`; space blue `#05080F`; product blue `#2F6BFF`; focus ring `#7AA5FF`; periwinkle blue `#6F9BFF` |
 | Interface theme | Light color `--primary #2F6BFF`; Dark color `--primary-fill #2F6BFF`; Focus ring `#7AA5FF` |
-| Official Release Platform | Windows 10/11 x64 (NSIS Installer, `mar-setup-<version>-amd64.exe`) |
+| Official Release Platforms | Windows 10/11 x64 (NSIS `mar-setup-<version>-amd64.exe`); macOS 13.4+ Intel x64 (`.dmg` / `.app.zip`, ad-hoc signed); Linux Ubuntu 22.04+ x64 (`.deb` / `.tar.gz`) |
 | Document language | English (repository documentation); desktop UI supports English / Simplified Chinese / Japanese |
 
 ---
@@ -459,9 +459,10 @@ Rules can be configured one by one by entity category, whitelists can be maintai
 
 | Platform | Official Release | Source Code Build | Description |
 | --- | --- | --- | --- |
-| Windows 10/11 x64 | Yes (NSIS `mar-setup-<ver>-amd64.exe`) | Yes | Current official acceptance platform; requires WebView2 |
-| macOS 13.4+ (Apple Silicon / Intel) | No | Upstream script reserved (`.dmg`, `.app.tar.gz`) | Need to configure signature/notarization by yourself |
-| Linux x64 (Debian 12+, etc.) | No | Upstream scripts reserved (`.deb`, AppImage, `install.sh`) | Need to verify dependencies by yourself |
+| Windows 10/11 x64 | Yes (NSIS `mar-setup-<ver>-amd64.exe`) | Yes | Requires WebView2 |
+| macOS 13.4+ Intel x64 | Yes (`.dmg`, `.app.zip`) | Yes | Ad-hoc signed and not notarized; right-click → Open on first launch |
+| Linux Ubuntu 22.04+ x64 | Yes (`.deb`, `.tar.gz`) | Yes | Built on Ubuntu 22.04 against glibc 2.35; needs GTK 3 and WebKitGTK 4.1 |
+| macOS 13.4+ Apple Silicon | No | Upstream build path (`.dmg`, `.app.tar.gz`) | Not part of the current official release |
 
 ### 11.3 Test and Check Commands
 

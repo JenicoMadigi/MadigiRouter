@@ -12,6 +12,21 @@
 <link rel="apple-touch-icon" href="assets/mra-apple-touch.png">
 <link rel="stylesheet" href="assets/mra.css">
 <script src="assets/mra.js" defer></script>
+<style>
+.dl-head{max-width:820px;margin:0 0 28px}
+.dl-head h2{font-size:clamp(28px,3.4vw,46px);line-height:1.16;letter-spacing:-.02em;margin:14px 0 12px}
+.dl-head h2 em{font-style:normal;background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dl-head p{color:var(--muted);font-size:15px;line-height:1.7;margin:0}
+.dl-platforms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.dl-platform{display:flex;flex-direction:column;gap:14px;padding:clamp(20px,2.2vw,28px);border-radius:24px;color:var(--text);background:radial-gradient(420px 260px at 88% 8%,rgba(111,155,255,.20),transparent 70%),linear-gradient(155deg,#0b1c3f,#081226);border:1px solid rgba(111,155,255,.24);box-shadow:0 28px 70px -42px rgba(0,0,0,.9)}
+.dl-platform .tag{display:inline-flex;align-self:flex-start;padding:5px 10px;border-radius:999px;border:1px solid rgba(111,155,255,.30);background:rgba(47,107,255,.10);color:var(--accent3);font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.10em}
+.dl-platform h3{font-size:22px;line-height:1.25;margin:0;letter-spacing:-.01em}
+.dl-platform>p{color:var(--muted);font-size:13.5px;line-height:1.7;margin:0;flex:1}
+.dl-platform .dl-actions{gap:10px}
+.dl-platform .dl-meta{padding:14px;font-size:12px;gap:7px}
+.dl-platform .dl-meta b{font-size:11.5px}
+@media(max-width:1080px){.dl-platforms{grid-template-columns:1fr}}
+</style>
 </head>
 <body data-topbar-prefix="../" data-topbar-current="MAR">
 
@@ -51,17 +66,17 @@
       <h1>本地隐私网关<br><em>MAR</em></h1>
       <p class="lead">敏感信息在离开这台电脑之前，就已被识别、按策略处理；模型只看见占位符，Agent 照常拿到还原后的真实结果。整条链路——网关、隐私检测、脱敏与还原——全部跑在本机回环 <b>127.0.0.1</b>。</p>
       <div class="actions">
-        <a class="btn primary" href="#download"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg>下载 MAR.exe 安装包</a>
+<a class="btn primary" href="#download"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg>下载 MAR 安装包</a>
         <a class="btn" href="#architecture">查看分层架构<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
       </div>
-      <div class="meta">版本 MAR 1.0.5 · Madigi Router - AstrLink · 内核 AstrLink 0.3.20 (e617773) · Windows 10/11 x64 · Guard 本地模型 ≈ 35.7 MiB</div>
+      <div class="meta">版本 MAR {{VERSION}} · Madigi Router - AstrLink · 内核 AstrLink 0.3.20 (e617773) · Windows x64 · macOS Intel x64 · Ubuntu 22.04+ x64 · Guard 本地模型 ≈ 35.7 MiB</div>
     </div>
     <aside class="hero-card" aria-label="MAR 运行概要">
       <img class="product" src="assets/mra-logo-256.png" alt="MAR 应用图标" width="98" height="98">
       <h3>MAR</h3>
       <div class="tag">Madigi Router - AstrLink</div>
       <div class="rows">
-        <div class="row"><span>当前版本</span><span>MAR 1.0.5</span></div>
+        <div class="row"><span>当前版本</span><span>MAR {{VERSION}}</span></div>
         <div class="row"><span>内核版本</span><span>AstrLink 0.3.20 · e617773</span></div>
         <div class="row"><span>默认监听</span><span>127.0.0.1:8317</span></div>
         <div class="row"><span>入口协议</span><span>4 种</span></div>
@@ -480,24 +495,62 @@
 <!-- ════════════ 下载 ════════════ -->
 <section class="block dark download" id="download">
   <div class="wrap">
-    <div class="dl-card reveal">
-      <div>
-        <span class="eyebrow"><i></i>DOWNLOAD · WINDOWS 10/11 x64</span>
-        <h2>拿到你的 <em>MAR.exe</em><br>Madigi Router - AstrLink</h2>
-        <p>一比一还原 AstrLink 的全部功能：本地隐私保护、订阅与 API 统一接入、模型路由与故障切换、四协议入口、调用记录与用量统计。品牌与配色改为迈迪杰 MAR 体系。内置独立 OTA 升级模块：上传安装包与 JSON 清单，客户端自动解析目录、校验 SHA-256 并按约定方式安装、回传升级结果。</p>
+    <div class="dl-head reveal">
+      <span class="eyebrow"><i></i>DOWNLOAD · WINDOWS · MACOS INTEL · LINUX</span>
+      <h2>下载 <em>MAR {{VERSION}}</em><br>Windows · macOS Intel · Linux Ubuntu 22.04+</h2>
+      <p>一比一还原 AstrLink 的全部功能：本地隐私保护、订阅与 API 统一接入、模型路由与故障切换、四协议入口、调用记录与用量统计。同一版本的 Windows、macOS Intel 与 Linux 安装包同步发布，内置独立 OTA 升级模块：上传安装包与 JSON 清单，客户端自动解析目录、校验 SHA-256 并按约定方式安装、回传升级结果。</p>
+    </div>
+    <div class="dl-platforms">
+      <article class="dl-platform reveal" id="dl-windows">
+        <span class="tag">WINDOWS 10/11 x64</span>
+        <h3>Windows 安装包</h3>
+        <p>NSIS 安装器，支持 <code>/S</code> 静默安装与 <code>/UPDATE</code> 自更新；需要 Microsoft Edge WebView2 Runtime，磁盘约 400 MB。</p>
         <div class="dl-actions">
-          <a class="btn primary" id="dl-installer" href="downloads/{{INSTALLER_FILE}}" download><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg>下载 MAR 安装包</a>
-          <a class="btn" href="../MadigiRouter/">MadigiRouter 官网</a>
+          <a class="btn primary" id="dl-installer" href="downloads/{{INSTALLER_FILE}}" download><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg>下载 .exe 安装包</a>
         </div>
-      </div>
-      <div class="dl-meta" aria-label="安装包信息">
-        <div><span>安装包</span><b>{{INSTALLER_FILE}}</b></div>
-        <div><span>版本</span><b>MAR 1.0.5 · 内核 AstrLink 0.3.20 (e617773)</b></div>
-        <div><span>体积</span><b>{{INSTALLER_SIZE}}</b></div>
-        <div><span>主程序</span><b>MAR.exe · {{EXE_SIZE}}</b></div>
-        <div><span>SHA-256</span><b>{{INSTALLER_SHA256}}</b></div>
-        <div><span>系统要求</span><b>Windows 10/11 x64 · WebView2 · 约 400 MB 磁盘</b></div>
-      </div>
+        <div class="dl-meta" aria-label="Windows 安装包信息">
+          <div><span>安装包</span><b>{{INSTALLER_FILE}}</b></div>
+          <div><span>体积</span><b>{{INSTALLER_SIZE}}</b></div>
+          <div><span>主程序</span><b>MAR.exe · {{EXE_SIZE}}</b></div>
+          <div><span>SHA-256</span><b>{{INSTALLER_SHA256}}</b></div>
+          <div><span>系统要求</span><b>Windows 10/11 x64 · WebView2 · 约 400 MB 磁盘</b></div>
+        </div>
+      </article>
+      <article class="dl-platform reveal" id="dl-macos">
+        <span class="tag">MACOS 13.4+ · INTEL x64</span>
+        <h3>macOS Intel 版</h3>
+        <p>Intel x86_64 原生构建（不适用于 Apple Silicon）。提供 DMG 磁盘映像与 .app.zip；应用为 ad-hoc 签名、未做 Apple 公证，首次打开请右键 →「打开」，或到「系统设置 → 隐私与安全性」放行。</p>
+        <div class="dl-actions">
+          <a class="btn primary" id="dl-macos-dmg" href="downloads/{{MAC_DMG_FILE}}" download>下载 .dmg</a>
+          <a class="btn" href="downloads/{{MAC_ZIP_FILE}}" download>.app.zip</a>
+        </div>
+        <div class="dl-meta" aria-label="macOS Intel 安装包信息">
+          <div><span>DMG</span><b>{{MAC_DMG_FILE}}</b></div>
+          <div><span>DMG 体积</span><b>{{MAC_DMG_SIZE}}</b></div>
+          <div><span>DMG SHA-256</span><b>{{MAC_DMG_SHA256}}</b></div>
+          <div><span>ZIP</span><b>{{MAC_ZIP_FILE}} · {{MAC_ZIP_SIZE}}</b></div>
+          <div><span>ZIP SHA-256</span><b>{{MAC_ZIP_SHA256}}</b></div>
+          <div><span>系统要求</span><b>macOS 13.4+ · Intel x64</b></div>
+        </div>
+      </article>
+      <article class="dl-platform reveal" id="dl-linux">
+        <span class="tag">UBUNTU 22.04+ · x64</span>
+        <h3>Linux 版</h3>
+        <p>在 Ubuntu 22.04 原生构建，兼容 Ubuntu 22.04 及以上 x64 发行版（glibc ≥ 2.35）。推荐使用 .deb 安装并自动补齐依赖；也可下载 .tar.gz 便携包。</p>
+        <div class="dl-actions">
+          <a class="btn primary" id="dl-linux-deb" href="downloads/{{LINUX_DEB_FILE}}" download>下载 .deb</a>
+          <a class="btn" href="downloads/{{LINUX_TAR_FILE}}" download>.tar.gz</a>
+        </div>
+        <div class="dl-meta" aria-label="Linux 安装包信息">
+          <div><span>DEB</span><b>{{LINUX_DEB_FILE}}</b></div>
+          <div><span>DEB 体积</span><b>{{LINUX_DEB_SIZE}}</b></div>
+          <div><span>DEB SHA-256</span><b>{{LINUX_DEB_SHA256}}</b></div>
+          <div><span>TAR.GZ</span><b>{{LINUX_TAR_FILE}} · {{LINUX_TAR_SIZE}}</b></div>
+          <div><span>TAR.GZ SHA-256</span><b>{{LINUX_TAR_SHA256}}</b></div>
+          <div><span>安装命令</span><b>sudo apt install ./{{LINUX_DEB_FILE}}</b></div>
+          <div><span>系统要求</span><b>Ubuntu 22.04+ x64 · GTK 3 · WebKitGTK 4.1</b></div>
+        </div>
+      </article>
     </div>
   </div>
 </section>

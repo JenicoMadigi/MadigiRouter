@@ -171,19 +171,19 @@ Server 10.24.8.16                 →   <IP_ADDRESS_19be44…>               →
 
 ## Quick start
 
-### System requirements (official Windows build)
+### System requirements (official builds)
 
-| Item | Requirement |
-| --- | --- |
-| Operating system | Windows 10 / 11 x64 |
-| Runtime | Microsoft Edge WebView2 Runtime |
-| Disk space | Approximately 400 MB (excluding optional privacy models and local records) |
-| Installer | NSIS installer supporting `/S` silent install and `/UPDATE` self-update |
+| Platform | Requirement | Package |
+| --- | --- | --- |
+| Windows 10 / 11 x64 | Microsoft Edge WebView2 Runtime | NSIS `mar-setup-<version>-amd64.exe` (supports `/S` and `/UPDATE`) |
+| macOS Intel x64 | macOS 13.4 or newer on an Intel Mac | `MAR-<version>-macOS-x64.dmg` or `MAR-<version>-macOS-x64.app.zip` (ad-hoc signed, not notarized; right-click → Open on first launch) |
+| Linux x64 | Ubuntu 22.04 or newer (glibc >= 2.35, GTK 3, WebKitGTK 4.1) | `mar_<version>_amd64.deb` or `mar-<version>-linux-amd64.tar.gz` |
+| Disk space | Approximately 400 MB excluding optional privacy models and local records | |
 | Default listener | `127.0.0.1:8317` (falls back to a free port when occupied; use the address shown in the app) |
 
 ### Install and first run
 
-1. Download the latest `mar-setup-<version>-amd64.exe` from [GitHub Releases](https://github.com/JenicoMadigi/MadigiRouter/releases/latest) and install it. The current official build is `mar-setup-1.0.2-amd64.exe` (108,656,357 bytes, SHA-256 `36ae7a5d709c00c5e3ed9d25c29043187cce52455e86861602aa385e634a510b`).
+1. Download the package for your platform from [GitHub Releases](https://github.com/JenicoMadigi/MadigiRouter/releases/latest) or the official website download page. Each release publishes the current version, exact file names, sizes and SHA-256 checksums for Windows, macOS Intel and Linux Ubuntu 22.04+.
 2. Launch **MAR** and add API providers or connect subscription accounts (Codex / Claude / Grok), API keys, Coding Plans or compatible gateways.
 3. Create an access token. Assigning one token per agent client is recommended for auditing and revocation.
 4. Point your client's API Base URL to `http://127.0.0.1:8317`, use the access token as a Bearer token, and choose a compatible protocol:
