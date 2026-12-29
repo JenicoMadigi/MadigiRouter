@@ -104,7 +104,7 @@ jobs:
               raise SystemExit("No ELF binaries found in the Debian package")
           print(f"Checked {checked} ELF binaries: GLIBC <= 2.35, GLIBCXX <= 3.4.30")
           PY
-          sudo apt-get install -y --no-install-recommends "$deb"
+          sudo apt-get install -y --no-install-recommends "$(realpath "$deb")"
           package_name="$(dpkg-deb --field "$deb" Package)"
           dpkg -L "$package_name" | sed -n '1,80p'
       - name: Smoke-test installed Core and sidecars
