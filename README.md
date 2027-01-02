@@ -305,7 +305,7 @@ For details see [CONTRIBUTING.md](CONTRIBUTING.md), the [Release Guide](docs/REL
 | Metric | Value |
 | --- | ---: |
 | Go source (non-test) | 233,807 lines |
-| TypeScript / TSX source (non-test) | 165,603 lines |
+| TypeScript / TSX source (non-test) | 165,606 lines |
 | Rust model workers | 9,893 lines |
 | Go internal packages (`core/internal`) | 52 |
 | Automated test code (Go / TS / TSX) | 267,532 lines |

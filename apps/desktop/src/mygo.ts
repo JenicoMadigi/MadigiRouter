@@ -1015,6 +1015,9 @@ export interface SettingsView {
   api_key_hint: string;
   auto_check: boolean;
   auto_download: boolean;
+  auto_install: boolean;
+  source: string;
+  github_repo: string;
   language: string;
   env: string;
   share_serial: boolean;
