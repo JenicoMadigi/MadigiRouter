@@ -72,6 +72,9 @@ interface Draft {
   api_key: string;
   auto_check: boolean;
   auto_download: boolean;
+  auto_install: boolean;
+  source: string;
+  github_repo: string;
   language: string;
   share_serial: boolean;
   clear_api_key: boolean;
@@ -84,6 +87,9 @@ function draftOf(settings: OtaSettings): Draft {
     api_key: "",
     auto_check: settings.auto_check,
     auto_download: settings.auto_download,
+    auto_install: settings.auto_install,
+    source: settings.source || "server",
+    github_repo: settings.github_repo,
     language: settings.language,
     share_serial: settings.share_serial,
     clear_api_key: false,
@@ -184,6 +190,9 @@ export function OtaPanel() {
       app_id: draft.app_id.trim(),
       auto_check: draft.auto_check,
       auto_download: draft.auto_download,
+      auto_install: draft.auto_install,
+      source: draft.source,
+      github_repo: draft.github_repo.trim(),
       language: draft.language,
       share_serial: draft.share_serial,
     };
@@ -266,7 +275,17 @@ export function OtaPanel() {
             <p className="text-xs text-muted-foreground">
               {t("ota.unconfigured")}
             </p>
-          ) : null}
+          ) : (
+            <p className="text-xs text-muted-foreground" data-slot="ota-source">
+              {status.settings.source === "github"
+                ? t("ota.sourceGithubLine", {
+                    repo: status.settings.github_repo,
+                  })
+                : t("ota.sourceServerLine", {
+                    url: status.settings.server_url,
+                  })}
+            </p>
+          )}
 
           {release ? (
             <div className="flex flex-col gap-1" data-slot="ota-release">
@@ -408,61 +427,113 @@ export function OtaPanel() {
               data-slot="ota-settings"
             >
               <div className="grid gap-1.5">
-                <Label htmlFor="ota-server-url" className="text-xs">
-                  {t("ota.serverUrl")}
-                </Label>
-                <Input
-                  id="ota-server-url"
-                  value={draft.server_url}
-                  placeholder="https://ota.example.com"
-                  autoComplete="off"
-                  spellCheck={false}
-                  disabled={busy !== null}
-                  onChange={(event) =>
-                    setDraft({ ...draft, server_url: event.target.value })
-                  }
-                />
+                <Label className="text-xs">{t("ota.source")}</Label>
+                <div
+                  className="flex flex-wrap gap-2"
+                  role="group"
+                  aria-label={t("ota.source")}
+                >
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={draft.source === "github" ? "default" : "outline"}
+                    aria-pressed={draft.source === "github"}
+                    data-testid="ota-source-github"
+                    disabled={busy !== null}
+                    onClick={() => setDraft({ ...draft, source: "github" })}
+                  >
+                    {t("ota.sourceGithub")}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={draft.source === "server" ? "default" : "outline"}
+                    aria-pressed={draft.source === "server"}
+                    data-testid="ota-source-server"
+                    disabled={busy !== null}
+                    onClick={() => setDraft({ ...draft, source: "server" })}
+                  >
+                    {t("ota.sourceServer")}
+                  </Button>
+                </div>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2">
+              {draft.source === "github" ? (
                 <div className="grid gap-1.5">
-                  <Label htmlFor="ota-app-id" className="text-xs">
-                    {t("ota.appId")}
+                  <Label htmlFor="ota-github-repo" className="text-xs">
+                    {t("ota.githubRepo")}
                   </Label>
                   <Input
-                    id="ota-app-id"
-                    value={draft.app_id}
-                    placeholder="MAR"
+                    id="ota-github-repo"
+                    value={draft.github_repo}
+                    placeholder="JenicoMadigi/MadigiRouter"
                     autoComplete="off"
                     spellCheck={false}
                     disabled={busy !== null}
                     onChange={(event) =>
-                      setDraft({ ...draft, app_id: event.target.value })
+                      setDraft({ ...draft, github_repo: event.target.value })
                     }
                   />
                 </div>
-                <div className="grid gap-1.5">
-                  <Label htmlFor="ota-api-key" className="text-xs">
-                    {t("ota.apiKey")}
-                  </Label>
-                  <Input
-                    id="ota-api-key"
-                    type="password"
-                    autoComplete="off"
-                    value={draft.api_key}
-                    disabled={busy !== null}
-                    placeholder={
-                      status.settings.api_key_set
-                        ? t("ota.apiKeySet", {
-                            hint: status.settings.api_key_hint,
-                          })
-                        : t("ota.apiKeyPlaceholder")
-                    }
-                    onChange={(event) =>
-                      setDraft({ ...draft, api_key: event.target.value })
-                    }
-                  />
-                </div>
-              </div>
+              ) : (
+                <>
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="ota-server-url" className="text-xs">
+                      {t("ota.serverUrl")}
+                    </Label>
+                    <Input
+                      id="ota-server-url"
+                      value={draft.server_url}
+                      placeholder="https://ota.example.com"
+                      autoComplete="off"
+                      spellCheck={false}
+                      disabled={busy !== null}
+                      onChange={(event) =>
+                        setDraft({ ...draft, server_url: event.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="grid gap-1.5">
+                      <Label htmlFor="ota-app-id" className="text-xs">
+                        {t("ota.appId")}
+                      </Label>
+                      <Input
+                        id="ota-app-id"
+                        value={draft.app_id}
+                        placeholder="MAR"
+                        autoComplete="off"
+                        spellCheck={false}
+                        disabled={busy !== null}
+                        onChange={(event) =>
+                          setDraft({ ...draft, app_id: event.target.value })
+                        }
+                      />
+                    </div>
+                    <div className="grid gap-1.5">
+                      <Label htmlFor="ota-api-key" className="text-xs">
+                        {t("ota.apiKey")}
+                      </Label>
+                      <Input
+                        id="ota-api-key"
+                        type="password"
+                        autoComplete="off"
+                        value={draft.api_key}
+                        disabled={busy !== null}
+                        placeholder={
+                          status.settings.api_key_set
+                            ? t("ota.apiKeySet", {
+                                hint: status.settings.api_key_hint,
+                              })
+                            : t("ota.apiKeyPlaceholder")
+                        }
+                        onChange={(event) =>
+                          setDraft({ ...draft, api_key: event.target.value })
+                        }
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
               <div className="flex flex-wrap gap-x-6 gap-y-2">
                 <label className="flex items-center gap-2 text-xs">
                   <Switch
@@ -485,6 +556,17 @@ export function OtaPanel() {
                     }
                   />
                   <span>{t("ota.autoDownload")}</span>
+                </label>
+                <label className="flex items-center gap-2 text-xs">
+                  <Switch
+                    id="ota-auto-install"
+                    checked={draft.auto_install}
+                    disabled={busy !== null}
+                    onCheckedChange={(value) =>
+                      setDraft({ ...draft, auto_install: value })
+                    }
+                  />
+                  <span>{t("ota.autoInstall")}</span>
                 </label>
                 <label className="flex items-center gap-2 text-xs">
                   <Switch

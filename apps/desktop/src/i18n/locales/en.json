@@ -6789,6 +6789,13 @@
       "unsupported": "Installation is not supported on this platform",
       "interrupted": "The previous installation was interrupted",
       "internal": "The OTA module hit an internal error"
-    }
+    },
+    "source": "Update source",
+    "sourceServer": "OTA service",
+    "sourceGithub": "GitHub Releases",
+    "githubRepo": "GitHub repository (owner/name)",
+    "autoInstall": "Install and restart after download",
+    "sourceGithubLine": "Update source: GitHub Releases · {{repo}}",
+    "sourceServerLine": "Update source: OTA service · {{url}}"
   }
 }

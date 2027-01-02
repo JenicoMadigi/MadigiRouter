@@ -12,6 +12,15 @@ This document records changes to each official version of MAR. The format follow
 - Privacy policy scene templates and import and export.
 - Views of usage and cost trends, breakdown of latency and failure rates.
 
+## [1.1.2] - 2027-01-02
+
+### Description
+
+- OTA: MAR now upgrades itself directly from GitHub Releases. The OTA client reads the latest release of JenicoMadigi/MadigiRouter, compares its tag with the running version and picks the Windows installer asset.
+- OTA: the installer is downloaded with resumable HTTP range requests and verified against the SHA-256 digest GitHub reports for the asset; it is then installed silently (/S), the result is recorded and the app relaunches into the new version without any click (auto_install).
+- OTA: new settings source (github|server), github_repo and auto_install; the documented OTA service stays available from the panel; the OTA panel shows the active update source and repository, with zh-CN, en and ja translations.
+- Tests: ota module go test ./... covers the GitHub closed loop (check -> download -> verify -> silent install -> result -> relaunch); desktop tsc and OTA vitest 10/10 pass.
+
 ## [1.1.1] - 2026-12-29
 
 ### Description
@@ -95,7 +104,8 @@ This document records changes to each official version of MAR. The format follow
 - Brand system v3: amber orange `#F08C00` icon and unified brand source, application icon, Windows tray three states, macOS menu bar template, installer and official website assets; product blue `#2F6BFF` theme color.
 - The SHA-256 checksum of the official download page is consistent with that of the multi-environment download product.
 
-[Unreleased]: https://github.com/JenicoMadigi/MadigiRouter/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/JenicoMadigi/MadigiRouter/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.1.2
 [1.1.1]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.1.1
 [1.1.0]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.1.0
 [1.0.5]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.0.5

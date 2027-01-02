@@ -171,6 +171,9 @@ describe("OtaPanel", () => {
       app_id: "MAR",
       auto_check: true,
       auto_download: false,
+      auto_install: false,
+      source: "server",
+      github_repo: "",
       language: "zh-CN",
       share_serial: false,
       api_key: "fresh-key-9999",
@@ -179,6 +182,54 @@ describe("OtaPanel", () => {
     // The typed key is not kept in the form; the hint now shows the new key.
     expect(input("ota-api-key").value).toBe("");
     expect(input("ota-api-key").placeholder).toContain("9999");
+  });
+
+  it("shows the GitHub Releases source and saves its repository", async () => {
+    const github = configured({
+      settings: {
+        ...defaultOtaSettings(),
+        source: "github",
+        github_repo: "JenicoMadigi/MadigiRouter",
+        auto_install: true,
+      },
+    });
+    mocks.saveOtaSettings.mockResolvedValue(github);
+    await render(github);
+    expect(container.textContent).toContain(
+      "Update source: GitHub Releases · JenicoMadigi/MadigiRouter",
+    );
+    await act(async () => {
+      button("Settings")!.click();
+    });
+    const repo = container.querySelector<HTMLInputElement>("#ota-github-repo")!;
+    expect(repo.value).toBe("JenicoMadigi/MadigiRouter");
+    expect(container.querySelector("#ota-server-url")).toBeNull();
+    const autoInstall =
+      container.querySelector<HTMLButtonElement>("#ota-auto-install")!;
+    expect(autoInstall.getAttribute("aria-checked")).toBe("true");
+    // Switching to the documented OTA service shows its fields instead.
+    await act(async () => {
+      container
+        .querySelector<HTMLButtonElement>('[data-testid="ota-source-server"]')!
+        .click();
+    });
+    expect(container.querySelector("#ota-server-url")).not.toBeNull();
+    expect(container.querySelector("#ota-github-repo")).toBeNull();
+    await act(async () => {
+      container
+        .querySelector<HTMLButtonElement>('[data-testid="ota-source-github"]')!
+        .click();
+    });
+    await act(async () => {
+      button("Save")!.click();
+    });
+    expect(mocks.saveOtaSettings).toHaveBeenCalledWith(
+      expect.objectContaining({
+        source: "github",
+        github_repo: "JenicoMadigi/MadigiRouter",
+        auto_install: true,
+      }),
+    );
   });
 
   it("downloads, confirms and installs an offered update", async () => {

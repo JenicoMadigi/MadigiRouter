@@ -8,6 +8,14 @@ import (
 	"github.com/JenicoMadigi/MadigiRouter/ota/protocol"
 )
 
+// Update sources.
+const (
+	// SourceServer is the documented OTA service API (catalog/driver).
+	SourceServer = "server"
+	// SourceGitHub reads the GitHub Releases of GitHubRepo directly.
+	SourceGitHub = "github"
+)
+
 // Settings are the OTA settings of this installation. They live in
 // <data>/settings.json, outside the AstrLink configuration, so the kernel
 // never has to know about them.
@@ -20,6 +28,15 @@ type Settings struct {
 	// AutoCheck and AutoDownload run the OTA cycle without user action.
 	AutoCheck    bool `json:"auto_check"`
 	AutoDownload bool `json:"auto_download"`
+	// Source selects where updates come from: SourceServer (the documented
+	// OTA service, default) or SourceGitHub (GitHub Releases of GitHubRepo).
+	Source string `json:"source"`
+	// GitHubRepo is the "owner/name" GitHub repository whose Releases carry
+	// the MAR installer when Source is SourceGitHub.
+	GitHubRepo string `json:"github_repo"`
+	// AutoInstall runs the verified installer right after an automatic
+	// download, without waiting for a click.
+	AutoInstall bool `json:"auto_install"`
 	// Language is sent as Accept-Language: zh-CN or en-US.
 	Language string `json:"language"`
 	// Env is sent as X-Env: NONE, DEV, TEST, PRE or PROD.
@@ -34,6 +51,7 @@ func DefaultSettings() Settings {
 	return Settings{
 		AutoCheck:    true,
 		AutoDownload: true,
+		Source:       SourceServer,
 		Language:     protocol.LangZhCN,
 		Env:          protocol.EnvProd,
 	}
@@ -44,6 +62,11 @@ func (s Settings) Normalized() Settings {
 	s.ServerURL = strings.TrimRight(strings.TrimSpace(s.ServerURL), "/")
 	s.AppID = strings.TrimSpace(s.AppID)
 	s.APIKey = strings.TrimSpace(s.APIKey)
+	s.Source = strings.ToLower(strings.TrimSpace(s.Source))
+	if s.Source == "" {
+		s.Source = SourceServer
+	}
+	s.GitHubRepo = strings.Trim(strings.TrimSpace(s.GitHubRepo), "/")
 	if s.Language != protocol.LangEnUS {
 		s.Language = protocol.LangZhCN
 	}
@@ -54,13 +77,26 @@ func (s Settings) Normalized() Settings {
 	return s
 }
 
-// Configured reports whether a server URL is set.
-func (s Settings) Configured() bool { return strings.TrimSpace(s.ServerURL) != "" }
+// GitHub reports whether updates come from GitHub Releases.
+func (s Settings) GitHub() bool {
+	return s.Source == SourceGitHub && strings.TrimSpace(s.GitHubRepo) != ""
+}
+
+// Configured reports whether an update source is set.
+func (s Settings) Configured() bool {
+	return strings.TrimSpace(s.ServerURL) != "" || s.GitHub()
+}
 
 // Validate checks the fields the user can edit.
 func (s Settings) Validate() error {
 	if url := s.ServerURL; url != "" && !strings.HasPrefix(url, "http://") && !strings.HasPrefix(url, "https://") {
 		return errors.New("server url must start with http:// or https://")
+	}
+	if s.Source != SourceServer && s.Source != SourceGitHub {
+		return errors.New("source must be server or github")
+	}
+	if s.Source == SourceGitHub && s.GitHubRepo != "" && !ValidGitHubRepo(s.GitHubRepo) {
+		return errors.New("github repo must be owner/name")
 	}
 	if s.Language != protocol.LangZhCN && s.Language != protocol.LangEnUS {
 		return errors.New("language must be zh-CN or en-US")
@@ -80,6 +116,9 @@ type SettingsView struct {
 	APIKeyHint   string `json:"api_key_hint"`
 	AutoCheck    bool   `json:"auto_check"`
 	AutoDownload bool   `json:"auto_download"`
+	AutoInstall  bool   `json:"auto_install"`
+	Source       string `json:"source"`
+	GitHubRepo   string `json:"github_repo"`
 	Language     string `json:"language"`
 	Env          string `json:"env"`
 	ShareSerial  bool   `json:"share_serial"`
@@ -102,6 +141,9 @@ func (s Settings) View() SettingsView {
 		APIKeyHint:   hint,
 		AutoCheck:    s.AutoCheck,
 		AutoDownload: s.AutoDownload,
+		AutoInstall:  s.AutoInstall,
+		Source:       s.Source,
+		GitHubRepo:   s.GitHubRepo,
 		Language:     s.Language,
 		Env:          s.Env,
 		ShareSerial:  s.ShareSerial,
@@ -117,6 +159,9 @@ type settingsPatch struct {
 	ClearAPIKey  *bool   `json:"clear_api_key"`
 	AutoCheck    *bool   `json:"auto_check"`
 	AutoDownload *bool   `json:"auto_download"`
+	AutoInstall  *bool   `json:"auto_install"`
+	Source       *string `json:"source"`
+	GitHubRepo   *string `json:"github_repo"`
 	Language     *string `json:"language"`
 	Env          *string `json:"env"`
 	ShareSerial  *bool   `json:"share_serial"`
@@ -150,6 +195,15 @@ func ParseSettingsPatch(raw json.RawMessage, current Settings) (Settings, error)
 	}
 	if p.AutoDownload != nil {
 		next.AutoDownload = *p.AutoDownload
+	}
+	if p.AutoInstall != nil {
+		next.AutoInstall = *p.AutoInstall
+	}
+	if p.Source != nil {
+		next.Source = *p.Source
+	}
+	if p.GitHubRepo != nil {
+		next.GitHubRepo = *p.GitHubRepo
 	}
 	if p.Language != nil {
 		next.Language = *p.Language

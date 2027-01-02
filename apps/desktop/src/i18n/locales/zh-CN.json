@@ -6789,6 +6789,13 @@
       "unsupported": "当前平台不支持自动安装",
       "interrupted": "上次安装被中断",
       "internal": "OTA 模块内部错误"
-    }
+    },
+    "source": "更新源",
+    "sourceServer": "OTA 服务",
+    "sourceGithub": "GitHub Releases",
+    "githubRepo": "GitHub 仓库（owner/name）",
+    "autoInstall": "下载后自动安装并重启",
+    "sourceGithubLine": "更新源：GitHub Releases · {{repo}}",
+    "sourceServerLine": "更新源：OTA 服务 · {{url}}"
   }
 }

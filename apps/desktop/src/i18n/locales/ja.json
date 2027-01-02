@@ -6789,6 +6789,13 @@
       "unsupported": "このプラットフォームではインストールできません",
       "interrupted": "前回のインストールが中断されました",
       "internal": "OTA モジュールの内部エラー"
-    }
+    },
+    "source": "更新元",
+    "sourceServer": "OTA サービス",
+    "sourceGithub": "GitHub Releases",
+    "githubRepo": "GitHub リポジトリ（owner/name）",
+    "autoInstall": "ダウンロード後に自動インストールして再起動",
+    "sourceGithubLine": "更新元：GitHub Releases · {{repo}}",
+    "sourceServerLine": "更新元：OTA サービス · {{url}}"
   }
 }

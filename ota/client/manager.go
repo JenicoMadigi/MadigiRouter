@@ -358,7 +358,7 @@ func (m *Manager) SaveSettings(ctx context.Context, input json.RawMessage) (OTAS
 	}
 	prev := m.settings
 	m.settings = next
-	if prev.ServerURL != next.ServerURL || prev.AppID != next.AppID || prev.APIKey != next.APIKey || prev.Language != next.Language || prev.Env != next.Env {
+	if prev.ServerURL != next.ServerURL || prev.AppID != next.AppID || prev.APIKey != next.APIKey || prev.Language != next.Language || prev.Env != next.Env || prev.Source != next.Source || prev.GitHubRepo != next.GitHubRepo {
 		m.state.Release = nil
 		m.state.DownloadedBytes = 0
 		m.state.TotalBytes = 0
@@ -437,22 +437,35 @@ func (m *Manager) Check(ctx context.Context) (OTAStatus, error) {
 		return snap, nil
 	}
 
-	c := m.clientFor(settings)
-	if st, err := c.SystemTime(ctx); err == nil {
-		skew := st.ServerTimeUnixSeconds - m.cfg.Now().Unix()
-		m.mu.Lock()
-		m.state.ServerTimeSkewSeconds = &skew
-		m.mu.Unlock()
+	var rel *UpdateRelease
+	if settings.GitHub() {
+		var err error
+		rel, err = m.githubCheck(ctx, settings)
+		if err != nil {
+			code := CodeOf(err)
+			if code == "internal" {
+				code = "network"
+			}
+			return fail(code, err.Error())
+		}
+	} else {
+		c := m.clientFor(settings)
+		if st, err := c.SystemTime(ctx); err == nil {
+			skew := st.ServerTimeUnixSeconds - m.cfg.Now().Unix()
+			m.mu.Lock()
+			m.state.ServerTimeSkewSeconds = &skew
+			m.mu.Unlock()
+		}
+		groups, err := c.Catalog(ctx, m.cfg.Identity.Query())
+		if err != nil {
+			return m.failError(err)
+		}
+		rel, err = SelectRelease(groups, m.cfg.Identity.Query(), m.cfg.CurrentVersion)
+		if err != nil {
+			return fail("invalid_package", err.Error())
+		}
+		_ = m.sendHeartbeat(ctx, settings)
 	}
-	groups, err := c.Catalog(ctx, m.cfg.Identity.Query())
-	if err != nil {
-		return m.failError(err)
-	}
-	rel, err := SelectRelease(groups, m.cfg.Identity.Query(), m.cfg.CurrentVersion)
-	if err != nil {
-		return fail("invalid_package", err.Error())
-	}
-	_ = m.sendHeartbeat(ctx, settings)
 
 	m.mu.Lock()
 	now := m.stamp()
@@ -482,11 +495,22 @@ func (m *Manager) Check(ctx context.Context) (OTAStatus, error) {
 		go func() {
 			cur, _ := m.Status(context.Background())
 			if cur.Phase == PhaseAvailable {
-				_, _ = m.Download(context.Background())
+				cur, _ = m.Download(context.Background())
 			}
+			m.autoInstall(context.Background(), cur)
 		}()
 	}
 	return snap, nil
+}
+
+// autoInstall runs Install when the settings ask for a fully automatic
+// upgrade and the verified package is ready.
+func (m *Manager) autoInstall(ctx context.Context, snap OTAStatus) {
+	settings := m.settingsCopy()
+	if !settings.AutoInstall || !settings.AutoDownload || snap.Phase != PhaseReady {
+		return
+	}
+	_, _ = m.Install(ctx)
 }
 
 // failError maps an API or transport error into snapshot fields.

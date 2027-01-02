@@ -23,6 +23,9 @@ export interface OtaSettings {
   api_key_hint: string;
   auto_check: boolean;
   auto_download: boolean;
+  auto_install: boolean;
+  source: string;
+  github_repo: string;
   language: string;
   env: string;
   share_serial: boolean;
@@ -94,6 +97,9 @@ export interface OtaSettingsPatch {
   clear_api_key?: boolean;
   auto_check?: boolean;
   auto_download?: boolean;
+  auto_install?: boolean;
+  source?: string;
+  github_repo?: string;
   language?: string;
   env?: string;
   share_serial?: boolean;
@@ -106,6 +112,9 @@ export const defaultOtaSettings = (): OtaSettings => ({
   api_key_hint: "",
   auto_check: true,
   auto_download: true,
+  auto_install: false,
+  source: "server",
+  github_repo: "",
   language: "zh-CN",
   env: "PROD",
   share_serial: false,
@@ -177,6 +186,9 @@ function parseSettings(value: unknown): OtaSettings {
     api_key_hint: text(raw.api_key_hint),
     auto_check: flag(raw.auto_check, base.auto_check),
     auto_download: flag(raw.auto_download, base.auto_download),
+    auto_install: flag(raw.auto_install, base.auto_install),
+    source: text(raw.source, base.source) || base.source,
+    github_repo: text(raw.github_repo, base.github_repo),
     language: text(raw.language, base.language),
     env: text(raw.env, base.env),
     share_serial: flag(raw.share_serial),

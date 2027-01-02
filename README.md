@@ -20,7 +20,7 @@
 </p>
 
 <!-- AUTO:OVERVIEW:START -->
-**Current version: v1.1.1** · Kernel: AstrLink 0.3.20 (e617773) · Latest release: 2026-12-29 · Official platforms: Windows 10/11 x64 · macOS 13.4+ Intel x64 · Linux Ubuntu 22.04+ x64
+**Current version: v1.1.2** · Kernel: AstrLink 0.3.20 (e617773) · Latest release: 2027-01-02 · Official platforms: Windows 10/11 x64 · macOS 13.4+ Intel x64 · Linux Ubuntu 22.04+ x64
 <!-- AUTO:OVERVIEW:END -->
 
 ---
@@ -304,11 +304,11 @@ For details see [CONTRIBUTING.md](CONTRIBUTING.md), the [Release Guide](docs/REL
 <!-- AUTO:STATS:START -->
 | Metric | Value |
 | --- | ---: |
-| Go source (non-test) | 233,797 lines |
-| TypeScript / TSX source (non-test) | 165,509 lines |
+| Go source (non-test) | 233,807 lines |
+| TypeScript / TSX source (non-test) | 165,603 lines |
 | Rust model workers | 9,893 lines |
 | Go internal packages (`core/internal`) | 52 |
-| Automated test code (Go / TS / TSX) | 267,481 lines |
+| Automated test code (Go / TS / TSX) | 267,532 lines |
 | Markdown documents | 41 |
 
 _Statistics are computed from the current source tree by `scripts/sync-docs.mjs` on every release._
@@ -317,11 +317,11 @@ _Statistics are computed from the current source tree by `scripts/sync-docs.mjs`
 ## Versioning and releases
 
 <!-- AUTO:RELEASE:START -->
-**Current release: v1.1.1 (2026-12-29)**
+**Current release: v1.1.2 (2027-01-02)**
 
 - Version source of truth: `apps/desktop/package.json`
 - Release history: [docs/CHANGELOG.md](docs/CHANGELOG.md)
-- Source tag: `v1.1.1`
+- Source tag: `v1.1.2`
 - Release automation: [scripts/publish-github.ps1](scripts/publish-github.ps1) · [scripts/sync-docs.mjs](scripts/sync-docs.mjs) · [docs/RELEASE.md](docs/RELEASE.md)
 - Official downloads: [GitHub Releases](https://github.com/JenicoMadigi/MadigiRouter/releases)
 <!-- AUTO:RELEASE:END -->

@@ -141,6 +141,22 @@ func (m *Manager) serialFor(settings Settings) string {
 
 // report queues an upgrade/app report, persists it and tries to deliver it.
 func (m *Manager) report(ctx context.Context, rel UpdateRelease, settings Settings, result bool, description string) {
+	if settings.GitHub() {
+		// GitHub Releases has no report endpoint: the result is kept in the
+		// local state so the OTA panel can show it.
+		m.mu.Lock()
+		m.state.LastReport = &ReportRecord{
+			At:          m.stamp(),
+			Version:     rel.Version,
+			Result:      result,
+			Description: description,
+			Delivered:   true,
+		}
+		snap := m.bumpLocked()
+		m.mu.Unlock()
+		m.notify(snap)
+		return
+	}
 	report := protocol.AppUpgradeReport{
 		SystemManufacturer: m.cfg.Identity.SystemManufacturer,
 		SystemModel:        m.cfg.Identity.SystemModel,
@@ -165,7 +181,7 @@ func (m *Manager) deliverPending(ctx context.Context) {
 	p := m.state.PendingReport
 	settings := m.settings
 	m.mu.Unlock()
-	if p == nil || !settings.Configured() {
+	if p == nil || !settings.Configured() || settings.GitHub() {
 		return
 	}
 	sendCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 20*time.Second)
@@ -233,9 +249,9 @@ func (m *Manager) Heartbeat(ctx context.Context) (OTAStatus, error) {
 // Run is the scheduler: it delivers queued reports, sends a heartbeat and
 // runs an automatic check every AutoCheckInterval. It returns when ctx ends.
 func (m *Manager) Run(ctx context.Context) {
-	if m.settingsCopy().Configured() {
+	if s := m.settingsCopy(); s.Configured() && !s.GitHub() {
 		m.deliverPending(ctx)
-		_ = m.sendHeartbeat(ctx, m.settingsCopy())
+		_ = m.sendHeartbeat(ctx, s)
 		m.mu.Lock()
 		snap := m.bumpLocked()
 		m.mu.Unlock()
@@ -272,8 +288,9 @@ func (m *Manager) autoCycle(ctx context.Context) {
 	}
 	snap, _ := m.Check(ctx)
 	if snap.Phase == PhaseAvailable && settings.AutoDownload {
-		_, _ = m.Download(ctx)
+		snap, _ = m.Download(ctx)
 	}
+	m.autoInstall(ctx, snap)
 }
 
 // downloadDirExists reports whether the download cache directory exists.

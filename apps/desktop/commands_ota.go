@@ -31,17 +31,20 @@ func registerOTACommands(h *host.Host) {
 	mygo.Bind(ota.New(manager))
 }
 
-// Defaults of the public MAR OTA service (superwork.madigi.com/MRA/ota/). The
-// app key only reads the catalog and posts telemetry; publishing packages
-// needs the separate admin key held by the service operator.
+// Update source defaults. MAR upgrades itself from the GitHub Releases of the
+// public repository: the latest release tag is the offered version and its
+// installer asset is verified against the SHA-256 digest GitHub reports.
+// The documented OTA service (superwork.madigi.com/MRA/ota/) stays available
+// through the OTA panel or MAR_OTA_SERVER.
 const (
-	defaultOTAServerURL = "http://superwork.madigi.com/MRA/ota/index.php"
-	defaultOTAAppID     = "MAR"
-	defaultOTAApiKey    = "860aef00286a085b962dcd20e3988d0e"
+	defaultOTAGitHubRepo = client.DefaultGitHubRepo
+	defaultOTAServerURL  = "http://superwork.madigi.com/MRA/ota/index.php"
+	defaultOTAAppID      = "MAR"
+	defaultOTAApiKey     = "860aef00286a085b962dcd20e3988d0e"
 )
 
 // newOTAManager builds the OTA manager once the host has its paths. The
-// defaults point at the public OTA service; the MAR_OTA_SERVER,
+// defaults point at GitHub Releases; the MAR_OTA_REPO, MAR_OTA_SERVER,
 // MAR_OTA_APP_ID and MAR_OTA_API_KEY environment variables override them and
 // seed settings.json on first run; afterwards the OTA panel owns them.
 func newOTAManager(h *host.Host) *client.Manager {
@@ -51,10 +54,17 @@ func newOTAManager(h *host.Host) *client.Manager {
 	}
 	transport := netproxy.Transport().Clone()
 	settings := client.DefaultSettings()
+	settings.Source = client.SourceGitHub
+	settings.GitHubRepo = defaultOTAGitHubRepo
+	settings.AutoInstall = true
 	settings.ServerURL = defaultOTAServerURL
 	settings.AppID = defaultOTAAppID
 	settings.APIKey = defaultOTAApiKey
+	if v := strings.TrimSpace(os.Getenv("MAR_OTA_REPO")); v != "" {
+		settings.GitHubRepo = v
+	}
 	if v := strings.TrimSpace(os.Getenv("MAR_OTA_SERVER")); v != "" {
+		settings.Source = client.SourceServer
 		settings.ServerURL = v
 	}
 	if v := strings.TrimSpace(os.Getenv("MAR_OTA_APP_ID")); v != "" {
