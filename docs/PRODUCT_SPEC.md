@@ -11,7 +11,7 @@
 | Latest update | 2026-12-26 |
 
 <!-- AUTO:OVERVIEW:START -->
-**Current version: v1.1.2** · Kernel: AstrLink 0.3.20 (e617773) · Latest release: 2027-01-02 · Official platforms: Windows 10/11 x64 · macOS 13.4+ Intel x64 · Linux Ubuntu 22.04+ x64
+**Current version: v1.1.3** · Kernel: AstrLink 0.3.20 (e617773) · Latest release: 2027-01-02 · Official platforms: Windows 10/11 x64 · macOS 13.4+ Intel x64 · Linux Ubuntu 22.04+ x64
 <!-- AUTO:OVERVIEW:END -->
 
 > This specification defines MAR's system boundaries, component responsibilities, interface contracts, data and privacy behaviors, performance and security requirements, and acceptance matrix. It is the common baseline for R&D, testing, release, and compliance review. See [Product Requirements Document (PRD)](PRD.md) for the requirement background and priority, and see [Architecture Design](ARCHITECTURE.md) for the implementation map.
