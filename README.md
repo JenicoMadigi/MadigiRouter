@@ -20,7 +20,7 @@
 </p>
 
 <!-- AUTO:OVERVIEW:START -->
-**Current version: v1.1.4** · Kernel: AstrLink 0.3.20 (e617773) · Latest release: 2027-01-02 · Official platforms: Windows 10/11 x64 · macOS 13.4+ Intel x64 · Linux Ubuntu 22.04+ x64
+**Current version: v1.1.5** · Kernel: AstrLink 0.3.20 (e617773) · Latest release: 2027-01-02 · Official platforms: Windows 10/11 x64 · macOS 13.4+ Intel x64 · Linux Ubuntu 22.04+ x64
 <!-- AUTO:OVERVIEW:END -->
 
 ---
@@ -317,11 +317,11 @@ _Statistics are computed from the current source tree by `scripts/sync-docs.mjs`
 ## Versioning and releases
 
 <!-- AUTO:RELEASE:START -->
-**Current release: v1.1.4 (2027-01-02)**
+**Current release: v1.1.5 (2027-01-02)**
 
 - Version source of truth: `apps/desktop/package.json`
 - Release history: [docs/CHANGELOG.md](docs/CHANGELOG.md)
-- Source tag: `v1.1.4`
+- Source tag: `v1.1.5`
 - Release automation: [scripts/publish-github.ps1](scripts/publish-github.ps1) · [scripts/sync-docs.mjs](scripts/sync-docs.mjs) · [docs/RELEASE.md](docs/RELEASE.md)
 - Official downloads: [GitHub Releases](https://github.com/JenicoMadigi/MadigiRouter/releases)
 <!-- AUTO:RELEASE:END -->

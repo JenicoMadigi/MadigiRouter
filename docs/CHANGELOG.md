@@ -12,6 +12,12 @@ This document records changes to each official version of MAR. The format follow
 - Privacy policy scene templates and import and export.
 - Views of usage and cost trends, breakdown of latency and failure rates.
 
+## [1.1.5] - 2027-01-02
+
+### Description
+
+- OTA verification release: MAR 1.1.5 is the target build offered on GitHub Releases for the full closed-loop OTA test of an installed 1.1.4 (automatic check, verified download, silent `/UPDATE /R` install, relaunch and restored upgrade report).
+
 ## [1.1.4] - 2027-01-02
 
 ### Description
@@ -118,7 +124,8 @@ This document records changes to each official version of MAR. The format follow
 - Brand system v3: amber orange `#F08C00` icon and unified brand source, application icon, Windows tray three states, macOS menu bar template, installer and official website assets; product blue `#2F6BFF` theme color.
 - The SHA-256 checksum of the official download page is consistent with that of the multi-environment download product.
 
-[Unreleased]: https://github.com/JenicoMadigi/MadigiRouter/compare/v1.1.4...HEAD
+[Unreleased]: https://github.com/JenicoMadigi/MadigiRouter/compare/v1.1.5...HEAD
+[1.1.5]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.1.5
 [1.1.4]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.1.4
 [1.1.3]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.1.3
 [1.1.2]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.1.2
