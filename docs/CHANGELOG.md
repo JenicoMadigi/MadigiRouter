@@ -12,6 +12,14 @@ This document records changes to each official version of MAR. The format follow
 - Privacy policy scene templates and import and export.
 - Views of usage and cost trends, breakdown of latency and failure rates.
 
+## [1.1.4] - 2027-01-02
+
+### Description
+
+- OTA: the GitHub Releases channel now installs with the installer protocol `/UPDATE /R`: the setup replaces the running files without questions and starts the freshly installed app again by itself.
+- OTA: the installation in progress is persisted as an install intent before the installer runs. When the relaunched build starts, it recognises the installed version, records the upgrade as successful (report shown in the OTA panel) instead of an interrupted error, and only reports `interrupted` when the running version did not change.
+- Tests: ota module go test ./... adds TestRestoreAfterInstallerRelaunch and updates the GitHub loop test for `/UPDATE /R`.
+
 ## [1.1.3] - 2027-01-02
 
 ### Description
@@ -110,7 +118,8 @@ This document records changes to each official version of MAR. The format follow
 - Brand system v3: amber orange `#F08C00` icon and unified brand source, application icon, Windows tray three states, macOS menu bar template, installer and official website assets; product blue `#2F6BFF` theme color.
 - The SHA-256 checksum of the official download page is consistent with that of the multi-environment download product.
 
-[Unreleased]: https://github.com/JenicoMadigi/MadigiRouter/compare/v1.1.3...HEAD
+[Unreleased]: https://github.com/JenicoMadigi/MadigiRouter/compare/v1.1.4...HEAD
+[1.1.4]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.1.4
 [1.1.3]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.1.3
 [1.1.2]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.1.2
 [1.1.1]: https://github.com/JenicoMadigi/MadigiRouter/releases/tag/v1.1.1

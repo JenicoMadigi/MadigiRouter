@@ -65,6 +65,16 @@ type PendingReport struct {
 	At     string                    `json:"at"`
 }
 
+// PendingInstall records the installation in progress. A silent installer
+// ends the running app to replace its files, so it never returns a code to
+// this process: the next start reads this record to know which version was
+// being installed and records the result.
+type PendingInstall struct {
+	Version   string `json:"version"`
+	CheckSum  string `json:"check_sum"`
+	StartedAt string `json:"started_at"`
+}
+
 // ReportRecord is the last upgrade report and whether it was delivered.
 type ReportRecord struct {
 	At          string `json:"at"`
@@ -100,17 +110,18 @@ type OTAStatus struct {
 
 // persistedState is state.json.
 type persistedState struct {
-	Phase                 string         `json:"phase,omitempty"`
-	Release               *UpdateRelease `json:"release,omitempty"`
-	DownloadedBytes       int64          `json:"downloaded_bytes,omitempty"`
-	TotalBytes            int64          `json:"total_bytes,omitempty"`
-	LastCheckedAt         *string        `json:"last_checked_at,omitempty"`
-	ServerTimeSkewSeconds *int64         `json:"server_time_skew_seconds,omitempty"`
-	LastHeartbeatAt       *string        `json:"last_heartbeat_at,omitempty"`
-	PendingReport         *PendingReport `json:"pending_report,omitempty"`
-	LastReport            *ReportRecord  `json:"last_report,omitempty"`
-	ErrorCode             string         `json:"error_code,omitempty"`
-	ErrorDetail           string         `json:"error_detail,omitempty"`
+	Phase                 string          `json:"phase,omitempty"`
+	Release               *UpdateRelease  `json:"release,omitempty"`
+	DownloadedBytes       int64           `json:"downloaded_bytes,omitempty"`
+	TotalBytes            int64           `json:"total_bytes,omitempty"`
+	LastCheckedAt         *string         `json:"last_checked_at,omitempty"`
+	ServerTimeSkewSeconds *int64          `json:"server_time_skew_seconds,omitempty"`
+	LastHeartbeatAt       *string         `json:"last_heartbeat_at,omitempty"`
+	PendingReport         *PendingReport  `json:"pending_report,omitempty"`
+	Installing            *PendingInstall `json:"installing,omitempty"`
+	LastReport            *ReportRecord   `json:"last_report,omitempty"`
+	ErrorCode             string          `json:"error_code,omitempty"`
+	ErrorDetail           string          `json:"error_detail,omitempty"`
 }
 
 // Manager runs the OTA state machine of one installation. Every exported
@@ -201,10 +212,41 @@ func (m *Manager) restorePhase() {
 			m.state.DownloadedBytes = 0
 		}
 	case PhaseInstalling:
-		// The previous run ended mid-installation: it never reported.
-		m.state.Phase = PhaseError
-		m.state.ErrorCode = "interrupted"
-		m.state.ErrorDetail = "the previous installation did not finish"
+		intent := m.state.Installing
+		m.state.Installing = nil
+		if intent != nil && protocol.CompareVersions(m.cfg.CurrentVersion, intent.Version) == 0 {
+			// The installer replaced this build and started it again; the
+			// previous process was ended before it could record the result.
+			m.state.Phase = PhaseInstalled
+			m.state.ErrorCode = ""
+			m.state.ErrorDetail = ""
+			description := "成功"
+			if m.settings.GitHub() {
+				m.state.LastReport = &ReportRecord{
+					At:          m.stamp(),
+					Version:     intent.Version,
+					Result:      true,
+					Description: description,
+					Delivered:   true,
+				}
+			} else {
+				report := protocol.AppUpgradeReport{
+					SystemManufacturer: m.cfg.Identity.SystemManufacturer,
+					SystemModel:        m.cfg.Identity.SystemModel,
+					SerialNumber:       m.serialFor(m.settings),
+					AppVersion:         intent.Version,
+					Result:             true,
+					Description:        &description,
+				}
+				m.state.PendingReport = &PendingReport{Report: report, At: m.stamp()}
+			}
+		} else {
+			// The previous run ended mid-installation without a new build.
+			m.state.Phase = PhaseError
+			m.state.ErrorCode = "interrupted"
+			m.state.ErrorDetail = "the previous installation did not finish"
+		}
+		m.persistLocked()
 	case PhaseReady:
 		if m.state.Release != nil && VerifyFile(CachedPath(m.downloadDir(), *m.state.Release), m.state.Release.FileSize, m.state.Release.CheckSum) != nil {
 			m.state.Phase = PhaseAvailable

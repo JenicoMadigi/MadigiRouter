@@ -122,9 +122,15 @@ func latestGitHubRelease(ctx context.Context, hc *http.Client, repo string) (*gi
 // githubAssetName returns the release asset name of version for platform/arch
 // and how it is installed. ok is false for platforms GitHub OTA does not
 // handle: only the Windows installer is verified and run automatically.
+//
+// The installer is started as `/UPDATE /R`: /UPDATE installs without any
+// question (it implies silent mode) and /R starts the freshly installed app
+// again once the files are in place. The installer ends the running app to
+// replace its files, so the upgrade result is recorded through the install
+// intent in state.json rather than by this process returning.
 func githubAssetName(version, platform, arch string) (asset, method, args string, ok bool) {
 	if platform == "windows" && (arch == "amd64" || arch == "x86_64") {
-		return "mar-setup-" + version + "-amd64.exe", "exe", "/S", true
+		return "mar-setup-" + version + "-amd64.exe", "exe", "/UPDATE /R", true
 	}
 	return "", "", "", false
 }

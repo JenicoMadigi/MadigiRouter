@@ -40,6 +40,7 @@ func (m *Manager) Install(ctx context.Context) (OTAStatus, error) {
 	m.state.Phase = PhaseInstalling
 	m.state.ErrorCode = ""
 	m.state.ErrorDetail = ""
+	m.state.Installing = &PendingInstall{Version: rel.Version, CheckSum: rel.CheckSum, StartedAt: m.stamp()}
 	snap := m.bumpLocked()
 	m.mu.Unlock()
 	m.notify(snap)
@@ -56,6 +57,7 @@ func (m *Manager) failInstall(code, detail string) {
 	m.state.Phase = PhaseError
 	m.state.ErrorCode = code
 	m.state.ErrorDetail = detail
+	m.state.Installing = nil
 	snap := m.bumpLocked()
 	m.mu.Unlock()
 	m.notify(snap)
@@ -95,6 +97,7 @@ func (m *Manager) installRun(ctx context.Context, rel UpdateRelease, settings Se
 		m.state.Phase = PhaseInstalled
 		m.state.ErrorCode = ""
 		m.state.ErrorDetail = ""
+		m.state.Installing = nil
 		snap := m.bumpLocked()
 		m.mu.Unlock()
 		m.notify(snap)

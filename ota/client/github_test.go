@@ -185,7 +185,7 @@ func TestGitHubAutoUpgradeLoop(t *testing.T) {
 	wantSum := hex.EncodeToString(sum[:])
 	rel := snap.Release
 	if rel.Version != "1.0.4" || rel.CheckSum != wantSum || rel.FileSize != int64(len(payload)) ||
-		rel.InstallationMethod != "exe" || rel.EntryFile != "mar-setup-1.0.4-amd64.exe" || rel.CommandArgs != "/S" {
+		rel.InstallationMethod != "exe" || rel.EntryFile != "mar-setup-1.0.4-amd64.exe" || rel.CommandArgs != "/UPDATE /R" {
 		t.Fatalf("unexpected release: %+v", rel)
 	}
 	if snap.LastReport == nil || !snap.LastReport.Delivered || !snap.LastReport.Result || snap.LastReport.Version != "1.0.4" {
@@ -197,7 +197,7 @@ func TestGitHubAutoUpgradeLoop(t *testing.T) {
 	mx.Lock()
 	gotPlans := append([]client.InstallPlan(nil), plans...)
 	mx.Unlock()
-	if len(gotPlans) != 1 || gotPlans[0].Method != "exe" || strings.Join(gotPlans[0].Args, "|") != "/S" {
+	if len(gotPlans) != 1 || gotPlans[0].Method != "exe" || strings.Join(gotPlans[0].Args, "|") != "/UPDATE|/R" {
 		t.Fatalf("unexpected install plans: %+v", gotPlans)
 	}
 	if filepath.Base(gotPlans[0].EntryFile) != "mar-setup-1.0.4-amd64.exe" {
@@ -350,5 +350,84 @@ func TestGitHubSettingsAndPatch(t *testing.T) {
 	view := next.View()
 	if view.Source != client.SourceGitHub || view.GitHubRepo != "owner/repo" || !view.AutoInstall {
 		t.Fatalf("view misses the github fields: %+v", view)
+	}
+}
+
+// TestRestoreAfterInstallerRelaunch covers the real silent upgrade path: the
+// installer ends the running app while it is in phase "installing", then
+// starts the new build. The next start must recognise the installed version
+// from the persisted install intent, record the successful result instead of
+// an "interrupted" error, and only report "interrupted" when the version did
+// not change.
+func TestRestoreAfterInstallerRelaunch(t *testing.T) {
+	gh := newFakeGitHub(t)
+	_ = gh
+	e := newEnv(t)
+	payload := []byte("MAR installer 1.0.4")
+	sum := sha256.Sum256(payload)
+	checksum := hex.EncodeToString(sum[:])
+	dataDir := t.TempDir()
+	writeState := func() {
+		st := map[string]any{
+			"phase": "installing",
+			"installing": map[string]any{
+				"version":    "1.0.4",
+				"check_sum":  checksum,
+				"started_at": "2027-01-02T00:00:00Z",
+			},
+			"release": map[string]any{
+				"version":             "1.0.4",
+				"package_type":        "app",
+				"package_identity":    checksum,
+				"check_sum":           checksum,
+				"file_size":           len(payload),
+				"file_url":            "https://github.com/" + ghRepo + "/releases/download/v1.0.4/mar-setup-1.0.4-amd64.exe",
+				"entry_file":          "mar-setup-1.0.4-amd64.exe",
+				"installation_method": "exe",
+				"command_args":        "/UPDATE /R",
+			},
+		}
+		raw, _ := json.Marshal(st)
+		if err := os.WriteFile(filepath.Join(dataDir, "state.json"), raw, 0o644); err != nil {
+			t.Fatalf("write state: %v", err)
+		}
+	}
+
+	// The installer started 1.0.4 and the new build is what runs now.
+	writeState()
+	restarted, _ := e.manager(t, dataDir, func(cfg *client.Config) {
+		cfg.CurrentVersion = "1.0.4"
+		cfg.Settings = gitHubSettingsManual(ghRepo)
+	})
+	snap, _ := restarted.Status(context.Background())
+	if snap.Phase != client.PhaseInstalled {
+		t.Fatalf("relaunched build must restore as installed: %+v", snap)
+	}
+	if snap.LastReport == nil || !snap.LastReport.Result || !snap.LastReport.Delivered || snap.LastReport.Version != "1.0.4" {
+		t.Fatalf("relaunch must record the successful upgrade: %+v", snap.LastReport)
+	}
+	if snap.ErrorCode != "" || snap.LastReport.Description != "成功" {
+		t.Fatalf("relaunch must not leave an interrupted error: %+v", snap)
+	}
+	rawState, _ := os.ReadFile(filepath.Join(dataDir, "state.json"))
+	if strings.Contains(string(rawState), `"installing"`) || strings.Contains(string(rawState), "pending_report") {
+		t.Fatalf("install intent must be consumed after the relaunch: %s", rawState)
+	}
+	if !strings.Contains(string(rawState), `"last_report"`) || !strings.Contains(string(rawState), `"phase": "installed"`) {
+		t.Fatalf("restored result not persisted: %s", rawState)
+	}
+
+	// Same records but the old version still runs: the install was interrupted.
+	writeState()
+	stuck, _ := e.manager(t, dataDir, func(cfg *client.Config) {
+		cfg.CurrentVersion = "1.0.3"
+		cfg.Settings = gitHubSettingsManual(ghRepo)
+	})
+	snap, _ = stuck.Status(context.Background())
+	if snap.Phase != client.PhaseError || snap.ErrorCode != "interrupted" {
+		t.Fatalf("unchanged version after installing must be interrupted: %+v", snap)
+	}
+	if snap.LastReport != nil {
+		t.Fatalf("interrupted install must not report success: %+v", snap.LastReport)
 	}
 }
